@@ -31,8 +31,8 @@ export async function cbTable(log) {
     try {
       html = await get(u);
       const seg = (html.match(/class=['"]cbank['"][\s\S]*?<\/table>/i) || [])[0] || '';
-      rows = [...seg.matchAll(/<tr[^>]*>([\s\S]*?)(?=<tr|<\/tbody|<\/table)/gi)].map(m => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)(?=<t[dh]|<\/tr|$)/gi)].map(c => c[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()))
-        .filter(r => r.length >= 5 && !/Central Bank$/i.test(r[0]));
+      rows = [...seg.matchAll(/<tr[^>]*>([\s\S]*?)(?=<tr|<\/tbody|<\/table)/gi)].map(m => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)(?=<t[dh]|<\/tr|$)/gi)].map(c => c[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;?/g, ' ').replace(/\s+/g, ' ').trim()))
+        .filter(r => r.length >= 5 && !/^Central Bank$/i.test(r[0].trim()));
       if (rows.length > 5) break;
     } catch (e) { }
   }
