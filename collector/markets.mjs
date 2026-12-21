@@ -1,10 +1,10 @@
 // Marchés : indices, matières premières, devises, taux (cotations différées de Yahoo Finance) + historique quotidien
 import { get, readJSON, writeJSON, sleep } from './util.mjs';
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+export const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 // Yahoo demande un cookie de session et un jeton (« crumb »)
 let YH = null;
-async function yahooSession(){
+export async function yahooSession(){
   if(YH) return YH;
   const r = await fetch('https://fc.yahoo.com/', { headers: { 'User-Agent': UA }, redirect: 'manual' }).catch(() => null);
   const ck = (r?.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
@@ -40,7 +40,7 @@ export const SYMBOLS = [
 ];
 const fname = s => s.replace(/[^A-Za-z0-9]/g, '_');
 
-async function chart(sym, range, interval) {
+export async function chart(sym, range, interval) {
   const S = await yahooSession();
   let err;
   for (const h of ['query2', 'query1']) {
