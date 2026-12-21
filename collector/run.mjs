@@ -35,21 +35,24 @@ const only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(','
 const status = await readJSON('status.json', { jobs: {} });
 const log = m => console.log(new Date().toISOString().slice(11, 19), m);
 
-for (const j of JOBS) {
+// Groupes indépendants lancés en parallèle ; dans un groupe, les collectes s'enchaînent (même fichier)
+const GROUPS = [['news'], ['quotes', 'history'], ['calendar'], ['cbtable', 'kalshi', 'polymarket', 'cbfeeds'], ['rates'], ['macro']];
+const LIMIT = 6 * 60e3;
+async function runJob(j) {
   const st = status.jobs[j.id] || {};
   const due = force || (only ? only.includes(j.id) : !st.lastTry || Date.now() - Date.parse(st.lastTry) >= (j.every - 2) * 6e4);
-  // Pendant les heures de publication proches, le calendrier est relu à chaque passage (le module ne relit que les fiches utiles)
   const calHot = j.id === 'calendar' && !force && !only;
-  if (!due && !calHot) continue;
+  if (!due && !calHot) return;
   const t0 = Date.now();
   try {
-    const r = await j.fn(log);
+    const r = await Promise.race([j.fn(log), new Promise((_, rej) => setTimeout(() => rej(new Error('collecte trop longue, arrêtée après 6 min')), LIMIT))]);
     status.jobs[j.id] = { ...st, lastTry: new Date().toISOString(), lastOk: new Date().toISOString(), ok: true, error: '', count: r?.count ?? null, note: r?.note || '', ms: Date.now() - t0, fails: 0 };
   } catch (e) {
     log(`ERREUR ${j.id} : ${e.message}`);
     status.jobs[j.id] = { ...st, lastTry: new Date().toISOString(), ok: false, error: String(e.message).slice(0, 300), ms: Date.now() - t0, fails: (st.fails || 0) + 1 };
   }
 }
+await Promise.all(GROUPS.map(async g => { for (const id of g) { const j = JOBS.find(x => x.id === id); if (j) await runJob(j); } }));
 
 status.updated = new Date().toISOString();
 status.meta = JOBS.map(({ fn, ...m }) => m);

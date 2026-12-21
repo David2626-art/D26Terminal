@@ -8,7 +8,7 @@ export const DATA = path.join(ROOT, 'data');
 
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 D26Terminal/1.0';
 
-export async function get(url, { type = 'text', timeout = 20000, headers = {}, method = 'GET', body } = {}) {
+export async function get(url, { type = 'text', timeout = 15000, headers = {}, method = 'GET', body } = {}) {
   let lastErr;
   for (let attempt = 0; attempt < 2; attempt++) {
     const ctrl = new AbortController();

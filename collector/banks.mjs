@@ -25,10 +25,11 @@ const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, se
 
 // Tableau des taux directeurs (Econoday)
 export async function cbTable(log) {
-  const html = await get('https://us.econoday.com/centralbanks');
-  const root = parse(html);
-  const tb = root.querySelectorAll('table').find(t => /Next Meeting/i.test(t.text) && t.querySelectorAll('tr').length > 5);
-  if (!tb) throw new Error('tableau des banques centrales introuvable');
+  let tb = null, html = '';
+  for (const u of ['https://us.econoday.com/centralbanks?cust=us&year=' + new Date().getUTCFullYear() + '&lid=0', 'https://us.econoday.com/centralbanks', 'https://global.econoday.com/centralbanks?cust=global&lid=0']) {
+    try { html = await get(u); const root = parse(html); tb = root.querySelector('table.cbank') || root.querySelectorAll('table').find(t => /Next Meeting/i.test(t.text) && t.querySelectorAll('tr').length > 5); if (tb) break; } catch (e) { }
+  }
+  if (!tb) throw new Error('tableau des banques centrales introuvable (page reçue : ' + html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120) + ')');
   const rows = tb.querySelectorAll('tr').slice(1).map(tr => tr.querySelectorAll('td').map(td => td.text.replace(/\s+/g, ' ').trim()));
   const prev = await readJSON('banks.json', { banks: [] });
   const out = BANKS.map(b => {

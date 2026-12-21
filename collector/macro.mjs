@@ -3,7 +3,7 @@ import { get, readJSON, writeJSON, sleep } from './util.mjs';
 
 // ---------- BCE (Data Portal, SDMX JSON) ----------
 async function ecb(key, n = 60) {
-  const j = await get(`https://data-api.ecb.europa.eu/service/data/${key}?format=jsondata&lastNObservations=${n}`, { type: 'json' });
+  const j = await get(`https://data-api.ecb.europa.eu/service/data/${key}?format=jsondata&lastNObservations=${n}&detail=dataonly`, { type: 'json', timeout: 45000 });
   const ser = Object.values(j.dataSets[0].series)[0];
   const dates = j.structure.dimensions.observation[0].values.map(v => v.id);
   return Object.entries(ser.observations).map(([i, v]) => [dates[+i], v[0]]).filter(x => x[1] != null).sort((a, b) => a[0] < b[0] ? -1 : 1);
