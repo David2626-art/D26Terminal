@@ -379,8 +379,8 @@ tr.click{cursor:pointer}
 <section class="page" id="p-fiche">
   <div class="ph"><div><h1>Entreprises</h1><p>Fiche complète mise à jour par le robot : cours, valorisation, résultats, avis des analystes et actualités.</p></div><input class="inp" id="coQ" placeholder="Filtrer : Apple, LVMH, banque…" style="max-width:280px"></div>
   <div class="grid">
-    <div class="card c12"><div class="body"><div class="co-list" id="coList"><span class="load">Les fiches arrivent au prochain passage du robot (quelques minutes).</span></div></div></div>
     <div id="coFiche" style="display:contents"></div>
+    <div class="card c12"><h3><span class="t">Toutes les entreprises suivies</span><span>clique pour ouvrir la fiche</span></h3><div class="body"><div class="co-list" id="coList"><span class="load">Les fiches arrivent au prochain passage du robot (quelques minutes).</span></div></div></div>
   </div>
 </section>
 
@@ -982,6 +982,7 @@ async function crypto(){
 let coChart = null;
 const cbig = (v, cur) => v == null ? '—' : (Math.abs(v) >= 1e12 ? fx(v/1e12,2)+' T' : Math.abs(v) >= 1e9 ? fx(v/1e9,1)+' Md' : Math.abs(v) >= 1e6 ? fx(v/1e6,0)+' M' : fx(v,0)) + (cur ? ' ' + cur : '');
 const cpct = (v, d=1) => v == null ? '—' : fx(v*100, d) + ' %';
+const SECFR = {'Technology':'Technologie','Consumer Cyclical':'Consommation cyclique','Consumer Defensive':'Consommation de base','Financial Services':'Finance','Healthcare':'Santé','Energy':'Énergie','Industrials':'Industrie','Basic Materials':'Matériaux','Communication Services':'Communication','Utilities':'Services publics','Real Estate':'Immobilier'};
 const RECFR = {strong_buy:'Achat fort', buy:'Achat', hold:'Conserver', underperform:'Sous-performance', sell:'Vente', none:'—'};
 function coFind(q){ const C = DB.companies?.items || []; q = String(q||'').trim().toUpperCase().replace(/^[A-Z]+:/, ''); return C.find(c => c.s.toUpperCase() === q || c.s.toUpperCase().split('.')[0] === q || c.short.toUpperCase() === q || c.name.toUpperCase().startsWith(q)) }
 function drawFiche(){
@@ -995,7 +996,7 @@ function drawFiche(){
   const t = c.tgt || {}, lo = Math.min(t.lo ?? c.price, c.lo52 ?? c.price, c.price), hi = Math.max(t.hi ?? c.price, c.hi52 ?? c.price, c.price), P = v => ((v - lo) / ((hi - lo) || 1) * 100).toFixed(1);
   const up = t.mean ? (t.mean / c.price - 1) * 100 : null;
   $('coFiche').innerHTML = `
-  <div class="card c12"><div class="body"><div class="cohead"><div><div style="color:var(--mute);font-size:13px">${esc(c.s)} · ${esc(c.place)}${c.sector ? ' · ' + esc(c.sector) : ''}</div><h2 style="margin:4px 0 0;font-size:26px">${esc(c.name)}</h2></div>
+  <div class="card c12"><div class="body"><div class="cohead"><div><div style="color:var(--mute);font-size:13px">${esc(c.s)} · ${esc(c.place)}${c.sector ? ' · ' + esc(SECFR[c.sector] || c.sector) : ''}</div><h2 style="margin:4px 0 0;font-size:26px">${esc(c.name)}</h2></div>
     <div class="px">${fx(c.price, 2)} <small style="font-size:15px;color:var(--mute)">${esc(cur)}</small></div><div class="${c.ch>=0?'up':'dn'}" style="font:600 17px 'JetBrains Mono',monospace;padding-bottom:6px">${c.ch!=null?(c.ch>=0?'+':'')+fx(c.ch,2)+' %':''}</div>
     <div style="margin-left:auto;font-size:12px;color:var(--dim);padding-bottom:6px">${c.t ? 'cours du ' + new Date(c.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) + ' · différé' : ''}${c.stale ? ' · non mis à jour' : ''}</div></div></div></div>
   <div class="card c8" style="min-height:420px"><h3><span class="t">Cours sur 2 ans</span><span>moyennes mobiles 50 et 200 jours</span></h3><div id="coCh" style="height:360px"></div></div>
@@ -1014,7 +1015,7 @@ function drawFiche(){
        ['Rentabilité des capitaux propres', cpct(c.roe)],['Trésorerie', cbig(c.cash, cur)],['Dette', cbig(c.debt, cur)],['Flux de trésorerie libre', cbig(c.fcf, cur)],['Plus haut 52 semaines', fx(c.hi52,2)],['Plus bas 52 semaines', fx(c.lo52,2)]]
       .map(([l,v]) => `<div><small>${l}</small><b>${v}</b></div>`).join('')}
   </div></div></div>
-  <div class="card c6"><h3><span class="t">Bénéfice par action : publié vs attendu</span></h3><div class="body">${c.qEps?.length ? c.qEps.map(q => { const s = q[1]!=null&&q[2]!=null ? q[1]-q[2] : null; return `<div class="pub"><span>${esc(q[0])}</span><b>${fx(q[1],2)} <small style="color:var(--mute)">attendu ${fx(q[2],2)}</small> <span class="${s>=0?'up':'dn'}">${s==null?'':s>=0?'battu':'raté'}</span></b></div>` }).join('') : '<span class="load">Non disponible.</span>'}
+  <div class="card c6"><h3><span class="t">Bénéfice par action : publié vs attendu</span></h3><div class="body">${c.qEps?.length ? c.qEps.map(q => { const s = q[1]!=null&&q[2]!=null ? q[1]-q[2] : null; return `<div class="pub"><span>${esc(q[0])}</span><b>${fx(q[1],2)} <small style="color:var(--mute)">attendu ${fx(q[2],2)}</small> <span class="${s>=0?'up':'dn'}">${s==null?'':s>=0?'battu':'raté'}</span></b></div>` }).join('') : ''}
     ${c.yFin?.length ? `<div style="margin-top:14px;font-size:12px;color:var(--mute)">Par année : chiffre d'affaires / bénéfice</div>${c.yFin.map(y => `<div class="pub"><span>${y[0]}</span><b>${cbig(y[1])} / ${cbig(y[2])}</b></div>`).join('')}` : ''}</div></div>
   <div class="card c6"><h3><span class="t">Actualités</span></h3><div class="body">${(c.news||[]).map(n => `<a class="pub" style="color:inherit;text-decoration:none" href="${esc(/^https?:/.test(n.link)?n.link:'#')}" target="_blank" rel="noopener"><span>${esc(n.title)}<br><small>${esc(n.src)} · ${ago(n.t)}</small></span></a>`).join('') || '<span class="load">Pas d\'actualité récente.</span>'}</div></div>
   <div class="card c12"><h3><span class="t">L'entreprise</span><span>${[c.industry, c.city && c.country ? c.city + ', ' + c.country : c.country, c.staff ? fx(c.staff,0) + ' salariés' : ''].filter(Boolean).map(esc).join(' · ')}</span></h3><div class="body" style="font-size:13.5px;line-height:1.6;color:var(--mute)">${esc(c.about)}${c.about?.length >= 900 ? '…' : ''} ${c.web ? `<a href="${esc(c.web)}" target="_blank" rel="noopener">site officiel</a>` : ''}<div style="font-size:11.5px;color:var(--dim);margin-top:8px">Description en anglais fournie par Yahoo Finance · données différées · pas un conseil en investissement</div></div></div>`;
@@ -1032,7 +1033,7 @@ async function coDrawChart(c){
   coChart.addLineSeries({ color:'#c084fc', lineWidth:1.5, priceLineVisible:false, lastValueVisible:false }).setData(ma(200));
   coChart.timeScale().fitContent();
 }
-$('coList').addEventListener('click', e => { const it = e.target.closest('[data-s]'); if(it){ fiche = it.dataset.s; store.set('fsym2', fiche); drawFiche(); $('coFiche').firstElementChild?.scrollIntoView({behavior:'smooth', block:'start'}) } });
+$('coList').addEventListener('click', e => { const it = e.target.closest('[data-s]'); if(it){ fiche = it.dataset.s; store.set('fsym2', fiche); drawFiche(); $('main').scrollTo({top:0, behavior:'smooth'}) } });
 $('coQ').addEventListener('input', () => drawFiche());
 
 // ---------------- MACRO ----------------

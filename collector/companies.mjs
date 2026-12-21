@@ -62,7 +62,7 @@ export async function companies(log){
         qEps: (e.earningsChart?.quarterly || []).map(q => [q.date, R(q.actual), R(q.estimate)]),
         yFin: (e.financialsChart?.yearly || []).map(y => [y.date, R(y.revenue), R(y.earnings)]),
         moves: (r.upgradeDowngradeHistory?.history || []).slice(0, 6).map(h => [new Date(h.epochGradeDate * 1000).toISOString().slice(0, 10), h.firm, h.fromGrade, h.toGrade, h.action]),
-        news: await yNews(s)
+        news: (n => n.length ? n : null)(await yNews(s)) || await yNews(short)
       };
       items.push(it);
       // historique quotidien (2 ans) pour le graphique
