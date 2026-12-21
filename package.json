@@ -1,0 +1,8 @@
+{
+  "name": "d26terminal",
+  "private": true,
+  "type": "module",
+  "description": "D26Terminal - robot de collecte des données",
+  "scripts": { "collect": "node collector/run.mjs", "collect:all": "node collector/run.mjs --all" },
+  "dependencies": { "node-html-parser": "^7.0.1" }
+}

@@ -1,0 +1,147 @@
+// Calendrier économique mondial : Econoday (prévision, fourchette, précédent, résultat)
+import { parse } from 'node-html-parser';
+import { get, readJSON, writeJSON, etToUTC, num, sleep } from './util.mjs';
+
+const BASE = 'https://global.econoday.com/';
+const COUNTRY = {
+  US: ['USD', 'États-Unis'], EZ: ['EUR', 'Zone euro'], DE: ['EUR', 'Allemagne'], FR: ['EUR', 'France'], IT: ['EUR', 'Italie'], ES: ['EUR', 'Espagne'],
+  UK: ['GBP', 'Royaume-Uni'], JP: ['JPY', 'Japon'], CA: ['CAD', 'Canada'], CN: ['CNY', 'Chine'], AU: ['AUD', 'Australie'], NZ: ['NZD', 'Nouvelle-Zélande'],
+  CH: ['CHF', 'Suisse'], HK: ['HKD', 'Hong Kong'], SG: ['SGD', 'Singapour'], KR: ['KRW', 'Corée du Sud'], TW: ['TWD', 'Taïwan'], IN: ['INR', 'Inde'], GL: ['', 'Monde']
+};
+const SKIP = /bill (auction|settlement|announcement)|note (auction|announcement)|bond auction|tips auction|frn|settlement|announcement$|money supply|balance sheet|rig count|sifma|early close|market holiday|bank holiday|equity settlement|bank reserve/i;
+
+// Traduction française des noms d'indicateurs (du plus précis au plus général)
+const FR = [
+  [/^fomc meeting announcement|^fomc announcement/i, 'Décision de taux de la Fed'], [/fomc minutes/i, 'Compte rendu de la Fed (minutes)'],
+  [/ecb (monetary policy )?announcement|ecb main refinancing/i, 'Décision de taux de la BCE'], [/boe announcement|bank of england announcement|mpc announcement/i, 'Décision de taux de la Banque d\'Angleterre'],
+  [/boj announcement|bank of japan announcement/i, 'Décision de taux de la Banque du Japon'], [/boc announcement|bank of canada announcement/i, 'Décision de taux de la Banque du Canada'],
+  [/rba (announcement|cash rate)/i, 'Décision de taux de la RBA'], [/rbnz announcement|rbnz (official )?cash rate/i, 'Décision de taux de la RBNZ'], [/snb (announcement|monetary policy)/i, 'Décision de taux de la BNS'],
+  [/rba meeting minutes/i, 'Compte rendu de la RBA'], [/ecb account|ecb minutes/i, 'Compte rendu de la BCE'],
+  [/employment situation/i, 'Rapport sur l\'emploi (NFP)'], [/adp/i, 'Emploi privé ADP'], [/jobless claims/i, 'Inscriptions hebdomadaires au chômage'], [/jolts/i, 'Offres d\'emploi (JOLTS)'],
+  [/unemployment rate/i, 'Taux de chômage'], [/labour market|labor market|employment report/i, 'Marché du travail'],
+  [/core pce|personal income and outlays/i, 'Revenus, dépenses et inflation PCE'], [/tokyo cpi/i, 'Inflation de Tokyo'], [/hicp flash|cpi flash|flash hicp/i, 'Inflation (estimation flash)'],
+  [/hicp/i, 'Inflation (IPCH)'], [/cpi/i, 'Inflation (IPC)'], [/ppi/i, 'Prix à la production'], [/import (and export )?prices/i, 'Prix à l\'importation'],
+  [/gdp/i, 'PIB'], [/retail sales/i, 'Ventes au détail'], [/industrial production/i, 'Production industrielle'], [/industrial profits/i, 'Profits industriels'],
+  [/durable goods/i, 'Commandes de biens durables'], [/factory orders/i, 'Commandes à l\'industrie'], [/trade balance|international trade|merchandise trade/i, 'Balance commerciale'],
+  [/ism manufacturing/i, 'ISM manufacturier'], [/ism services/i, 'ISM des services'], [/manufacturing pmi/i, 'PMI manufacturier'], [/services pmi/i, 'PMI des services'], [/composite pmi/i, 'PMI composite'], [/pmi/i, 'Indice PMI'],
+  [/consumer confidence/i, 'Confiance des consommateurs'], [/consumer sentiment/i, 'Moral des consommateurs (Michigan)'], [/zew/i, 'Indice ZEW'], [/ifo/i, 'Climat des affaires Ifo'], [/tankan/i, 'Enquête Tankan'],
+  [/business (confidence|climate)/i, 'Confiance des entreprises'], [/new home sales/i, 'Ventes de logements neufs'], [/existing home sales/i, 'Ventes de logements anciens'], [/pending home sales/i, 'Promesses de vente immobilières'],
+  [/housing starts/i, 'Mises en chantier'], [/building permits/i, 'Permis de construire'], [/case-shiller|house price/i, 'Prix de l\'immobilier'], [/mortgage applications/i, 'Demandes de prêts immobiliers'],
+  [/eia petroleum|crude oil/i, 'Stocks de pétrole (EIA)'], [/natural gas/i, 'Stocks de gaz naturel (EIA)'], [/api weekly oil/i, 'Stocks de pétrole (API)'],
+  [/chicago fed national activity/i, 'Indice d\'activité de la Fed de Chicago'], [/richmond fed/i, 'Indice manufacturier de la Fed de Richmond'], [/philadelphia fed|philly fed/i, 'Indice de la Fed de Philadelphie'],
+  [/empire state/i, 'Indice Empire State (New York)'], [/kansas city fed/i, 'Indice de la Fed de Kansas City'], [/dallas fed/i, 'Indice de la Fed de Dallas'],
+  [/consumer credit/i, 'Crédit à la consommation'], [/corporate profits/i, 'Profits des entreprises'], [/public sector finances/i, 'Finances publiques'], [/current account/i, 'Balance courante'],
+  [/cbi/i, 'Enquête CBI'], [/beige book/i, 'Livre beige de la Fed'], [/atlanta fed business inflation/i, 'Anticipations d\'inflation des entreprises (Fed d\'Atlanta)'],
+  [/inflation expectations/i, 'Anticipations d\'inflation'], [/wages|average earnings/i, 'Salaires'], [/m3|money supply/i, 'Masse monétaire']
+];
+const frName = n => { for (const [re, f] of FR) if (re.test(n)) return f; return n; };
+
+// Type d'indicateur et sens « bon pour la devise »
+function kindOf(n) {
+  if (/announcement|cash rate|decision|minutes|account|beige/i.test(n)) return 'cb';
+  if (/cpi|pce|hicp|ppi|inflation|price index|import prices|wages|earnings/i.test(n)) return 'infl';
+  if (/unemployment|jobless|claims|employment|payroll|adp|jolts|labou?r/i.test(n)) return 'jobs';
+  if (/confidence|sentiment|zew|ifo|tankan|business climate/i.test(n)) return 'sent';
+  if (/home|housing|building|mortgage|house/i.test(n)) return 'housing';
+  if (/oil|gas|petroleum/i.test(n)) return 'energy';
+  return 'growth';
+}
+const upOf = label => /unemployment|claims|jobless|deficit|borrowing|inventor|stocks|continuing/i.test(label) ? -1 : 1;
+
+const mondayOf = d => { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const w = (x.getUTCDay() + 6) % 7; x.setUTCDate(x.getUTCDate() - w); return x; };
+
+function parseWeek(html, monday) {
+  const root = parse(html);
+  const out = [];
+  // Les colonnes (dans l'ordre) vont du lundi au vendredi, puis le week-end
+  const first = root.querySelector('td.events');
+  const cols = first ? first.parentNode.childNodes.filter(n => n.tagName === 'TD') : [];
+  cols.forEach((td, i) => {
+    const day = new Date(monday); day.setUTCDate(day.getUTCDate() + Math.min(i, 5));
+    td.querySelectorAll('div.econoevents').forEach(div => {
+      const a = div.querySelector('a'); if (!a) return;
+      const raw = a.text.replace(/\s+/g, ' ').trim();
+      const m = raw.match(/^([A-Z]{2}):\s*(.+)$/); if (!m) return;
+      const [, cc, name] = m;
+      if (SKIP.test(name)) return;
+      const star = /\bstar\b/.test(div.getAttribute('class') || '') ? 3 : /djstar/.test(div.getAttribute('class') || '') ? 2 : 1;
+      const cons = !!div.querySelector('.consensus-img');
+      if (star === 1 && !cons) return;
+      const tm = (div.querySelector('.evnt_dt')?.text || '').trim();
+      out.push({ cc, name, imp: star, cons, time: tm, day: day.toISOString().slice(0, 10), href: new URL(a.getAttribute('href'), BASE).href });
+    });
+  });
+  return out;
+}
+
+function parseEvent(html) {
+  const root = parse(html);
+  const rel = root.querySelector('td.econo-releaseinfo')?.text.replace(/\s+/g, ' ') || '';
+  const m = rel.match(/Released On (\d+)\/(\d+)\/(\d{4}) (\d+):(\d+):\d+ (AM|PM)(?: For (.+))?/i);
+  let t = null, period = '';
+  if (m) { let h = +m[4] % 12; if (/PM/i.test(m[6])) h += 12; t = etToUTC(+m[3], +m[1], +m[2], h, +m[5]); period = (m[7] || '').trim(); }
+  const title = root.querySelector('.econo-reportname')?.text.trim() || '';
+  const rows = [];
+  for (const tb of root.querySelectorAll('table.actual_consensus_box')) {
+    const trs = tb.querySelectorAll('tr'); if (trs.length < 2) continue;
+    const head = trs[0].querySelectorAll('td,th').map(c => c.text.replace(/\s+/g, ' ').trim().toLowerCase());
+    const col = k => head.findIndex(h => h === k);
+    const ci = { prior: col('prior'), rev: col('prior revised'), cons: col('consensus'), range: col('consensus range'), act: col('actual') };
+    for (const tr of trs.slice(1)) {
+      const c = tr.querySelectorAll('td').map(x => x.text.replace(/\s+/g, ' ').trim());
+      if (!c[0] || c.length < 2) continue;
+      const g = i => i >= 0 ? (c[i] || '') : '';
+      const prior = num(g(ci.rev)) || num(g(ci.prior));
+      const cons = num(g(ci.cons)), act = num(g(ci.act));
+      let lo = null, hi = null;
+      const rg = g(ci.range).match(/(.+?)\s+to\s+(.+)/i); if (rg) { lo = num(rg[1]); hi = num(rg[2]); }
+      const u = (act || cons || prior || lo || {}).u || '';
+      rows.push({ label: c[0], u, pre: (prior || cons || {}).p || '', prev: prior?.v ?? null, fc: cons?.v ?? null, lo: lo?.v ?? null, hi: hi?.v ?? null, actual: act?.v ?? null, up: upOf(c[0]) });
+    }
+    if (rows.length) break;
+  }
+  return { t, period, title, rows };
+}
+
+export async function calendar(log) {
+  const prev = await readJSON('calendar.json', { events: [] });
+  const cache = new Map(prev.events.map(e => [e.id, e]));
+  const now = Date.now();
+  const weeks = [mondayOf(new Date(now - 864e5 * 3)), mondayOf(new Date(now)), mondayOf(new Date(now + 7 * 864e5))];
+  const uniq = [...new Map(weeks.map(w => [w.toISOString(), w])).values()];
+  const found = [];
+  for (const w of uniq) {
+    const url = `${BASE}byweek?cust=global&day=${w.getUTCDate()}&month=${w.getUTCMonth() + 1}&year=${w.getUTCFullYear()}`;
+    const html = await get(url);
+    const ev = parseWeek(html, w);
+    if (!ev.length) throw new Error('page semaine Econoday sans événement : structure changée ?');
+    found.push(...ev);
+    await sleep(500);
+  }
+  let fetched = 0, errors = 0;
+  const events = [];
+  for (const e of found) {
+    const id = (e.href.match(/fid=(\d+)/) || [])[1] || (e.cc + e.name + e.day);
+    const old = cache.get(id);
+    const t = old?.t ? Date.parse(old.t) : Date.parse(e.day + 'T12:00:00Z');
+    const near = now > t - 30 * 6e4 && now < t + 4 * 36e5;
+    const stale = !old || now - Date.parse(old.fetched || 0) > 6 * 36e5;
+    const missingActual = old && t < now && old.rows?.some(r => r.actual == null) && now < t + 48 * 36e5;
+    let d = old;
+    if (stale || (near && old?.rows?.some(r => r.actual == null)) || missingActual) {
+      try { const p = parseEvent(await get(e.href)); d = { ...p, fetched: new Date().toISOString() }; fetched++; await sleep(350); }
+      catch (err) { errors++; if (!old) d = { t: null, rows: [], fetched: null }; }
+    }
+    const [cur, country] = COUNTRY[e.cc] || ['', e.cc];
+    events.push({ id, cc: e.cc, cur, country, name: e.name, nameFr: frName(e.name), kind: kindOf(e.name), imp: e.imp, cons: e.cons,
+      t: d?.t || null, day: e.day, timeTxt: e.time, period: d?.period || '', rows: d?.rows || [], fetched: d?.fetched || null, src: e.href });
+  }
+  // Archive : on garde les publications passées des 60 derniers jours (sans doublons)
+  const keep = new Map(events.map(e => [e.id, e]));
+  for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 60 * 864e5) keep.set(o.id, o);
+  const all = [...keep.values()].sort((a, b) => (Date.parse(a.t || a.day) - Date.parse(b.t || b.day)));
+  await writeJSON('calendar.json', { updated: new Date().toISOString(), source: 'Econoday', events: all });
+  log(`calendrier : ${events.length} événements, ${fetched} pages lues, ${errors} erreurs`);
+  if (errors > 5) throw new Error(`${errors} fiches d'événement illisibles`);
+  return { count: all.length, note: `${fetched} fiches mises à jour` };
+}

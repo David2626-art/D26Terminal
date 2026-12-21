@@ -1,0 +1,57 @@
+// Chef d'orchestre du robot : lance chaque collecte à sa fréquence, enregistre l'état de chaque source
+import { readJSON, writeJSON } from './util.mjs';
+import { calendar } from './calendar.mjs';
+import { cbTable, kalshi, polymarket, cbFeeds } from './banks.mjs';
+import { quotes, history } from './markets.mjs';
+import { rates, macro } from './macro.mjs';
+import { news } from './news.mjs';
+
+// every : minutes entre deux collectes ; publication : rythme de publication de la donnée à la source
+export const JOBS = [
+  { id: 'news', label: 'Actualités économiques, marchés et géopolitique', cat: 'Actualités', every: 15, fn: news, official: false,
+    sources: 'Le Monde, France 24, BFM, CNBC, MarketWatch, Yahoo Finance, FXStreet, Investing, BBC, Al Jazeera, Fed, BCE, BoE (flux RSS)', publication: 'En continu' },
+  { id: 'quotes', label: 'Indices, matières premières, devises, taux US', cat: 'Marchés', every: 15, fn: quotes, official: false,
+    sources: 'Yahoo Finance (cotations différées d\'environ 15 min)', publication: 'En continu pendant les séances' },
+  { id: 'calendar', label: 'Calendrier économique mondial (prévisions, fourchettes, résultats)', cat: 'Calendrier', every: 30, fn: calendar, official: false,
+    sources: 'Econoday (consensus des économistes) — résultats publiés par les instituts officiels', publication: 'À chaque publication' },
+  { id: 'kalshi', label: 'Probabilités du marché pour la Fed', cat: 'Banques centrales', every: 60, fn: kalshi, official: false,
+    sources: 'Kalshi (marché régulé par la CFTC)', publication: 'En continu' },
+  { id: 'polymarket', label: 'Probabilités du marché BCE, BoE, BoJ, BoC', cat: 'Banques centrales', every: 120, fn: polymarket, official: false,
+    sources: 'Polymarket', publication: 'En continu, si un marché est ouvert' },
+  { id: 'cbfeeds', label: 'Communiqués et discours des banques centrales', cat: 'Banques centrales', every: 30, fn: cbFeeds, official: true,
+    sources: 'Sites officiels : Fed, BCE, BoE, BoJ, BNS, BoC, RBA, RBNZ', publication: 'À chaque communiqué' },
+  { id: 'cbtable', label: 'Taux directeurs, prochaines réunions, consensus', cat: 'Banques centrales', every: 180, fn: cbTable, official: false,
+    sources: 'Econoday (tableau des banques centrales)', publication: 'À chaque réunion' },
+  { id: 'rates', label: 'Taux BCE, courbes des taux US et Japon, taux à 10 ans zone euro', cat: 'Taux', every: 360, fn: rates, official: true,
+    sources: 'BCE (Data Portal), Trésor américain, Ministère des Finances du Japon', publication: 'Quotidienne (mensuelle pour les taux à 10 ans par pays)' },
+  { id: 'macro', label: 'Inflation, chômage, emploi, PIB par pays', cat: 'Macroéconomie', every: 720, fn: macro, official: true,
+    sources: 'BLS (États-Unis), Eurostat (zone euro, France, Allemagne, Italie, Espagne)', publication: 'Mensuelle (trimestrielle pour le PIB)' },
+  { id: 'history', label: 'Historique quotidien des marchés (2 ans)', cat: 'Marchés', every: 720, fn: history, official: false,
+    sources: 'Yahoo Finance', publication: 'Quotidienne' }
+];
+
+const force = process.argv.includes('--all');
+const only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',');
+const status = await readJSON('status.json', { jobs: {} });
+const log = m => console.log(new Date().toISOString().slice(11, 19), m);
+
+for (const j of JOBS) {
+  const st = status.jobs[j.id] || {};
+  const due = force || (only ? only.includes(j.id) : !st.lastTry || Date.now() - Date.parse(st.lastTry) >= (j.every - 2) * 6e4);
+  // Pendant les heures de publication proches, le calendrier est relu à chaque passage (le module ne relit que les fiches utiles)
+  const calHot = j.id === 'calendar' && !force && !only;
+  if (!due && !calHot) continue;
+  const t0 = Date.now();
+  try {
+    const r = await j.fn(log);
+    status.jobs[j.id] = { ...st, lastTry: new Date().toISOString(), lastOk: new Date().toISOString(), ok: true, error: '', count: r?.count ?? null, note: r?.note || '', ms: Date.now() - t0, fails: 0 };
+  } catch (e) {
+    log(`ERREUR ${j.id} : ${e.message}`);
+    status.jobs[j.id] = { ...st, lastTry: new Date().toISOString(), ok: false, error: String(e.message).slice(0, 300), ms: Date.now() - t0, fails: (st.fails || 0) + 1 };
+  }
+}
+
+status.updated = new Date().toISOString();
+status.meta = JOBS.map(({ fn, ...m }) => m);
+await writeJSON('status.json', status);
+log('terminé');

@@ -1,0 +1,57 @@
+// Actualités : flux RSS publics (titres + liens uniquement), dédoublonnés et classés
+import { get, readJSON, writeJSON, parseFeed, hash } from './util.mjs';
+
+export const FEEDS = [
+  // [nom, url, catégorie, langue]
+  ['Le Monde Économie', 'https://www.lemonde.fr/economie/rss_full.xml', 'eco', 'fr'],
+  ['France 24 Éco', 'https://www.france24.com/fr/eco-tech/rss', 'eco', 'fr'],
+  ['BFM Économie', 'https://www.bfmtv.com/rss/economie/', 'eco', 'fr'],
+  ['CNBC Marchés', 'https://www.cnbc.com/id/100003114/device/rss/rss.html', 'marches', 'en'],
+  ['CNBC Économie', 'https://www.cnbc.com/id/20910258/device/rss/rss.html', 'eco', 'en'],
+  ['MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories', 'marches', 'en'],
+  ['Yahoo Finance', 'https://finance.yahoo.com/news/rssindex', 'marches', 'en'],
+  ['FXStreet', 'https://www.fxstreet.com/rss/news', 'forex', 'en'],
+  ['Investing Forex', 'https://www.investing.com/rss/news_1.rss', 'forex', 'en'],
+  ['Investing Économie', 'https://www.investing.com/rss/news_14.rss', 'eco', 'en'],
+  ['Investing Matières premières', 'https://www.investing.com/rss/news_11.rss', 'matieres', 'en'],
+  ['France 24 Monde', 'https://www.france24.com/fr/rss', 'geo', 'fr'],
+  ['Le Monde International', 'https://www.lemonde.fr/international/rss_full.xml', 'geo', 'fr'],
+  ['BBC World', 'https://feeds.bbci.co.uk/news/world/rss.xml', 'geo', 'en'],
+  ['Al Jazeera', 'https://www.aljazeera.com/xml/rss/all.xml', 'geo', 'en'],
+  ['BBC Business', 'https://feeds.bbci.co.uk/news/business/rss.xml', 'eco', 'en'],
+  ['Fed (communiqués)', 'https://www.federalreserve.gov/feeds/press_all.xml', 'bc', 'en'],
+  ['BCE (communiqués)', 'https://www.ecb.europa.eu/rss/press.html', 'bc', 'en'],
+  ['Banque d\'Angleterre', 'https://www.bankofengland.co.uk/rss/news', 'bc', 'en']
+];
+
+const HOT = /\b(fed|fomc|powell|warsh|bce|ecb|lagarde|boe|boj|ueda|taux|rates?|inflation|cpi|pce|nfp|payrolls?|emploi|jobs|r[ée]cession|gdp|pib|tarif|tariffs?|droits de douane|guerre|war|sanctions?|opep|opec|p[ée]trole|oil|gold|or\b|krach|crash|faillite|default|d[ée]faut)\b/i;
+const TAGS = [['USD', /\b(fed|fomc|dollar|treasur|wall street|us economy|états-unis|américain)/i], ['EUR', /\b(bce|ecb|euro|zone euro|eurozone|lagarde)/i], ['GBP', /\b(boe|bank of england|sterling|livre sterling|uk economy|royaume-uni)/i],
+  ['JPY', /\b(boj|bank of japan|yen|japon|japan)/i], ['OR', /\b(gold|or\b|métaux précieux)/i], ['PÉTROLE', /\b(oil|pétrole|opec|opep|brent|wti)/i], ['CRYPTO', /\b(bitcoin|crypto|ethereum)/i]];
+const norm = s => s.toLowerCase().replace(/[^a-z0-9à-ÿ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+const cleanLink = l => l.replace(/[?#].*$/, '');
+
+export async function news(log) {
+  const prev = await readJSON('news.json', { items: [] });
+  const byId = new Map(prev.items.map(i => [i.id, i]));
+  const titles = new Set(prev.items.map(i => norm(i.title)));
+  let added = 0; const errs = []; const perFeed = {};
+  for (const [src, url, cat, lang] of FEEDS) {
+    try {
+      const items = parseFeed(await get(url, { timeout: 15000 }));
+      perFeed[src] = items.length;
+      for (const it of items.slice(0, 40)) {
+        const id = hash(cleanLink(it.link)); const nt = norm(it.title);
+        if (byId.has(id) || titles.has(nt)) continue;
+        byId.set(id, { id, title: it.title.slice(0, 220), link: it.link, src, cat, lang, t: it.t || new Date().toISOString(), seen: new Date().toISOString(),
+          hot: HOT.test(it.title), tags: TAGS.filter(([, re]) => re.test(it.title)).map(([k]) => k) });
+        titles.add(nt); added++;
+      }
+    } catch (e) { errs.push(src); }
+  }
+  const cutoff = Date.now() - 10 * 864e5;
+  const items = [...byId.values()].filter(i => Date.parse(i.t) > cutoff && Date.parse(i.t) < Date.now() + 36e5).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 600);
+  await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
+  log(`actualités : +${added} nouvelles, ${items.length} en stock, flux en erreur : ${errs.join(', ') || 'aucun'}`);
+  if (errs.length > FEEDS.length / 2) throw new Error(`${errs.length} flux en erreur`);
+  return { count: items.length, note: `+${added} nouvelles${errs.length ? ` · ${errs.length} flux en erreur` : ''}` };
+}
