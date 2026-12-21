@@ -104,7 +104,8 @@ aside{grid-row:span 2;background:rgba(6,14,22,.85);border-right:1px solid var(--
 .ni .nm span{border:1px solid var(--line2);border-radius:4px;padding:0 5px}
 .ni.hot .nt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:7px;vertical-align:1px}
 #tape{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);display:flex;align-items:center;background:rgba(5,11,18,.6)}
-#tape .tk{display:inline-flex;gap:28px;padding-left:100%;animation:tick 90s linear infinite}
+#tape .tk{display:inline-flex;flex:none;gap:28px;padding-left:100%;animation:tick 120s linear infinite}
+#tape .tk span{flex:none;white-space:nowrap}
 #tape:hover .tk{animation-play-state:paused}
 #tape .tk span{font-size:12px;color:var(--mute)}#tape .tk b{color:var(--ink);font:600 12px "JetBrains Mono",monospace;margin:0 6px}
 @keyframes tick{to{transform:translateX(-100%)}}
@@ -413,7 +414,7 @@ tr.click{cursor:pointer}
 .legend2 i{display:inline-block;width:12px;height:8px;border-radius:3px;margin-right:6px;vertical-align:0}
 </style>
 <section class="page" id="p-macro">
-  <div class="ph"><div><h1>Calendrier économique</h1><p>Les publications qui font bouger les marchés cette semaine, pour les États-Unis, la zone euro, le Royaume-Uni, le Canada et le Japon : le chiffre précédent, la prévision des économistes, leur fourchette (minimum et maximum) et ce qui se passe habituellement sur les marchés selon le résultat. Saisis le résultat le jour J pour voir tout de suite si c'est une surprise.</p></div></div>
+  <div class="ph"><div><h1>Calendrier économique</h1><p>Les publications économiques du monde entier, mises à jour automatiquement toutes les 15 à 30 minutes : le chiffre précédent, la prévision des économistes, leur fourchette (minimum et maximum), puis le résultat officiel dès sa sortie, avec ce qui se passe habituellement sur les marchés selon le résultat.</p></div></div>
   <div class="grid">
     <div class="card c12"><h3><span class="t" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="seg" id="calW"></span><span class="seg" id="calF"></span><label style="font-weight:500;color:var(--mute);display:flex;gap:6px;align-items:center"><input type="checkbox" id="calImp"> importantes seulement</label></span><span id="calSrc"></span></h3>
       <div class="body">
@@ -467,7 +468,7 @@ tr.click{cursor:pointer}
 .tl b{font-size:13px}
 </style>
 <section class="page" id="p-banques">
-  <div class="ph"><div><h1>Banques centrales</h1><p>Taux actuel, dernière décision, prochaine réunion et ce que le marché et les économistes attendent, pour les huit banques centrales qui font bouger les devises.</p></div><span class="chip s" id="cbAt"></span></div>
+  <div class="ph"><div><h1>Banques centrales</h1><p>Taux actuel, dernière décision, prochaine réunion, consensus des économistes, probabilités du marché (Kalshi, Polymarket) et derniers communiqués officiels, mis à jour automatiquement.</p></div><span class="chip s" id="cbAt"></span></div>
   <div class="grid">
     <div class="card c12"><h3><span class="t">Prochaines décisions</span><span>heure de Paris</span></h3><div class="body"><div class="tl" id="cbTl"></div></div></div>
     <div class="c12" style="grid-column:span 12"><div class="cbgrid" id="cbGrid"></div></div>
@@ -505,6 +506,7 @@ tr.click{cursor:pointer}
 <style>
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .st.ok{background:rgba(34,211,143,.12);color:var(--up)}.st.late{background:rgba(255,181,71,.12);color:var(--warn)}.st.err{background:rgba(255,90,106,.12);color:var(--dn)}
+#srcT td,#srcT th,#feedT td,#feedT th,#liveT td,#liveT th{text-align:left}
 #srcT td{white-space:normal;font-family:Inter;vertical-align:top}
 #srcT td.mono{font-family:"JetBrains Mono",monospace;white-space:nowrap}
 #srcBadge:not(:empty){margin-left:auto;background:var(--dn);color:#fff;border-radius:99px;padding:0 7px;font-size:11px}
@@ -549,6 +551,8 @@ tr.click{cursor:pointer}
 <script>
 {
 const $ = id => document.getElementById(id);
+const RAW = 'https://raw.githubusercontent.com/David2626-art/D26Terminal/main/data/';
+const DB = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('nova_'+k); return v ? JSON.parse(v) : d }catch(e){ return d } },
@@ -991,7 +995,7 @@ function drawCal(){
     const d = new Date(e.t), day = d.toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Paris'});
     if(day !== lastDay){ html += `<div class="day">${day.charAt(0).toUpperCase()+day.slice(1)}</div>`; lastDay = day }
     const diff = d - now, past = diff < 0;
-    const cd = past ? (e.rows.some(r=>r.actual!=null) ? 'Publié' : 'En attente du chiffre') : diff < 36e5 ? `dans ${Math.round(diff/6e4)} min` : diff < 864e5 ? `dans ${Math.floor(diff/36e5)} h ${Math.round(diff%36e5/6e4)} min` : `dans ${Math.floor(diff/864e5)} j ${Math.floor(diff%864e5/36e5)} h`;
+    const cd = past ? (!e.rows.length || e.rows.some(r=>r.actual!=null) ? 'Publié' : 'En attente du chiffre') : diff < 36e5 ? `dans ${Math.round(diff/6e4)} min` : diff < 864e5 ? `dans ${Math.floor(diff/36e5)} h ${Math.round(diff%36e5/6e4)} min` : `dans ${Math.floor(diff/864e5)} j ${Math.floor(diff%864e5/36e5)} h`;
     html += `<div class="ev ${past && e.rows.length && e.rows.every(r=>r.actual!=null || actuals[r.k]!=null)?'done':''}">
       <div class="when"><b>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}</b><small>heure de Paris</small><span class="cd ${past?'past':''}">${cd}</span><div class="imp" title="Importance">${[1,2,3].map(n=>`<i class="${n<=e.imp?'on':''}"></i>`).join('')}</div></div>
       <div><h4><span class="flag">${esc(e.cur||e.cc||'')}</span>${esc(e.name)}</h4><p class="what">${esc(e.org)}${e.what?' · '+esc(e.what):''}</p>${e.why?`<div class="why">${esc(e.why)}</div>`:''}${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--dim)">Source : Econoday</a>`:''}</div>
@@ -1564,8 +1568,6 @@ setInterval(() => {
 startKraken(); startBinance(); drawAlerts();
 
 // ================= D26 : données du robot (GitHub) =================
-const RAW = 'https://raw.githubusercontent.com/David2626-art/D26Terminal/main/data/';
-const DB = {};
 async function load(name){
   try{
     const r = await fetch(RAW + name + '.json?t=' + Math.floor(Date.now()/60000), {cache:'no-store'});
@@ -1879,7 +1881,7 @@ function drawEco(){
   const M = DB.macro?.countries?.[k];
   $('ecoTitle').textContent = name; $('ecoSrc').textContent = M ? `Source officielle : ${M.src}` : 'Pas de série officielle collectée : voir les dernières publications';
   $('ecoAt').textContent = DB.macro ? 'Robot · ' + ago(DB.macro.updated) : '';
-  $('ecoInd').innerHTML = M ? Object.values(M.ind).filter(i => i.rows?.length).map(i => { const r = i.rows, last = r.at(-1), prev = r.at(-2), L = r.slice(-24), mx = Math.max(...L.map(x=>Math.abs(x[1])))||1;
+  $('ecoInd').innerHTML = M ? Object.values(M.ind).map(i => ({...i, rows:(i.rows||[]).filter(x => Number.isFinite(x[1]))})).filter(i => i.rows.length).map(i => { const r = i.rows, last = r.at(-1), prev = r.at(-2), L = r.slice(-24), mx = Math.max(...L.map(x=>Math.abs(x[1])))||1;
     const f = v => i.u === 'K' ? (v>0?'+':'')+fx(v,0)+' K' : fx(v,1)+' %';
     return `<div class="ind"><small>${esc(i.label)}</small><div class="v">${f(last[1])}</div><small>${perLbl(last[0])} · précédent ${prev?f(prev[1]):'—'}</small><div class="bars">${L.map(x=>`<i title="${perLbl(x[0])} : ${f(x[1])}" style="height:${Math.max(3,Math.abs(x[1])/mx*100)}%;background:${x[1]<0?'var(--dn)':'var(--acc2)'};opacity:${x===last?1:.55}"></i>`).join('')}</div></div>` }).join('')
     : '<span class="load">Les grands indicateurs de ce pays apparaissent dans les dernières publications, à droite.</span>';

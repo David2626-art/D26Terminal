@@ -3,7 +3,7 @@ import { get, readJSON, writeJSON, sleep } from './util.mjs';
 
 // ---------- BCE (Data Portal, SDMX JSON) ----------
 async function ecb(key, n = 60) {
-  const j = await get(`https://data-api.ecb.europa.eu/service/data/${key}?format=jsondata&lastNObservations=${n}&detail=dataonly`, { type: 'json', timeout: 45000 });
+  const j = await get(`https://data-api.ecb.europa.eu/service/data/${key}?format=jsondata&lastNObservations=${n}&detail=dataonly`, { type: 'json', timeout: 40000 });
   const ser = Object.values(j.dataSets[0].series)[0];
   const dates = j.structure.dimensions.observation[0].values.map(v => v.id);
   return Object.entries(ser.observations).map(([i, v]) => [dates[+i], v[0]]).filter(x => x[1] != null).sort((a, b) => a[0] < b[0] ? -1 : 1);
@@ -49,7 +49,8 @@ export async function rates(log) {
     it_10y: () => ecb('IRS/M.IT.L.L40.CI.0000.EUR.N.Z', 36), es_10y: () => ecb('IRS/M.ES.L.L40.CI.0000.EUR.N.Z', 36),
     eurusd_ref: () => ecb('EXR/D.USD.EUR.SP00.A', 260)
   };
-  for (const [k, f] of Object.entries(tasks)) { try { out.series[k] = await f() } catch (e) { out.errors.push(`${k}: ${e.message}`) } await sleep(250) }
+  // La BCE répond parfois lentement : séries en parallèle, valeurs précédentes conservées en cas d'échec
+  await Promise.all(Object.entries(tasks).map(async ([k, f], i) => { await sleep(i * 300); try { out.series[k] = await f() } catch (e) { out.errors.push(`${k}: ${e.message}`) } }));
   try { out.curves.US = await ustCurve() } catch (e) { out.errors.push('US Treasury: ' + e.message) }
   try { out.curves.JP = await jgb() } catch (e) { out.errors.push('JGB: ' + e.message) }
   const prev = await readJSON('rates.json', null);

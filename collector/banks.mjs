@@ -25,12 +25,18 @@ const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, se
 
 // Tableau des taux directeurs (Econoday)
 export async function cbTable(log) {
-  let tb = null, html = '';
-  for (const u of ['https://us.econoday.com/centralbanks?cust=us&year=' + new Date().getUTCFullYear() + '&lid=0', 'https://us.econoday.com/centralbanks', 'https://global.econoday.com/centralbanks?cust=global&lid=0']) {
-    try { html = await get(u); const root = parse(html); tb = root.querySelector('table.cbank') || root.querySelectorAll('table').find(t => /Next Meeting/i.test(t.text) && t.querySelectorAll('tr').length > 5); if (tb) break; } catch (e) { }
+  // Le tableau d'Econoday est du HTML mal formé : on le lit avec des expressions régulières
+  let rows = [], html = '';
+  for (const u of ['https://us.econoday.com/centralbanks', 'https://us.econoday.com/centralbanks?cust=us&lid=0']) {
+    try {
+      html = await get(u);
+      const seg = (html.match(/class=['"]cbank['"][\s\S]*?<\/table>/i) || [])[0] || '';
+      rows = [...seg.matchAll(/<tr[^>]*>([\s\S]*?)(?=<tr|<\/tbody|<\/table)/gi)].map(m => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)(?=<t[dh]|<\/tr|$)/gi)].map(c => c[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()))
+        .filter(r => r.length >= 5 && !/Central Bank$/i.test(r[0]));
+      if (rows.length > 5) break;
+    } catch (e) { }
   }
-  if (!tb) throw new Error('tableau des banques centrales introuvable (page reçue : ' + html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120) + ')');
-  const rows = tb.querySelectorAll('tr').slice(1).map(tr => tr.querySelectorAll('td').map(td => td.text.replace(/\s+/g, ' ').trim()));
+  if (rows.length < 5) throw new Error('tableau des banques centrales introuvable');
   const prev = await readJSON('banks.json', { banks: [] });
   const out = BANKS.map(b => {
     const r = rows.find(r => b.match.test(r[0]));
@@ -53,7 +59,15 @@ async function save(banks) {
   await writeJSON('banks.json', { updated: new Date().toISOString(), banks: merged });
 }
 
-const LBL = s => s.replace(/Fed maintains rate|Maintains rate|No change|Hold/i, 'Statu quo').replace(/Hike/i, 'Hausse').replace(/Cut/i, 'Baisse').replace(/bps/i, ' pb').replace(/>/g, 'plus de ');
+function LBL(s) {
+  const t = String(s);
+  if (/maintain|no change|hold|unchanged/i.test(t)) return 'Statu quo';
+  const dir = /hike|increase|raise/i.test(t) ? 'Hausse' : /cut|decrease|lower/i.test(t) ? 'Baisse' : '';
+  const m = t.match(/(>\s*)?(\d+)(\+)?\s*bps?/i);
+  if (!dir) return t;
+  if (!m) return dir;
+  return `${dir} de ${m[1] || m[3] ? 'plus de ' : ''}${m[2]} pb`;
+}
 
 // Probabilités du marché : Kalshi (Fed)
 export async function kalshi(log) {
@@ -84,7 +98,7 @@ export async function polymarket(log) {
       if (!ev) continue;
       const outs = (ev.markets || []).filter(m => !m.closed).map(m => { let pr = m.outcomePrices; try { pr = JSON.parse(pr) } catch { } return { label: (m.groupItemTitle || m.question || '').replace(/^Will .*?(decrease|increase|cut|hike|raise|lower)/i, '$1'), p: Math.round(parseFloat(pr?.[0] || 0) * 100) } })
         .filter(x => x.p > 0).sort((a, b) => b.p - a.p).slice(0, 4)
-        .map(x => ({ ...x, label: x.label.replace(/No change/i, 'Statu quo').replace(/decrease|cut|lower/i, 'Baisse').replace(/increase|hike|raise/i, 'Hausse').replace(/bps?/i, ' pb').replace(/\?$/, '') }));
+        .map(x => ({ ...x, label: LBL(x.label) }));
       if (outs.length) { upd.push({ id, market: { source: 'Polymarket', url: `https://polymarket.com/event/${ev.slug}`, meetings: [{ date: ev.endDate, title: ev.title, outcomes: outs }], at: new Date().toISOString() } }); n++; }
       await sleep(400);
     } catch (e) { log('polymarket ' + id + ' : ' + e.message); }
