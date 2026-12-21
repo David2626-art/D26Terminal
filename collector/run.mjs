@@ -5,6 +5,7 @@ import { cbTable, kalshi, polymarket, cbFeeds } from './banks.mjs';
 import { quotes, history } from './markets.mjs';
 import { rates, macro } from './macro.mjs';
 import { news } from './news.mjs';
+import { cot } from './cot.mjs';
 
 // every : minutes entre deux collectes ; publication : rythme de publication de la donnée à la source
 export const JOBS = [
@@ -26,6 +27,8 @@ export const JOBS = [
     sources: 'BCE (Data Portal), Trésor américain, Ministère des Finances du Japon', publication: 'Quotidienne (mensuelle pour les taux à 10 ans par pays)' },
   { id: 'macro', label: 'Inflation, chômage, emploi, PIB par pays', cat: 'Macroéconomie', every: 720, fn: macro, official: true,
     sources: 'BLS (États-Unis), Eurostat (zone euro, France, Allemagne, Italie, Espagne)', publication: 'Mensuelle (trimestrielle pour le PIB)' },
+  { id: 'cot', label: 'Positionnement des spéculateurs (COT)', cat: 'Positionnement', every: 720, fn: cot, official: true,
+    sources: 'CFTC (Commodity Futures Trading Commission), rapport Commitments of Traders', publication: 'Hebdomadaire (vendredi, positions du mardi)' },
   { id: 'history', label: 'Historique quotidien des marchés (2 ans)', cat: 'Marchés', every: 720, fn: history, official: false,
     sources: 'Yahoo Finance', publication: 'Quotidienne' }
 ];
@@ -36,7 +39,7 @@ const status = await readJSON('status.json', { jobs: {} });
 const log = m => console.log(new Date().toISOString().slice(11, 19), m);
 
 // Groupes indépendants lancés en parallèle ; dans un groupe, les collectes s'enchaînent (même fichier)
-const GROUPS = [['news'], ['quotes', 'history'], ['calendar'], ['cbtable', 'kalshi', 'polymarket', 'cbfeeds'], ['rates'], ['macro']];
+const GROUPS = [['news'], ['quotes', 'history'], ['calendar'], ['cbtable', 'kalshi', 'polymarket', 'cbfeeds'], ['rates'], ['macro', 'cot']];
 const LIMIT = 6 * 60e3;
 async function runJob(j) {
   const st = status.jobs[j.id] || {};

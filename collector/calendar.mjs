@@ -108,6 +108,10 @@ export async function calendar(log) {
   const cache = new Map(prev.events.map(e => [e.id, e]));
   const now = Date.now();
   const weeks = [mondayOf(new Date(now - 864e5 * 3)), mondayOf(new Date(now)), mondayOf(new Date(now + 7 * 864e5))];
+  // Rattrapage progressif : jusqu'à 8 semaines passées, 2 semaines manquantes par passage (sert à la heatmap fondamentale)
+  const haveWeek = w => prev.events.some(e => mondayOf(new Date(e.day + 'T12:00:00Z')).getTime() === w.getTime());
+  const missing = [...Array(8)].map((_, i) => mondayOf(new Date(now - (i + 1) * 7 * 864e5))).filter(w => !haveWeek(w)).slice(0, 2);
+  weeks.unshift(...missing);
   const uniq = [...new Map(weeks.map(w => [w.toISOString(), w])).values()];
   const found = [];
   for (const w of uniq) {
@@ -138,7 +142,7 @@ export async function calendar(log) {
   }
   // Archive : on garde les publications passées des 60 derniers jours (sans doublons)
   const keep = new Map(events.map(e => [e.id, e]));
-  for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 60 * 864e5) keep.set(o.id, o);
+  for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 75 * 864e5) keep.set(o.id, o);
   const all = [...keep.values()].sort((a, b) => (Date.parse(a.t || a.day) - Date.parse(b.t || b.day)));
   await writeJSON('calendar.json', { updated: new Date().toISOString(), source: 'Econoday', events: all });
   log(`calendrier : ${events.length} événements, ${fetched} pages lues, ${errors} erreurs`);
