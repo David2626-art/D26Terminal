@@ -4,7 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D26Terminal</title>
-<script>try{var k=JSON.parse(localStorage.getItem('nova_skin')||'"gold"');document.documentElement.dataset.skin=k}catch(e){document.documentElement.dataset.skin='gold'}</script>
+<script>
+window.SKINS = {
+  gold:   {n:'Or',          a:'#d6ae4f', b:'#b9862f', bg:'#060504', t:'201,162,77',  ink:'#efe8d8', mute:'#a1967f', dim:'#6a604f'},
+  blue:   {n:'Lagon',       a:'#36e0c2', b:'#2b8cff', bg:'#050b12', t:'120,170,200', ink:'#e8f0f6', mute:'#7f93a6', dim:'#4d6275'},
+  neon:   {n:'Néon',        a:'#22d3ee', b:'#a855f7', bg:'#05050d', t:'120,120,220', ink:'#ecebff', mute:'#8f8fb3', dim:'#55557a'},
+  violet: {n:'Améthyste',   a:'#a78bfa', b:'#7c3aed', bg:'#08060f', t:'150,120,230', ink:'#efeaff', mute:'#9a91b8', dim:'#5e5680'},
+  emerald:{n:'Émeraude',    a:'#34e3a0', b:'#0ea371', bg:'#030a07', t:'90,200,150',  ink:'#e6f5ee', mute:'#86a597', dim:'#4f6b5e'},
+  ruby:   {n:'Rubis',       a:'#ff6b81', b:'#c81e4a', bg:'#0c0507', t:'220,110,130', ink:'#f8e9ec', mute:'#b0939a', dim:'#735a60'},
+  rose:   {n:'Rose',        a:'#f9a8d4', b:'#db2777', bg:'#0c0509', t:'230,140,190', ink:'#fbeaf3', mute:'#b493a6', dim:'#765a6a'},
+  sunset: {n:'Coucher de soleil', a:'#ffb347', b:'#ff5e62', bg:'#0c0604', t:'230,150,100', ink:'#fbeee4', mute:'#b39c8c', dim:'#755f52'},
+  ice:    {n:'Glacier',     a:'#9ad8ff', b:'#5b8cff', bg:'#04070c', t:'140,180,230', ink:'#eaf3fb', mute:'#8ea3b8', dim:'#556779'},
+  silver: {n:'Argent',      a:'#e4e4e7', b:'#9ca3af', bg:'#070708', t:'200,200,210', ink:'#f4f4f5', mute:'#a1a1aa', dim:'#63636b'}
+};
+(function(){
+  var k = 'gold'; try{ k = JSON.parse(localStorage.getItem('nova_skin') || '"gold"') }catch(e){}
+  if(!SKINS[k]) k = 'gold';
+  var S = SKINS[k], h = function(x){ return parseInt(x.slice(1,3),16)+','+parseInt(x.slice(3,5),16)+','+parseInt(x.slice(5,7),16) };
+  var d = document.documentElement; d.dataset.skin = k;
+  var v = {'--acc':S.a,'--acc2':S.b,'--accRGB':h(S.a),'--acc2RGB':h(S.b),'--bg':S.bg,'--bg2':'color-mix(in srgb,'+S.bg+' 88%,'+S.a+' 4%)','--panel':'rgba('+h(S.bg)+',.84)','--panel2':'color-mix(in srgb,'+S.bg+' 92%,'+S.a+' 5%)',
+           '--line':'rgba('+S.t+',.13)','--line2':'rgba('+S.t+',.26)','--bgRGB':h(S.bg),'--ink':S.ink,'--mute':S.mute,'--dim':S.dim};
+  for(var n in v) d.style.setProperty(n, v[n]);
+  window.SKIN = S; window.SKIN_ID = k;
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -19,22 +42,54 @@ a{color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 .up{color:var(--up)}.dn{color:var(--dn)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-:root[data-skin=gold]{--accRGB:214,174,79;--acc2RGB:185,134,47;--bg:#060504;--bg2:#0c0a07;--panel:rgba(17,14,10,.86);--panel2:#100d09;--line:rgba(201,162,77,.13);--line2:rgba(201,162,77,.27);--ink:#efe8d8;--mute:#a1967f;--dim:#6a604f;--acc:#d6ae4f;--acc2:#b9862f}
-:root[data-skin=gold] body{background:radial-gradient(1100px 520px at 80% -10%,rgba(214,174,79,.09),transparent 60%),radial-gradient(800px 500px at 0% 110%,rgba(185,134,47,.07),transparent 60%),var(--bg)}
-:root[data-skin=gold] .card>h3 .t,:root[data-skin=gold] .card>h3>.t{text-transform:uppercase;letter-spacing:.07em;font-size:11px;color:var(--acc)}
-:root[data-skin=gold] .flag{color:#ecd38f}
-:root[data-skin=gold] .btn{color:#140f05}
-:root[data-skin=gold] .brand{color:var(--ink)}
+body{background-color:var(--bg)!important;}
+body{background:radial-gradient(1100px 520px at 80% -10%,rgba(var(--accRGB),.09),transparent 60%),radial-gradient(800px 500px at 0% 110%,rgba(var(--acc2RGB),.07),transparent 60%),var(--bg)}
+.card>h3 .t,.card>h3>.t{text-transform:uppercase;letter-spacing:.07em;font-size:11px;color:var(--acc)}
+.flag{color:var(--acc)}
+.btn{color:#0b0906!important}
+.brand{color:var(--ink)}
 .skin{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:13px}
+.skwrap{position:relative}
+.skpop{position:fixed;right:16px;top:64px;z-index:400;width:300px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.skpop h4{margin:0 0 10px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.skgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.skgrid button{aspect-ratio:1;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s}
+.skgrid button:hover{transform:scale(1.1)}
+.skgrid button.on{border-color:var(--ink)}
+.skname{font-size:13px;color:var(--ink);margin-bottom:12px;min-height:18px}
+.skopt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding-top:10px;border-top:1px solid var(--line)}
 .skin i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+#intro{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;transition:opacity .9s ease,transform 1s cubic-bezier(.6,0,.2,1)}
+#intro.out{opacity:0;transform:scale(1.25);pointer-events:none}
+#introCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.itx{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.ilogo{font:800 clamp(40px,8vw,110px)/1 Inter;letter-spacing:.02em;color:#fff;text-shadow:0 0 40px rgba(var(--accRGB),.9),0 0 90px rgba(var(--acc2RGB),.6)}
+.ilogo span{display:inline-block;opacity:0;transform:translateY(40px) scale(.6) rotateX(80deg);filter:blur(8px);transition:all .7s cubic-bezier(.2,1.4,.4,1)}
+.ilogo span.on{opacity:1;transform:none;filter:none}
+.ilogo span.ac{color:var(--acc)}
+.isub{margin-top:18px;font:500 clamp(13px,1.6vw,18px) Inter;letter-spacing:.5em;text-transform:uppercase;color:rgba(255,255,255,.75);opacity:0;transition:opacity 1s,letter-spacing 1.4s}
+.isub.on{opacity:1;letter-spacing:.32em}
+.iskip{position:absolute;right:24px;bottom:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:8px 16px;font:600 13px Inter;cursor:pointer;backdrop-filter:blur(6px)}
+.iskip:hover{background:rgba(255,255,255,.16)}
+/* survol vivant */
+.card{position:relative;transition:border-color .25s,box-shadow .25s,transform .25s}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--accRGB),.10),transparent 45%)}
+.card:hover{border-color:rgba(var(--accRGB),.35);box-shadow:0 10px 40px -12px rgba(var(--accRGB),.35)}
+.card:hover::after{opacity:1}
+.tilt{transition:transform .2s ease,border-color .2s,box-shadow .2s;transform-style:preserve-3d;will-change:transform}
+.tilt:hover{box-shadow:0 14px 30px -10px rgba(var(--accRGB),.45);border-color:rgba(var(--accRGB),.5)!important}
+.hov line.cx{stroke:rgba(255,255,255,.35);stroke-dasharray:3 3}
+.hov .tipb{fill:rgba(0,0,0,.82);stroke:rgba(var(--accRGB),.5)}
+.hov polyline{transition:opacity .2s,stroke-width .2s}
 #bg3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
 body>aside,body>div,body>main{position:relative;z-index:1}
 </style>
 </head>
 <body>
+<div id="intro" hidden><canvas id="introCv"></canvas><div class="itx"><div class="ilogo" id="iLogo"></div><div class="isub" id="iSub">Ton terminal de marché</div></div><button type="button" class="iskip" id="iSkip">Passer ›</button></div>
 
 <style>
-aside{grid-row:span 2;background:rgba(6,14,22,.85);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px;gap:4px;overflow-y:auto}
+aside{grid-row:span 2;background:rgba(var(--bgRGB),.85);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px;gap:4px;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-weight:800;font-size:17px;letter-spacing:-.01em}
 .brand svg{flex:none}
 .brand small{display:block;font-weight:500;font-size:11px;color:var(--mute);letter-spacing:0}
@@ -69,8 +124,17 @@ aside{grid-row:span 2;background:rgba(6,14,22,.85);border-right:1px solid var(--
 </aside>
 
 <style>
-.top{display:flex;align-items:center;gap:16px;padding:12px 22px;border-bottom:1px solid var(--line);background:rgba(5,11,18,.7);backdrop-filter:blur(10px);flex-wrap:wrap}
+.top{position:relative;z-index:40;display:flex;align-items:center;gap:16px;padding:12px 22px;border-bottom:1px solid var(--line);background:rgba(var(--bgRGB),.7);backdrop-filter:blur(10px);flex-wrap:wrap}
 .search{flex:1 1 280px;max-width:520px;display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:0 12px}
+.search{position:relative}
+.sugg{position:fixed;z-index:400;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.6);max-height:70vh;overflow:auto}
+.sugg .sg{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sugg .sg.on,.sugg .sg:hover{background:rgba(var(--accRGB),.12)}
+.sugg .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 10px Inter;background:rgba(var(--accRGB),.14);color:var(--acc)}
+.sugg b{font-size:14px}.sugg b u{text-decoration:none;color:var(--acc)}
+.sugg small{display:block;color:var(--mute);font-size:11.5px}
+.sugg .r{text-align:right;font:500 12.5px "JetBrains Mono",monospace}
+.sugg .hd{font:600 10.5px Inter;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 4px}
 .search svg{width:16px;height:16px;stroke:var(--mute);fill:none;stroke-width:2}
 .search input{flex:1;background:none;border:0;outline:none;padding:10px 0;font-size:14px}
 .search kbd{font:11px "JetBrains Mono",monospace;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:1px 6px}
@@ -84,7 +148,7 @@ aside{grid-row:span 2;background:rgba(6,14,22,.85);border-right:1px solid var(--
 .bell svg{width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round}
 .bell:hover{border-color:var(--acc)}
 #bellN:not(:empty){background:var(--acc);color:#04101a;border-radius:99px;padding:0 7px;font-size:11px}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:rgba(6,14,22,.97);border-left:1px solid var(--line2);z-index:50;transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;backdrop-filter:blur(14px)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:rgba(var(--bgRGB),.97);border-left:1px solid var(--line2);z-index:50;transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;backdrop-filter:blur(14px)}
 .drawer.open{transform:none;box-shadow:-30px 0 60px rgba(0,0,0,.5)}
 .drawer header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
 .drawer header h2{margin:0;font-size:20px}
@@ -111,23 +175,23 @@ aside{grid-row:span 2;background:rgba(6,14,22,.85);border-right:1px solid var(--
 .ni .nm{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--dim)}
 .ni .nm span{border:1px solid var(--line2);border-radius:4px;padding:0 5px}
 .ni.hot .nt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:7px;vertical-align:1px}
-#tape{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);display:flex;align-items:center;background:rgba(5,11,18,.6)}
+#tape{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);display:flex;align-items:center;background:rgba(var(--bgRGB),.6)}
 #tape .tk{display:inline-flex;flex:none;gap:28px;padding-left:100%;animation:tick 120s linear infinite}
 #tape .tk span{flex:none;white-space:nowrap}
 #tape:hover .tk{animation-play-state:paused}
 #tape .tk span{font-size:12px;color:var(--mute)}#tape .tk b{color:var(--ink);font:600 12px "JetBrains Mono",monospace;margin:0 6px}
 @keyframes tick{to{transform:translateX(-100%)}}
 .toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:grid;gap:10px;width:min(380px,calc(100vw - 36px))}
-.toast{background:rgba(8,18,28,.96);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:tin .35s ease;display:flex;gap:10px;align-items:flex-start}
+.toast{background:rgba(var(--bgRGB),.96);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:tin .35s ease;display:flex;gap:10px;align-items:flex-start}
 .toast b{display:block;font-size:14px}.toast span{font-size:13px;color:var(--mute)}
 .toast button{margin-left:auto;background:none;border:0;color:var(--mute);font-size:16px}
 @keyframes tin{from{opacity:0;transform:translateY(16px) scale(.97)}}
 </style>
 <div style="display:flex;flex-direction:column;min-height:0">
 <header class="top">
-  <form class="search" id="cmd" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cmdIn" placeholder="Rechercher un actif : AAPL, EURONEXT:MC, EURUSD, BTCUSD…" aria-label="Rechercher un actif"><kbd>/</kbd></form>
+  <form class="search" id="cmd" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cmdIn" placeholder="Rechercher : Apple, CAC 40, EUR/USD, or, Bitcoin…" aria-label="Rechercher un actif" role="combobox" aria-expanded="false" aria-controls="sugg"><kbd>/</kbd><div class="sugg" id="sugg" role="listbox" hidden></div></form>
   <div class="clocks" id="clocks"></div>
-  <button type="button" class="skin" id="skinBtn" title="Changer de thème"><i></i><span id="skinTxt">Thème</span></button>
+  <div class="skwrap"><button type="button" class="skin" id="skinBtn" title="Changer de thème"><i></i><span>Thème</span></button><div class="skpop" id="skPop" hidden></div></div>
   <button type="button" class="bell" id="bellBtn" aria-label="Alertes"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>Alertes<span id="bellN"></span></button>
 </header>
 <div id="tape"></div>
@@ -192,12 +256,12 @@ tr.click{cursor:pointer}
 .globe{position:relative;min-height:520px;cursor:grab;touch-action:none;background:radial-gradient(closest-side,rgba(var(--acc2RGB),.08),transparent)}
 .globe:fullscreen{background:#02060b;min-height:100vh}
 .gctl{position:absolute;left:14px;bottom:12px;z-index:3;display:flex;gap:6px}
-.gctl button{background:rgba(5,11,18,.8);border:1px solid var(--line2);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--ink);backdrop-filter:blur(6px);min-width:34px}
+.gctl button{background:rgba(var(--bgRGB),.8);border:1px solid var(--line2);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--ink);backdrop-filter:blur(6px);min-width:34px}
 .gctl button:hover{border-color:var(--acc);color:var(--acc)}
 .globe:active{cursor:grabbing}
 .gcap{position:absolute;right:16px;bottom:12px;font-size:11px;color:var(--dim);z-index:2;pointer-events:none}
 .lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;font-size:11px;line-height:1.3;background:rgba(5,11,18,.78);border:1px solid var(--line2);border-radius:7px;padding:4px 8px;white-space:nowrap;backdrop-filter:blur(6px);transition:opacity .25s;will-change:transform}
+.lbl{position:absolute;left:0;top:0;font-size:11px;line-height:1.3;background:rgba(var(--bgRGB),.78);border:1px solid var(--line2);border-radius:7px;padding:4px 8px;white-space:nowrap;backdrop-filter:blur(6px);transition:opacity .25s;will-change:transform}
 .lbl b{display:block;font-size:12px}
 .lbl span{display:block;color:var(--mute);font-family:"JetBrains Mono",monospace}
 .lbl i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dim);margin-right:5px;vertical-align:1px}
@@ -730,8 +794,10 @@ addEventListener('keydown', e => {
 // ---------------- recherche ----------------
 $('cmd').addEventListener('submit', e => {
   e.preventDefault();
+  if(SG.list.length && SG.i >= 0){ pickSugg(SG.list[SG.i]); return }
   const q = $('cmdIn').value.trim(); if(!q) return;
-  $('cmdIn').value = ''; $('cmdIn').blur();
+  if(SG.list.length){ pickSugg(SG.list[0]); return }
+  $('cmdIn').value = ''; $('cmdIn').blur(); hideSugg();
   const co = coFind(q); if(co){ fiche = co.s; store.set('fsym2', fiche); if(built.fiche) drawFiche(); location.hash = 'fiche'; return }
   const hit = findAsset(q);
   if(hit){ setSym(hit); location.hash = 'graphiques' }
@@ -772,8 +838,7 @@ tick(); setInterval(tick, 20000);
 // ---------------- données FX (BCE via Frankfurter) ----------------
 const CUR = ['USD','EUR','GBP','JPY','CHF','AUD','CAD','NZD'];
 const PAIRS = [['EUR','USD'],['GBP','USD'],['USD','JPY'],['USD','CHF'],['AUD','USD'],['NZD','USD'],['USD','CAD'],['EUR','GBP'],['EUR','JPY'],['GBP','JPY']];
-const GOLD = (document.documentElement.dataset.skin||'gold') === 'gold';
-const ACC3 = GOLD ? 0xd6ae4f : 0x36e0c2, ACC3b = GOLD ? 0xb9862f : 0x2b8cff, ACCH = GOLD ? '#d6ae4f' : '#36e0c2', ACCH2 = GOLD ? '#5b8cff' : '#2b8cff';
+const ACC3 = parseInt(SKIN.a.slice(1), 16), ACC3b = parseInt(SKIN.b.slice(1), 16), ACCH = SKIN.a, ACCH2 = SKIN.b;
 let FX = null; // {dates:[], v:{CUR:[usd value]}}
 async function loadFx(){
   if(FX) return FX;
@@ -1938,7 +2003,7 @@ function drawCHeat(){
 $('cHeat').addEventListener('click', e => { const r = e.target.closest('[data-s]'); if(r){ setSym('CB:'+r.dataset.s); location.hash = 'graphiques' } });
 
 // ---------- actualités ----------
-const NCAT = [['all','Tout'],['hot','À la une'],['marches','Marchés'],['eco','Économie'],['forex','Forex'],['matieres','Matières premières'],['bc','Banques centrales'],['geo','Géopolitique']];
+const NCAT = [['all','Tout'],['hot','À la une'],['bloomberg','Bloomberg'],['authers','John Authers'],['marches','Marchés'],['eco','Économie'],['forex','Forex'],['matieres','Matières premières'],['bc','Banques centrales'],['geo','Géopolitique']];
 let newsCat = 'all';
 $('segNews').innerHTML = NCAT.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
 $('segNews').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ newsCat = b.dataset.k; drawNews() } });
@@ -2157,10 +2222,6 @@ const BUILD = {
 
 // ================= D26 : modules inspirés de Trade Sider =================
 // ---------- thème ----------
-const SKINS = [['gold','Noir et or'],['blue','Bleu nuit']];
-function skinLbl(){ const k = document.documentElement.dataset.skin || 'gold'; $('skinTxt').textContent = k === 'gold' ? 'Thème bleu' : 'Thème or' }
-skinLbl();
-$('skinBtn').addEventListener('click', () => { const k = (document.documentElement.dataset.skin || 'gold') === 'gold' ? 'blue' : 'gold'; store.set('skin', k); location.reload() });
 const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 // ---------- historique (fichiers du robot) ----------
@@ -2202,6 +2263,7 @@ function riskHistSvg(series){
   const S = series.slice(-130), W = Math.max(300, $('riskHist').clientWidth || 600), H = 170, P = 6; $('riskHist').setAttribute('viewBox', `0 0 ${W} ${H}`);
   const X = i => P + i/(S.length-1)*(W-2*P), Y = v => H - P - v/100*(H-2*P);
   const bands = [[75,100,'rgba(34,211,143,.08)'],[55,75,'rgba(34,211,143,.04)'],[25,45,'rgba(255,90,106,.04)'],[0,25,'rgba(255,90,106,.08)']].map(([a,b,c]) => `<rect x="0" y="${Y(b)}" width="${W}" height="${Y(a)-Y(b)}" fill="${c}"/>`).join('');
+  setTimeout(() => svgHover($('riskHist'), { n: S.length, X, Y, label: i => dateFr(S[i][0]), series: [{ name: 'Indice', color: SKIN.a, pts: S, fmt: v => fx(v,0) + ' · ' + riskLbl(v) }] }));
   return bands + `<line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" stroke="rgba(255,255,255,.12)" stroke-dasharray="4 4"/><polyline points="${S.map((p,i)=>`${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="${cssv('--acc')}" stroke-width="2"/>`
     + [0, Math.floor(S.length/2), S.length-1].map(i => `<text x="${Math.min(W-40, Math.max(2, X(i)-20))}" y="${H-2}" fill="#7f93a6" font-size="10">${dateFr(S[i][0])}</text>`).join('');
 }
@@ -2233,7 +2295,7 @@ $('sqList').addEventListener('click', e => { const r = e.target.closest('[data-s
 // ---------- graphique multi-courbes ----------
 let mlTab = 'fx', mlPer = 21;
 const ML = { fx:['Force des devises', '%'], rates:['Taux américains', 'niveau'], comm:['Matières premières', '%'], idx:['Indices boursiers', '%'] };
-const MLCOL = ['#d6ae4f','#22d38f','#ff5a6a','#2b8cff','#c084fc','#36e0c2','#ff9a5a','#e8f0f6','#9be15d','#f472b6'];
+const MLCOL = [SKIN.a,'#22d38f','#ff5a6a','#2b8cff','#c084fc','#36e0c2','#ff9a5a','#e8f0f6','#9be15d','#f472b6'];
 $('mlTabs').innerHTML = [['fx','Devises'],['rates','Taux'],['comm','Matières'],['idx','Indices']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
 $('mlPer').innerHTML = [[21,'1 M'],[63,'3 M'],[126,'6 M']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
 $('mlTabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ mlTab = b.dataset.k; drawML() } });
@@ -2268,6 +2330,8 @@ async function drawML(){
   S.forEach((s, i) => { const off = n - s[1].length; g += `<polyline points="${s[1].map((p, j) => `${X(j+off).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="${MLCOL[i%MLCOL.length]}" stroke-width="1.8" opacity=".95"/>` });
   ends.forEach(e => { g += `<rect x="${W-PR+4}" y="${e.y-7}" width="${PR-6}" height="14" rx="3" fill="${MLCOL[e.i%MLCOL.length]}" opacity=".16"/><text x="${W-PR+8}" y="${e.y+3.5}" fill="${MLCOL[e.i%MLCOL.length]}" font-size="10.5" font-weight="700">${esc(e.n)} ${mlTab==='rates'?fx(e.v,2)+' %':(e.v>=0?'+':'')+fx(e.v,2)+' %'}</text>` });
   $('mlSvg').innerHTML = g;
+  const F = mlTab === 'rates' ? v => fx(v,2) + ' %' : v => (v>=0?'+':'') + fx(v,2) + ' %';
+  svgHover($('mlSvg'), { n, X, Y, label: i => dateFr(S.find(s => s[1].length === n)?.[1][i]?.[0] || S[0][1][Math.min(i, S[0][1].length-1)][0]), series: S.map((s, i) => ({ name: s[0], color: MLCOL[i%MLCOL.length], pts: s[1], fmt: F })).sort((a, b) => b.pts.at(-1)[1] - a.pts.at(-1)[1]) });
 }
 
 // ---------- heatmap fondamentale ----------
@@ -2393,6 +2457,181 @@ function calc(){
   $('cRes').innerHTML = h; $('cDir').innerHTML = long ? '<span class="up">Position acheteuse (stop sous l\'entrée)</span>' : '<span class="dn">Position vendeuse (stop au-dessus de l\'entrée)</span>';
 }
 
+// ================= D26 : thèmes, intro, suggestions, survol =================
+// ---------- sélecteur de thèmes ----------
+document.body.append($('skPop'), $('sugg'));
+function drawSkinPop(prev){
+  const cur = prev || SKIN_ID, intro = store.get('intro', 'session');
+  $('skPop').innerHTML = `<h4>Couleurs</h4><div class="skgrid">${Object.entries(SKINS).map(([k, S]) => `<button type="button" data-k="${k}" title="${esc(S.n)}" class="${k===SKIN_ID?'on':''}" style="background:linear-gradient(135deg,${S.a},${S.b});box-shadow:inset 0 0 0 3px ${S.bg}"></button>`).join('')}</div>
+    <div class="skname">${esc(SKINS[cur].n)}${cur===SKIN_ID?' · actuel':' · clique pour appliquer'}</div>
+    <div class="skopt"><span>Animation d'entrée</span><span class="seg" id="skIntro">${[['session','1× par visite'],['always','Toujours'],['off','Non']].map(([k,l]) => `<button type="button" data-i="${k}" class="${k===intro?'on':''}">${l}</button>`).join('')}</span></div>
+    <div class="skopt" style="border:0;padding-top:8px"><span style="color:var(--mute)">Revoir l'animation</span><button type="button" class="btn" id="skReplay" style="padding:6px 12px">Lancer</button></div>`;
+}
+$('skinBtn').addEventListener('click', e => { e.stopPropagation(); const P = $('skPop'); P.hidden = !P.hidden; if(!P.hidden) drawSkinPop() });
+$('skPop').addEventListener('mouseover', e => { const b = e.target.closest('.skgrid button'); if(b) $('skPop').querySelector('.skname').textContent = SKINS[b.dataset.k].n + (b.dataset.k===SKIN_ID?' · actuel':' · clique pour appliquer') });
+$('skPop').addEventListener('click', e => {
+  e.stopPropagation();
+  const b = e.target.closest('.skgrid button'); if(b && b.dataset.k !== SKIN_ID){ store.set('skin', b.dataset.k); location.reload(); return }
+  const i = e.target.closest('[data-i]'); if(i){ store.set('intro', i.dataset.i); drawSkinPop() }
+  if(e.target.id === 'skReplay'){ $('skPop').hidden = true; runIntro(true) }
+});
+addEventListener('click', () => { $('skPop').hidden = true });
+
+// ---------- animation d'entrée ----------
+function runIntro(force){
+  const mode = store.get('intro', 'session');
+  if(!force){ if(mode === 'off') return; if(mode === 'session'){ try{ if(sessionStorage.getItem('d26intro')) return; sessionStorage.setItem('d26intro', '1') }catch(e){} } }
+  if(!window.THREE || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = $('intro'), cv = $('introCv'); box.hidden = false; box.classList.remove('out');
+  const W = () => innerWidth, H = () => innerHeight;
+  let R; try{ R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }) }catch(e){ box.hidden = true; return }
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W(), H(), false);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, W()/H(), .1, 4000);
+  scene.fog = new THREE.FogExp2(0x000000, .0009);
+  const cA = new THREE.Color(SKIN.a), cB = new THREE.Color(SKIN.b), cW = new THREE.Color(0xffffff);
+  // tunnel d'étoiles en traînées
+  const N = 2600, pos = new Float32Array(N*6), col = new Float32Array(N*6), st = [];
+  for(let i = 0; i < N; i++){
+    const a = Math.random()*Math.PI*2, r = 40 + Math.random()*420, z = -Math.random()*3000;
+    st.push({ x: Math.cos(a)*r, y: Math.sin(a)*r, z });
+    const c = [cA, cB, cW][i % 3].clone().multiplyScalar(.6 + Math.random()*.6);
+    col.set([c.r, c.g, c.b, c.r*.1, c.g*.1, c.b*.1], i*6);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const streaks = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .95, blending: THREE.AdditiveBlending }));
+  scene.add(streaks);
+  // planète d'arrivée et anneaux
+  const world = new THREE.Group(); world.position.z = -900; scene.add(world);
+  const tex = new THREE.TextureLoader().load((window.EARTH && EARTH.day) || 'assets/earth-day.jpg');
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(120, 64, 64), new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff }));
+  world.add(earth);
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(128, 48, 48), new THREE.MeshBasicMaterial({ color: cA, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, side: THREE.BackSide }));
+  world.add(atm);
+  const rings = [];
+  for(let i = 0; i < 4; i++){
+    const m = new THREE.Mesh(new THREE.TorusGeometry(170 + i*38, i % 2 ? .9 : 1.6, 8, 180), new THREE.MeshBasicMaterial({ color: i % 2 ? cB : cA, transparent: true, opacity: 0, blending: THREE.AdditiveBlending }));
+    m.rotation.x = Math.PI/2 + (i - 1.5)*.25; m.rotation.y = (i - 1.5)*.3; world.add(m); rings.push(m);
+  }
+  const dotG = new THREE.BufferGeometry(), dp = new Float32Array(900*3);
+  for(let i = 0; i < 900; i++){ const u = Math.random()*2-1, t = Math.random()*Math.PI*2, r = 124; dp.set([Math.sqrt(1-u*u)*Math.cos(t)*r, u*r, Math.sqrt(1-u*u)*Math.sin(t)*r], i*3) }
+  dotG.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  const dots = new THREE.Points(dotG, new THREE.PointsMaterial({ color: cA, size: 1.6, transparent: true, opacity: 0, blending: THREE.AdditiveBlending })); world.add(dots);
+  // logo lettre par lettre
+  const txt = 'D26TERMINAL'; $('iLogo').innerHTML = [...txt].map((c, i) => `<span class="${i < 3 ? 'ac' : ''}">${c}</span>`).join(''); $('iSub').classList.remove('on');
+  const T0 = performance.now(), DUR = 5200; let done = false, raf;
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+  function finish(){
+    if(done) return; done = true;
+    location.hash = 'vue'; box.classList.add('out');
+    setTimeout(() => { cancelAnimationFrame(raf); box.hidden = true; R.dispose(); g.dispose() }, 1000);
+  }
+  function frame(now){
+    const t = (now - T0) / 1000, p = Math.min(1, (now - T0) / DUR);
+    // vitesse : accélère, freine à l'approche de la planète, replonge à la fin
+    const speed = t < 1.8 ? 8 + t*t*30 : t < 3.6 ? Math.max(6, 105 - (t-1.8)*60) : 6 + (t-3.6)*120;
+    for(let i = 0; i < N; i++){
+      const o = st[i]; o.z += speed; if(o.z > 50){ o.z -= 3000 }
+      const L = Math.min(260, speed * 2.6);
+      pos.set([o.x, o.y, o.z, o.x, o.y, o.z - L], i*6);
+    }
+    g.attributes.position.needsUpdate = true;
+    // planète
+    const k = Math.min(1, Math.max(0, (t - 1.6) / 2));
+    world.position.z = -900 + ease(k) * 560 + (t > 3.9 ? Math.pow(t - 3.9, 2) * 260 : 0);
+    earth.rotation.y += .004; dots.rotation.y -= .002; atm.scale.setScalar(1 + Math.sin(t*3)*.02);
+    rings.forEach((m, i) => { m.material.opacity = Math.min(.8, k * 1.2) * (1 - Math.max(0, t - 4.2)); m.rotation.z += .003 * (i % 2 ? -1 : 1) * (1 + i) });
+    dots.material.opacity = k * .9 * Math.max(0, 1 - Math.max(0, t - 3.8) * 2.5); dots.visible = dots.material.opacity > .01;
+    cam.position.x = Math.sin(t*.7)*20; cam.position.y = Math.cos(t*.5)*12; cam.lookAt(0, 0, -900);
+    cam.fov = 70 + (t < 1.8 ? t*8 : Math.max(0, 14 - (t-1.8)*10)); cam.updateProjectionMatrix();
+    // texte
+    if(t > 2.2){ const n = Math.min(txt.length, Math.floor((t - 2.2) * 14)); [...$('iLogo').children].forEach((e, i) => e.classList.toggle('on', i < n)) }
+    if(t > 3.1) $('iSub').classList.add('on');
+    if(t > 4.3) $('intro').querySelector('.itx').style.cssText = `opacity:${Math.max(0, 1 - (t-4.3)*2)};transform:scale(${1 + (t-4.3)*.5})`; else $('intro').querySelector('.itx').style.cssText = '';
+    R.render(scene, cam);
+    if(p >= 1) finish(); else raf = requestAnimationFrame(frame);
+  }
+  const onR = () => { R.setSize(W(), H(), false); cam.aspect = W()/H(); cam.updateProjectionMatrix() };
+  addEventListener('resize', onR);
+  $('iSkip').onclick = finish; box.onclick = e => { if(e.target !== $('iSkip')) finish() };
+  addEventListener('keydown', function k(e){ if(e.key === 'Escape' || e.key === 'Enter' || e.key === ' '){ finish(); removeEventListener('keydown', k) } });
+  raf = requestAnimationFrame(frame);
+}
+
+// ---------- recherche avec suggestions ----------
+const SG = { list: [], i: -1 };
+const norm2 = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9&]/g, '');
+const FXN = {EUR:'Euro',USD:'Dollar',GBP:'Livre sterling',JPY:'Yen',CHF:'Franc suisse',CAD:'Dollar canadien',AUD:'Dollar australien',NZD:'Dollar néo-zélandais',CNY:'Yuan'};
+const EXTRA = [['GC=F','Or','gold xau or'],['SI=F','Argent','silver xag'],['BZ=F','Pétrole Brent','oil petrole brent'],['CL=F','Pétrole WTI','oil petrole wti'],['^FCHI','CAC 40','cac cac40 paris france'],['^GSPC','S&P 500','sp500 spx s&p'],['^IXIC','Nasdaq','nasdaq'],['^GDAXI','DAX','dax allemagne'],['^DJI','Dow Jones','dow'],['^VIX','VIX','vix volatilite peur'],['BTC-USD','Bitcoin','btc bitcoin'],['ETH-USD','Ethereum','eth ethereum']];
+function suggIndex(){
+  const out = [], seen = new Set(), add = o => { if(!seen.has(o.k)){ seen.add(o.k); out.push(o) } };
+  (DB.companies?.items || []).forEach(c => add({ k:'co:'+c.s, type:'co', ic:'ACT', s:c.s, name:c.short, sub:`${c.s} · ${c.place}${c.sector ? ' · ' + (SECFR[c.sector] || c.sector) : ''}`, keys:[c.short, c.s, c.s.split('.')[0], c.name.split(/[\s,]+/)[0], ...c.short.split(/[\s()]+/)], px:c.price, ch:c.ch, cur:c.cur }));
+  EXTRA.forEach(([s, n, k]) => { const i = MK().find(x => x.s === s); add({ k:'mk:'+s, type:'mk', ic:(i?.cat || 'Crypto').slice(0,3).toUpperCase(), s, name:n, sub:i?.cat || 'Crypto', keys:[n, s, ...k.split(' ')], px:i?.price, ch:i?.ch }) });
+  MK().forEach(i => { const fxp = i.cat === 'Devises' && /^[A-Z]{6}=X$/.test(i.s) ? [i.s.slice(0,3), i.s.slice(3,6)] : null;
+    add({ k:'mk:'+i.s, type:'mk', ic:i.cat.slice(0,3).toUpperCase(), s:i.s, name:i.name, sub:fxp ? `${FXN[fxp[0]]||fxp[0]} contre ${FXN[fxp[1]]||fxp[1]}` : i.cat, keys:[i.name, i.s, i.s.replace('=X',''), ...(fxp ? [fxp.join(''), fxp.join('/'), FXN[fxp[0]], FXN[fxp[1]]] : []), ...i.name.split(/[\s/]+/)], px:i.price, ch:i.ch, rate:isRate(i) }) });
+  CBX.forEach(c => add({ k:'cb:'+c, type:'mk', ic:'CRY', s:'CB:'+c, name:c+'/USD', sub:'Crypto · en direct', keys:[c, c+'usd'] }));
+  return out;
+}
+let SGI = null, SGIat = 0;
+function suggest(q){
+  const n = norm2(q); if(!n){ hideSugg(); return }
+  if(!SGI || Date.now() - SGIat > 6e4){ SGI = suggIndex(); SGIat = Date.now() }
+  const sc = o => { let best = 0; for(const k of o.keys){ const kk = norm2(k); if(!kk) continue; if(kk === n) best = Math.max(best, 100); else if(kk.startsWith(n)) best = Math.max(best, 80 - kk.length*.3); else if(n.length > 3 && kk.includes(n)) best = Math.max(best, 40 - kk.length*.2) } return best ? best + (o.type === 'co' ? 2 : 0) + (o.k.startsWith('mk:') && EXTRA.some(x => 'mk:' + x[0] === o.k) ? 5 : 0) : 0 };
+  SG.list = SGI.map(o => [o, sc(o)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]); SG.i = SG.list.length ? 0 : -1;
+  if(!SG.list.length){ placeSugg(); $('sugg').innerHTML = `<div class="hd">Rien dans le terminal</div><div class="sg" data-tv="1"><span class="ic">TV</span><span><b>Chercher « ${esc(q)} » sur TradingView</b><small>ouvre un nouvel onglet</small></span><span></span></div>`; $('sugg').hidden = false; return }
+  const hl = (t) => { const i = norm2(t).indexOf(n); if(i !== 0) return esc(t); return `<u>${esc(t.slice(0, q.trim().length))}</u>${esc(t.slice(q.trim().length))}` };
+  $('sugg').innerHTML = SG.list.map((o, i) => `<div class="sg ${i===SG.i?'on':''}" data-i="${i}" role="option"><span class="ic">${o.ic}</span><span><b>${hl(o.name)}</b><small>${esc(o.sub)}</small></span><span class="r">${o.px != null ? (o.rate ? fx(o.px,2)+' %' : fx(o.px, o.px < 10 ? 4 : 2)) : ''}${o.ch != null && !o.rate ? `<br><span class="${o.ch>=0?'up':'dn'}">${o.ch>=0?'+':''}${fx(o.ch,2)} %</span>` : ''}</span></div>`).join('');
+  placeSugg(); $('sugg').hidden = false; $('cmdIn').setAttribute('aria-expanded', 'true');
+}
+function placeSugg(){ const r = $('cmd').getBoundingClientRect(); Object.assign($('sugg').style, { left: r.left + 'px', top: (r.bottom + 6) + 'px', width: Math.max(r.width, 360) + 'px' }) }
+function hideSugg(){ SG.list = []; SG.i = -1; $('sugg').hidden = true; $('cmdIn').setAttribute('aria-expanded', 'false') }
+function pickSugg(o){
+  $('cmdIn').value = ''; $('cmdIn').blur(); hideSugg();
+  if(o.type === 'co'){ fiche = o.s; store.set('fsym2', fiche); if(built.fiche) drawFiche(); location.hash = 'fiche' }
+  else { setSym(o.s); location.hash = 'graphiques' }
+}
+$('cmdIn').addEventListener('input', () => suggest($('cmdIn').value));
+$('cmdIn').addEventListener('focus', () => { if($('cmdIn').value) suggest($('cmdIn').value) });
+$('cmdIn').addEventListener('keydown', e => {
+  if($('sugg').hidden) return;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(!SG.list.length) return; SG.i = (SG.i + (e.key === 'ArrowDown' ? 1 : -1) + SG.list.length) % SG.list.length; [...$('sugg').querySelectorAll('.sg')].forEach((x, i) => x.classList.toggle('on', i === SG.i)); $('sugg').querySelector('.sg.on')?.scrollIntoView({ block:'nearest' }) }
+  if(e.key === 'Escape'){ hideSugg() }
+});
+$('sugg').addEventListener('mousedown', e => { e.preventDefault(); const r = e.target.closest('.sg'); if(!r) return;
+  if(r.dataset.tv){ const q = $('cmdIn').value.trim(); hideSugg(); $('cmdIn').value = ''; window.open('https://www.tradingview.com/symbols/' + encodeURIComponent(q.toUpperCase().replace(/\s+/g,'')) + '/', '_blank', 'noopener'); return }
+  pickSugg(SG.list[+r.dataset.i]) });
+$('cmdIn').addEventListener('blur', () => setTimeout(hideSugg, 120));
+
+// ---------- survol vivant ----------
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest?.('.card'); if(c){ const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px') }
+  const t = e.target.closest?.('.tilt');
+  if(t){ const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; t.style.transform = `perspective(600px) rotateX(${(-y*10).toFixed(2)}deg) rotateY(${(x*12).toFixed(2)}deg) translateZ(6px) scale(1.03)` }
+}, { passive: true });
+document.addEventListener('pointerout', e => { const t = e.target.closest?.('.tilt'); if(t && !t.contains(e.relatedTarget)) t.style.transform = '' });
+const TILTSEL = '.hc,.co-it,.kv>div,.ind,.tile,.htile,.cell,.stat,.qcard,.ccard,.bcard';
+new MutationObserver(() => document.querySelectorAll(TILTSEL).forEach(x => x.classList.add('tilt'))).observe(document.body, { childList: true, subtree: true });
+document.querySelectorAll(TILTSEL).forEach(x => x.classList.add('tilt'));
+
+// réticule + valeurs sur les graphiques SVG maison
+function svgHover(svg, data){
+  // data : { n, X(i), series:[{name,color,pts:[[label,v]],fmt}], label(i) }
+  svg.classList.add('hov'); svg._hv = data;
+  if(svg._hvOn) return; svg._hvOn = true;
+  const layer = () => { let L = svg.querySelector('g.hvl'); if(!L){ L = document.createElementNS('http://www.w3.org/2000/svg', 'g'); L.setAttribute('class', 'hvl'); svg.appendChild(L) } return L };
+  svg.addEventListener('pointermove', e => {
+    const D = svg._hv; if(!D) return;
+    const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - r.left) / r.width * vb.width;
+    let best = 0, bd = 1e9; for(let i = 0; i < D.n; i++){ const d = Math.abs(D.X(i) - x); if(d < bd){ bd = d; best = i } }
+    const X = D.X(best), L = layer(), rows = D.series.map(s => [s, s.pts[best - (D.n - s.pts.length)]]).filter(r => r[1]);
+    const w = Math.max(170, ...rows.map(([s, p]) => (s.name.length + s.fmt(p[1]).length) * 6.4 + 40)), h = 22 + rows.length * 16, tx = X + 12 + w > vb.width ? X - w - 12 : X + 12;
+    L.innerHTML = `<line class="cx" x1="${X}" x2="${X}" y1="0" y2="${vb.height}"/>` + rows.map(([s, p]) => `<circle cx="${X}" cy="${D.Y(p[1])}" r="4.5" fill="${s.color}" stroke="#000" stroke-width="1.5"><animate attributeName="r" values="3;6;4.5" dur=".35s" fill="freeze"/></circle>`).join('')
+      + `<rect class="tipb" x="${tx}" y="8" width="${w}" height="${h}" rx="8"/><text x="${tx+10}" y="24" fill="#cfd8e3" font-size="11" font-weight="700">${esc(D.label(best))}</text>`
+      + rows.map(([s, p], k) => `<circle cx="${tx+14}" cy="${36 + k*16}" r="4" fill="${s.color}"/><text x="${tx+24}" y="${40 + k*16}" fill="#fff" font-size="11">${esc(s.name)}</text><text x="${tx+w-10}" y="${40 + k*16}" fill="#fff" font-size="11" text-anchor="end" font-weight="700">${s.fmt(p[1])}</text>`).join('');
+  });
+  svg.addEventListener('pointerleave', () => { const L = svg.querySelector('g.hvl'); if(L) L.innerHTML = '' });
+}
+
+runIntro(false);
 // alerte si aucune donnée n'arrive
 setTimeout(() => { if(!DB.markets && !FX && !Object.keys(bn).length) $('offline').style.display = 'block' }, 9000);
 document.querySelectorAll('.symlbl').forEach(e => e.textContent = assetName(sym));

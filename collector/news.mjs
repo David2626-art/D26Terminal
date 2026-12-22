@@ -3,6 +3,12 @@ import { get, readJSON, writeJSON, parseFeed, hash } from './util.mjs';
 
 export const FEEDS = [
   // [nom, url, catégorie, langue]
+  ['Bloomberg Marchés', 'https://feeds.bloomberg.com/markets/news.rss', 'bloomberg', 'en'],
+  ['Bloomberg Économie', 'https://feeds.bloomberg.com/economics/news.rss', 'bloomberg', 'en'],
+  ['Bloomberg Politique', 'https://feeds.bloomberg.com/politics/news.rss', 'bloomberg', 'en'],
+  ['Bloomberg Tech', 'https://feeds.bloomberg.com/technology/news.rss', 'bloomberg', 'en'],
+  ['Bloomberg Opinion', 'https://feeds.bloomberg.com/bview/news.rss', 'bloomberg', 'en'],
+  ['John Authers', 'https://news.google.com/rss/search?q=%22John+Authers%22+when:30d&hl=en-US&gl=US&ceid=US:en', 'authers', 'en'],
   ['Le Monde Économie', 'https://www.lemonde.fr/economie/rss_full.xml', 'eco', 'fr'],
   ['France 24 Éco', 'https://www.france24.com/fr/eco-tech/rss', 'eco', 'fr'],
   ['BFM Économie', 'https://www.bfmtv.com/rss/economie/', 'eco', 'fr'],
@@ -49,7 +55,7 @@ export async function news(log) {
     } catch (e) { errs.push(src); }
   }
   const cutoff = Date.now() - 10 * 864e5;
-  const items = [...byId.values()].filter(i => Date.parse(i.t) > cutoff && Date.parse(i.t) < Date.now() + 36e5).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 600);
+  const items = [...byId.values()].filter(i => Date.parse(i.t) > (i.cat === 'authers' ? Date.now() - 30 * 864e5 : cutoff) && Date.parse(i.t) < Date.now() + 36e5).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 900);
   await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
   log(`actualités : +${added} nouvelles, ${items.length} en stock, flux en erreur : ${errs.join(', ') || 'aucun'}`);
   if (errs.length > FEEDS.length / 2) throw new Error(`${errs.length} flux en erreur`);
