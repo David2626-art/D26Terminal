@@ -47,6 +47,15 @@ body{background:radial-gradient(1100px 520px at 80% -10%,rgba(var(--accRGB),.09)
 .brand{color:var(--ink)}
 .skin{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:13px}
 .skwrap{position:relative}
+.info{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--mute);font:700 10px Inter;cursor:help;margin-left:6px;vertical-align:1px;text-transform:none;letter-spacing:0;padding:0}
+.info:hover,.info:focus{color:var(--acc);border-color:var(--acc)}
+.tipbox{position:fixed;z-index:500;max-width:320px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:400 13px/1.5 Inter;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.45);pointer-events:none}
+*{scrollbar-width:thin;scrollbar-color:rgba(var(--accRGB),.35) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(var(--accRGB),.28);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(var(--accRGB),.55);background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
 .skpop{position:fixed;right:16px;top:64px;z-index:400;width:300px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .skpop h4{margin:0 0 10px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .skgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
@@ -605,11 +614,11 @@ tr.click{cursor:pointer}
 </style>
 <section class="page" id="p-vue">
   <div class="vgrid">
-    <div class="card vq"><h3><span class="t">Squawk</span><span class="seg" id="sqTabs"></span></h3><div class="sq" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
-    <div class="card"><h3><span class="t">Sentiment du risque</span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>Indice maison de 0 (aversion) à 100 (appétit) : actions, VIX, cuivre/or, AUD/JPY, or/actions</span></div></div></div></div>
-    <div class="card"><h3><span class="t">Biais par devise</span><a href="#heat">Heatmap</a></h3><div class="body" id="vBias"><span class="load">Calcul…</span></div></div>
-    <div class="card"><h3 style="flex-wrap:wrap;gap:8px"><span class="t" id="mlTitle">Force des devises</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="seg" id="mlTabs"></span><span class="seg" id="mlPer"></span></span></h3><div class="body"><svg id="mlSvg" class="ml" viewBox="0 0 700 280"></svg></div></div>
-    <div class="card"><h3><span class="t">Positionnement COT</span><a href="#pos">Détail</a></h3><div class="body" id="vCot"><span class="load">Chargement…</span></div></div>
+    <div class="card vq"><h3><span class="t">En direct <button type="button" class="info" data-tip="Le fil de l'actualité minute par minute. « Actus » : les dernières nouvelles. « Chiffres » : les statistiques économiques qui viennent de sortir, en vert si meilleures que prévu. « Variations » : les actifs qui bougent le plus aujourd'hui." aria-label="Explication">?</button></span><span class="seg" id="sqTabs"></span></h3><div class="sq" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
+    <div class="card"><h3><span class="t">Humeur des marchés <button type="button" class="info" data-tip="Un indice de 0 à 100 calculé à partir des actions, de la peur (VIX), du cuivre face à l'or et de l'AUD/JPY. Bas = les investisseurs ont peur et se protègent. Haut = ils prennent des risques et achètent. La courbe montre son évolution sur 6 mois." aria-label="Explication">?</button></span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>0 = peur · 50 = neutre · 100 = appétit pour le risque</span></div></div></div></div>
+    <div class="card"><h3><span class="t">Tendance de fond des devises <button type="button" class="info" data-tip="Une note de −100 à +100 pour chaque devise, basée sur l'économie de son pays : taux de la banque centrale, inflation, croissance, emploi, chiffres meilleurs ou pires que prévu. Positif = l'économie soutient la devise. Clique sur une devise pour le détail." aria-label="Explication">?</button></span><a href="#heat">Heatmap</a></h3><div class="body" id="vBias"><span class="load">Calcul…</span></div></div>
+    <div class="card"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="mlTitle">Force des devises</span> <button type="button" class="info" data-tip="Compare l'évolution de plusieurs actifs sur la période choisie. Les courbes qui montent ont gagné le plus. Passe la souris sur le graphique pour voir les valeurs à une date." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="seg" id="mlTabs"></span><span class="seg" id="mlPer"></span></span></h3><div class="body"><svg id="mlSvg" class="ml" viewBox="0 0 700 280"></svg></div></div>
+    <div class="card"><h3><span class="t">Paris des gros fonds <button type="button" class="info" data-tip="Chaque semaine, l'autorité américaine des marchés publie ce que les grands fonds spéculatifs ont acheté ou vendu sur les marchés à terme. Le chiffre de droite : leur position nette (en milliers de contrats). Au milieu : le changement sur la semaine. Barre : où se situe leur position par rapport à l'année écoulée." aria-label="Explication">?</button></span><a href="#pos">Détail</a></h3><div class="body" id="vCot"><span class="load">Chargement…</span></div></div>
     <div class="card" style="grid-column:2 / span 2"><h3><span class="t">Banques centrales</span><a href="#banques">Détail</a></h3><div class="scroll"><table class="cbt" id="vCb"></table></div></div>
   </div>
 </section>
@@ -2287,7 +2296,7 @@ async function drawRisk(){
 
 // ---------- squawk ----------
 let sqTab = 'news';
-$('sqTabs').innerHTML = [['news','Actus'],['data','Données'],['movers','Mouvements']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
+$('sqTabs').innerHTML = [['news','Actus'],['data','Chiffres'],['movers','Variations']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
 $('sqTabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ sqTab = b.dataset.k; drawSquawk() } });
 function drawSquawk(){
   document.querySelectorAll('#sqTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === sqTab));
@@ -2467,6 +2476,12 @@ function calc(){
 }
 
 // ================= D26 : thèmes, intro, suggestions, survol =================
+// ---------- bulles d'explication ----------
+const TIP = document.createElement('div'); TIP.className = 'tipbox'; TIP.hidden = true; document.body.append(TIP);
+function showTip(b){ TIP.textContent = b.dataset.tip; TIP.hidden = false; const r = b.getBoundingClientRect(); const w = Math.min(320, innerWidth - 20); TIP.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left - 20)) + 'px'; TIP.style.top = (r.bottom + 8) + 'px' }
+document.addEventListener('mouseover', e => { const b = e.target.closest?.('.info'); if(b) showTip(b) });
+document.addEventListener('mouseout', e => { if(e.target.closest?.('.info')) TIP.hidden = true });
+document.addEventListener('click', e => { const b = e.target.closest?.('.info'); if(b){ e.stopPropagation(); TIP.hidden ? showTip(b) : (TIP.hidden = true) } else TIP.hidden = true }, true);
 // ---------- sélecteur de thèmes ----------
 document.body.append($('skPop'), $('sugg'));
 function drawSkinPop(prev){
