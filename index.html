@@ -6,18 +6,11 @@
 <title>D26Terminal</title>
 <script>
 window.SKINS = {
-  gold:   {n:'Or',          a:'#d6ae4f', b:'#b9862f', bg:'#060504', t:'201,162,77',  ink:'#efe8d8', mute:'#a1967f', dim:'#6a604f'},
-  blue:   {n:'Lagon',       a:'#36e0c2', b:'#2b8cff', bg:'#050b12', t:'120,170,200', ink:'#e8f0f6', mute:'#7f93a6', dim:'#4d6275'},
-  neon:   {n:'Néon',        a:'#22d3ee', b:'#a855f7', bg:'#05050d', t:'120,120,220', ink:'#ecebff', mute:'#8f8fb3', dim:'#55557a'},
-  violet: {n:'Améthyste',   a:'#a78bfa', b:'#7c3aed', bg:'#08060f', t:'150,120,230', ink:'#efeaff', mute:'#9a91b8', dim:'#5e5680'},
-  emerald:{n:'Émeraude',    a:'#34e3a0', b:'#0ea371', bg:'#030a07', t:'90,200,150',  ink:'#e6f5ee', mute:'#86a597', dim:'#4f6b5e'},
-  ruby:   {n:'Rubis',       a:'#ff6b81', b:'#c81e4a', bg:'#0c0507', t:'220,110,130', ink:'#f8e9ec', mute:'#b0939a', dim:'#735a60'},
-  rose:   {n:'Rose',        a:'#f9a8d4', b:'#db2777', bg:'#0c0509', t:'230,140,190', ink:'#fbeaf3', mute:'#b493a6', dim:'#765a6a'},
-  sunset: {n:'Coucher de soleil', a:'#ffb347', b:'#ff5e62', bg:'#0c0604', t:'230,150,100', ink:'#fbeee4', mute:'#b39c8c', dim:'#755f52'},
-  ice:    {n:'Glacier',     a:'#9ad8ff', b:'#5b8cff', bg:'#04070c', t:'140,180,230', ink:'#eaf3fb', mute:'#8ea3b8', dim:'#556779'},
-  light:  {n:'Blanc', a:'#2563eb', b:'#7c3aed', bg:'#eef1f6', t:'15,23,42', ink:'#0f172a', mute:'#556070', dim:'#8a94a6', light:1},
-  ivory:  {n:'Ivoire', a:'#a8741a', b:'#c2410c', bg:'#f4efe6', t:'60,45,20', ink:'#1c1710', mute:'#6b5f4c', dim:'#9a8d77', light:1},
-  silver: {n:'Argent',      a:'#e4e4e7', b:'#9ca3af', bg:'#070708', t:'200,200,210', ink:'#f4f4f5', mute:'#a1a1aa', dim:'#63636b'}
+  gold:  {n:'Noir et or', a:'#d6ae4f', b:'#b9862f', bg:'#060504', t:'201,162,77',  ink:'#efe8d8', mute:'#a1967f', dim:'#6a604f'},
+  light: {n:'Blanc',      a:'#2563eb', b:'#7c3aed', bg:'#eef1f6', t:'15,23,42',    ink:'#0f172a', mute:'#556070', dim:'#8a94a6', light:1},
+  red:   {n:'Rouge',      a:'#ff4d5e', b:'#c0142f', bg:'#120406', t:'230,90,105',  ink:'#fbe9eb', mute:'#b8949a', dim:'#7a585e'},
+  blue:  {n:'Bleu',       a:'#3b82f6', b:'#06b6d4', bg:'#040a18', t:'90,140,230',  ink:'#e8effb', mute:'#8a9cba', dim:'#52627e'},
+  green: {n:'Vert',       a:'#22c55e', b:'#a3e635', bg:'#03100a', t:'80,200,130',  ink:'#e6f6ec', mute:'#8aab97', dim:'#527060'}
 };
 (function(){
   var k = 'gold'; try{ k = JSON.parse(localStorage.getItem('nova_skin') || '"gold"') }catch(e){}
@@ -56,7 +49,7 @@ body{background:radial-gradient(1100px 520px at 80% -10%,rgba(var(--accRGB),.09)
 .skwrap{position:relative}
 .skpop{position:fixed;right:16px;top:64px;z-index:400;width:300px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .skpop h4{margin:0 0 10px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.skgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.skgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
 .skgrid button{aspect-ratio:1;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s}
 .skgrid button:hover{transform:scale(1.1)}
 .skgrid button.on{border-color:var(--ink)}
@@ -2478,7 +2471,7 @@ function calc(){
 document.body.append($('skPop'), $('sugg'));
 function drawSkinPop(prev){
   const cur = prev || SKIN_ID, intro = store.get('intro', 'session');
-  $('skPop').innerHTML = `<h4>Couleurs</h4><div class="skgrid">${Object.entries(SKINS).map(([k, S]) => `<button type="button" data-k="${k}" title="${esc(S.n)}" class="${k===SKIN_ID?'on':''}" style="background:linear-gradient(135deg,${S.a},${S.b});box-shadow:inset 0 0 0 3px ${S.bg}"></button>`).join('')}</div>
+  $('skPop').innerHTML = `<h4>Couleurs</h4><div class="skgrid">${Object.entries(SKINS).map(([k, S]) => `<button type="button" data-k="${k}" title="${esc(S.n)}" class="${k===SKIN_ID?'on':''}" style="background:linear-gradient(135deg,${S.light?'#ffffff':S.bg} 48%,${S.a} 52%);box-shadow:0 0 0 1px rgba(128,128,128,.35)"></button>`).join('')}</div>
     <div class="skname">${esc(SKINS[cur].n)}${cur===SKIN_ID?' · actuel':' · clique pour appliquer'}</div>
     <div class="skopt"><span>Animation d'entrée</span><span class="seg" id="skIntro">${[['session','1× par visite'],['always','Toujours'],['off','Non']].map(([k,l]) => `<button type="button" data-i="${k}" class="${k===intro?'on':''}">${l}</button>`).join('')}</span></div>
     <div class="skopt" style="border:0;padding-top:8px"><span style="color:var(--mute)">Revoir l'animation</span><button type="button" class="btn" id="skReplay" style="padding:6px 12px">Lancer</button></div>`;
