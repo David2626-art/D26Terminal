@@ -702,7 +702,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
     <div class="crquick" id="crQuick"></div>
   </div>
   <div class="crgrid">
-    <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="0 0 600 600"></svg></div>
+    <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Seuls les liens au-dessus de 30 sont affichés : en dessous, c'est trop faible pour être utile. Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="0 0 600 600"></svg></div>
     <div class="crlist"><div class="crbar2"><span class="seg" id="crF"></span><span id="crCount"></span></div><div class="seg crmk" id="crMk"></div><div class="crcards" id="crCards"></div></div>
   </div>
 </section>
@@ -2734,8 +2734,8 @@ function crCorr(A, B, ra, rb, n){
   let p = 0, q = 0, r = 0; for(let i = 0; i < x.length; i++){ const a = x[i]-mx, b = y[i]-my; p += a*b; q += a*a; r += b*b }
   return q && r ? { v: p / Math.sqrt(q*r), d } : null;
 }
-const crLvl = v => { const a = Math.abs(v); return a >= .7 ? 'Très fort' : a >= .45 ? 'Fort' : a >= .25 ? 'Moyen' : a >= .12 ? 'Faible' : 'Aucun' };
-const crSay = v => Math.abs(v) < .12 ? 'pas de lien clair' : v > 0 ? 'bougent ensemble' : 'bougent à l’inverse';
+const crLvl = v => { const a = Math.abs(v); return a >= .7 ? 'Très fort' : a >= .45 ? 'Fort' : a >= .3 ? 'Moyen' : 'Faible' };
+const crSay = v => Math.abs(v) < .3 ? 'lien trop faible' : v > 0 ? 'bougent ensemble' : 'bougent à l’inverse';
 let CRRES = [];
 async function drawCorrel(){
   $('crPer').innerHTML = [[63,'3 mois'],[126,'6 mois'],[252,'1 an']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CRP?'on':''}">${l}</button>`).join('');
@@ -2750,7 +2750,7 @@ async function drawCorrel(){
 }
 function crOrbit(C){
   const el = $('crOrbit'), W = 600, H = 600, cx = 300, cy = 300;
-  const pos = CRRES.filter(r => r.v >= .12).slice(0, 9), neg = CRRES.filter(r => r.v <= -.12).reverse().slice(0, 9);
+  const pos = CRRES.filter(r => r.v >= .3).slice(0, 9), neg = CRRES.filter(r => r.v <= -.3).reverse().slice(0, 9);
   let g = `<defs><radialGradient id="crGlow"><stop offset="0" stop-color="${SKIN.a}" stop-opacity=".35"/><stop offset="1" stop-color="${SKIN.a}" stop-opacity="0"/></radialGradient></defs>`;
   [110, 190, 270].forEach((r, i) => g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(var(--wRGB),.06)" stroke-dasharray="${i === 2 ? '3 6' : '0'}"/>`);
   g += `<text x="${cx + 280}" y="40" text-anchor="end" fill="var(--up)" font-size="13" font-weight="700">Bougent avec ↗</text><text x="${cx - 280}" y="40" fill="var(--dn)" font-size="13" font-weight="700">↘ Bougent à l'inverse</text>`;
@@ -2767,7 +2767,7 @@ function crOrbit(C){
   g += `<circle cx="${cx}" cy="${cy}" r="90" fill="url(#crGlow)"/><circle cx="${cx}" cy="${cy}" r="54" fill="var(--panel2)" stroke="${SKIN.a}" stroke-width="2"/>
     <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--ink)" font-size="${C.name.length > 12 ? 12 : 15}" font-weight="800">${esc(C.name)}</text>
     <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${CRCOL[C.cat]}" font-size="11">${esc(C.cat)}</text>`;
-  if(!pos.length && !neg.length) g += `<text x="${cx}" y="${cy + 110}" text-anchor="middle" fill="var(--mute)" font-size="13">Aucun lien net sur cette période</text>`;
+  if(!pos.length && !neg.length) g += `<text x="${cx}" y="${cy + 110}" text-anchor="middle" fill="var(--mute)" font-size="13">Aucun lien au-dessus de 30 sur cette période</text>`;
   el.innerHTML = g;
 }
 function crSpark(A, B, d, ra, rb){
@@ -2779,14 +2779,13 @@ function crSpark(A, B, d, ra, rb){
 function crCards(C){
   const cats = ['all', ...Object.values(CRCAT).filter(c => CRRES.some(r => r.cat === c))];
   $('crMk').innerHTML = cats.map(c => `<button type="button" data-m="${c}" class="${c===CRM?'on':''}">${c === 'all' ? 'Tous les marchés' : c}</button>`).join('');
-  $('crF').innerHTML = [['all','Tout'],['pos','Bougent avec'],['neg','À l\'inverse'],['none','Sans lien']].map(([k, l]) => `<button type="button" data-f="${k}" class="${k===CRF?'on':''}">${l}</button>`).join('');
+  $('crF').innerHTML = [['all','Tout'],['pos','Bougent avec'],['neg','À l\'inverse']].map(([k, l]) => `<button type="button" data-f="${k}" class="${k===CRF?'on':''}">${l}</button>`).join('');
   let L = CRRES.filter(r => CRM === 'all' || r.cat === CRM);
-  if(CRF === 'pos') L = L.filter(r => r.v >= .12); else if(CRF === 'neg') L = L.filter(r => r.v <= -.12).reverse(); else if(CRF === 'none') L = L.filter(r => Math.abs(r.v) < .12);
-  else L = L.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  if(CRF === 'pos') L = L.filter(r => r.v >= .3); else if(CRF === 'neg') L = L.filter(r => r.v <= -.3).reverse(); else L = L.filter(r => Math.abs(r.v) >= .3).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   const SC = CRH[C.s];
-  $('crCount').textContent = `${L.length} actif${L.length > 1 ? 's' : ''} · sur ${({63:'3 mois',126:'6 mois',252:'1 an'})[CRP]}`;
+  $('crCount').textContent = `${L.length} lien${L.length > 1 ? 's' : ''} au-dessus de 30 · sur ${({63:'3 mois',126:'6 mois',252:'1 an'})[CRP]}`;
   $('crCards').innerHTML = L.map(r => {
-    const why = crWhy(C.s, r.s), k = r.v > .12 ? 'p' : r.v < -.12 ? 'n' : 'z';
+    const why = crWhy(C.s, r.s), k = r.v >= .3 ? 'p' : r.v <= -.3 ? 'n' : 'z';
     return `<div class="crc ${k} ${CROPEN === r.s ? 'open' : ''}" data-s="${esc(r.s)}">
       <div class="crc1"><span class="crtag" style="color:${CRCOL[r.cat]};border-color:${CRCOL[r.cat]}55">${esc(r.cat)}</span><b>${esc(r.name)}</b><span class="crv">${r.v >= 0 ? '+' : '−'}${fx(Math.abs(r.v) * 100, 0)}</span></div>
       <div class="crc2"><span class="crlv">${crLvl(r.v)} · ${crSay(r.v)}</span><span class="crm"><i style="width:${Math.abs(r.v) * 100}%"></i></span></div>
@@ -2794,7 +2793,7 @@ function crCards(C){
       ${why ? `<p class="crwy">${esc(why)}</p>` : ''}
       <div class="crc3"><button type="button" class="crgo" data-s="${esc(r.s)}">Voir ses corrélations →</button><span class="crlg"><i style="background:${SKIN.a}"></i>${esc(C.name)} <i style="background:#5b8cff"></i>${esc(r.name)}</span></div>
     </div>`;
-  }).join('') || '<div class="crnone">Aucun actif pour ce filtre.</div>';
+  }).join('') || '<div class="crnone">Aucun lien au-dessus de 30 pour ce filtre.</div>';
 }
 function crSet(s){ CRC = s; store.set('crCenter', s); CRF = 'all'; CROPEN = null; $('crQ').value = ''; $('crSug').hidden = true; drawCorrel(); $('main').scrollTo({ top: 0, behavior: 'smooth' }) }
 $('crPer').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ CRP = +b.dataset.k; store.set('crPer2', CRP); drawCorrel() } });
