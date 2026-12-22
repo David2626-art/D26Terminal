@@ -56,6 +56,7 @@ export async function news(log) {
   }
   const cutoff = Date.now() - 10 * 864e5;
   const items = [...byId.values()].filter(i => Date.parse(i.t) > (i.cat === 'authers' ? Date.now() - 30 * 864e5 : cutoff) && Date.parse(i.t) < Date.now() + 36e5).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 900);
+  items.forEach(i => { if (i.cat === 'authers') i.title = i.title.replace(/\s+-\s+[^-]+$/, '') });
   await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
   log(`actualités : +${added} nouvelles, ${items.length} en stock, flux en erreur : ${errs.join(', ') || 'aucun'}`);
   if (errs.length > FEEDS.length / 2) throw new Error(`${errs.length} flux en erreur`);
