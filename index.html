@@ -514,31 +514,45 @@ tr.click{cursor:pointer}
 
 .legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 .calbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
-.crm{border-collapse:separate;border-spacing:2px;margin:auto}
-.crm th{font:500 11px Inter;color:var(--mute);white-space:nowrap;padding:2px 6px;background:none;position:static;text-align:right}
-.crm thead th{height:92px;vertical-align:bottom;padding:0}
-.crm thead th span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 0}
-.crm th.hl{color:var(--acc);font-weight:700}
-.crm td{width:40px;height:30px;min-width:34px;text-align:center;font:600 10.5px "JetBrains Mono",monospace;color:var(--ink);border-radius:5px;cursor:pointer;padding:0;border:0;transition:transform .12s}
-.crm td:hover{transform:scale(1.18);box-shadow:0 0 0 2px var(--ink);position:relative;z-index:2}
-.crm td.on{box-shadow:0 0 0 2px var(--acc)}
-.crm td.dg{background:rgba(var(--wRGB),.04);cursor:default}
-.crbig{font:800 46px/1 "JetBrains Mono",monospace;margin:4px 0 8px}
-.crsay{margin:0 0 12px;font-size:14.5px;line-height:1.5}.crsay b{color:var(--ink)}
-.crwhy{font-size:13.5px;line-height:1.55;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.crst{font:600 12px Inter;margin-top:6px}.crst.ok{color:var(--up)}.crst.weak{color:var(--mute)}.crst.broken{color:var(--warn)}
-.crsub{font:600 11.5px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
-.crsvg{width:100%;display:block}#crLines{height:200px}#crRoll{height:120px}
-.crr{display:grid;grid-template-columns:minmax(0,1fr) 110px 56px;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
-.crr:hover{background:rgba(var(--accRGB),.05)}.crr b{font:600 12.5px "JetBrains Mono",monospace;text-align:right}
-.crbar{height:6px;border-radius:9px;background:rgba(var(--wRGB),.07);position:relative}.crbar i{position:absolute;top:0;bottom:0;border-radius:9px}
-.crnone{font-size:13px;color:var(--mute);padding:4px 2px}
-.crks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.crk{text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink);font:inherit;cursor:pointer}
-.crk:hover{border-color:var(--line2)}
-.crkt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.crkt b{font-size:14px}.crkt b span{color:var(--dim);font-weight:400}
-.crk .crst{margin:0;font-family:"JetBrains Mono",monospace;white-space:nowrap}
-.crk p{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.crhero{display:grid;gap:14px;margin-bottom:18px}
+.crhero h1{margin:0}.crhero p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.crsearch{position:relative;max-width:620px}
+.crsearch svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2}
+.crsearch input{width:100%;font:500 16px Inter;padding:14px 16px 14px 46px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);outline:none}
+.crsearch input:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(var(--accRGB),.15)}
+.crsug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.crsug button{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:var(--ink);padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}
+.crsug button:hover{background:rgba(var(--accRGB),.12)}.crsug span{font-size:12px}
+.crquick{display:flex;flex-wrap:wrap;gap:8px}
+.crquick button{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--mute);font:500 13px Inter;cursor:pointer;transition:all .15s}
+.crquick button:hover{color:var(--ink);border-color:var(--line2)}.crquick button.on{background:var(--acc);border-color:var(--acc);color:#0b0906;font-weight:700}
+[data-light] .crquick button.on{color:#fff}
+.crgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.crgrid{grid-template-columns:1fr}}
+.crorb{position:sticky;top:0}
+#crOrbit{width:100%;height:auto;display:block;padding:6px}
+.cro{cursor:pointer;animation:crIn .55s cubic-bezier(.2,1.2,.4,1) both}
+.cro circle{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.cro:hover circle{transform:scale(1.18)}
+@keyframes crIn{from{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.crlist{display:flex;flex-direction:column;gap:10px;min-width:0}
+.crbar2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#crCount{font-size:12.5px;color:var(--mute)}
+.crmk{flex-wrap:wrap}
+.crcards{display:grid;gap:10px}
+.crc{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:12px;padding:12px 14px;display:grid;gap:8px;animation:gzin .3s ease both}
+.crc.p{border-left-color:var(--up)}.crc.n{border-left-color:var(--dn)}
+.crc1{display:flex;align-items:center;gap:10px}.crc1 b{font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crtag{font:600 10.5px Inter;text-transform:uppercase;letter-spacing:.05em;border:1px solid;border-radius:6px;padding:2px 6px;flex:none}
+.crv{font:800 20px "JetBrains Mono",monospace}.crc.p .crv{color:var(--up)}.crc.n .crv{color:var(--dn)}.crc.z .crv{color:var(--mute)}
+.crc2{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}.crlv{flex:none}
+.crm{flex:1;height:5px;border-radius:9px;background:rgba(var(--wRGB),.07);overflow:hidden}.crm i{display:block;height:100%;border-radius:9px;background:var(--mute)}
+.crc.p .crm i{background:var(--up)}.crc.n .crm i{background:var(--dn)}
+.crsp{width:100%;height:46px;display:block}
+.crwy{margin:0;font-size:13px;line-height:1.5;color:var(--ink);background:var(--bg2);border-radius:8px;padding:8px 10px}
+.crc3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.crgo{background:none;border:0;color:var(--acc);font:600 12.5px Inter;cursor:pointer;padding:0}
+.crlg{font-size:11px;color:var(--dim);display:flex;gap:5px;align-items:center}.crlg i{width:10px;height:3px;border-radius:2px;display:inline-block;margin-left:6px}
+.crnone{color:var(--mute);font-size:13px;padding:14px}
 .cal2{width:100%;border-collapse:collapse}
 .cal2 th{font:600 11px Inter;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:9px 14px;border-bottom:1px solid var(--line)}
 .cal2 td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:right;font:500 13.5px "JetBrains Mono",monospace;white-space:nowrap}
@@ -682,12 +696,14 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 
 <!-- ============ CORRÉLATIONS ============ -->
 <section class="page" id="p-correl">
-  <div class="ph"><div><h1>Corrélations</h1><p>Quels actifs bougent ensemble, lesquels s'opposent, et pourquoi. Calculé automatiquement sur les vrais cours, mis à jour chaque jour.</p></div><span class="seg" id="crPer"></span></div>
-  <div class="grid">
-    <div class="card c12"><h3><span class="t">La carte des corrélations <button type="button" class="info" data-tip="Chaque case croise deux actifs. Vert = ils montent et baissent ensemble. Rouge = quand l'un monte, l'autre baisse. Plus la couleur est forte, plus le lien est solide (de −100 à +100). Clique sur une case pour le détail." aria-label="Explication">?</button></span><span id="crAt"></span></h3><div class="scroll" id="crMx" style="padding:10px"></div></div>
-    <div class="card c8" id="crPairCard"><h3><span class="t" id="crPairT">Détail</span></h3><div class="body" id="crPairB"></div></div>
-    <div class="card c4"><h3><span class="t">Avec quoi bouge… <button type="button" class="info" data-tip="Choisis un actif : tu vois ce qui monte avec lui, ce qui va en sens inverse et ce qui n'a pas de lien en ce moment. Clique sur une ligne pour le détail." aria-label="Explication">?</button></span><select class="inp" id="crSel" style="width:auto;padding:5px 8px"></select></h3><div class="body" id="crList"></div></div>
-    <div class="card c12"><h3><span class="t">Les liens à connaître <button type="button" class="info" data-tip="Les grandes corrélations expliquées simplement. À droite, la valeur mesurée en ce moment : ✓ le lien habituel se vérifie, ≈ il est faible, ⚠ il est cassé (prudence)." aria-label="Explication">?</button></span></h3><div class="body crks" id="crKnow"></div></div>
+  <div class="crhero">
+    <div><h1>Corrélations</h1><p>Choisis un actif : tu vois tout de suite ce qui bouge avec lui et ce qui va à l'inverse, sur tous les marchés. Calculé chaque jour sur les vrais cours.</p></div>
+    <div class="crsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="crQ" autocomplete="off" placeholder="Chercher un actif…"><div class="crsug" id="crSug" hidden></div></div>
+    <div class="crquick" id="crQuick"></div>
+  </div>
+  <div class="crgrid">
+    <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="0 0 600 600"></svg></div>
+    <div class="crlist"><div class="crbar2"><span class="seg" id="crF"></span><span id="crCount"></span></div><div class="seg crmk" id="crMk"></div><div class="crcards" id="crCards"></div></div>
   </div>
 </section>
 
@@ -2019,6 +2035,7 @@ function applyData(){
   if(built.heat) drawHeat();
   if(built.pos) drawCot();
   if(built.calc) fillCalc();
+  if(built.correl && !CRRES.length) drawCorrel();
   if(built.fiche) drawFiche();
 }
 
@@ -2654,147 +2671,147 @@ function calc(){
 }
 
 // ================= D26 : thèmes, intro, suggestions, survol =================
-// ================= CORRÉLATIONS =================
-// Actifs suivis : [id, nom court, symbole robot, transformation]
-const CA = [
-  ['EURUSD','EUR/USD','EURUSD=X'],['GBPUSD','GBP/USD','GBPUSD=X'],['USDJPY','USD/JPY','USDJPY=X'],['AUDUSD','AUD/USD','AUDUSD=X'],
-  ['NZDUSD','NZD/USD','NZDUSD=X'],['USDCAD','USD/CAD','USDCAD=X'],['USDCHF','USD/CHF','USDCHF=X'],['DXY','Dollar (DXY)','DX-Y.NYB'],
-  ['GOLD','Or','GC=F'],['SILVER','Argent','SI=F'],['COPPER','Cuivre','HG=F'],['OIL','Pétrole Brent','BZ=F'],['WTI','Pétrole WTI','CL=F'],
-  ['SPX','S&P 500','^GSPC'],['NDX','Nasdaq','^IXIC'],['CAC','CAC 40','^FCHI'],['US10','Taux US 10 ans','^TNX'],['VIX','VIX (peur)','^VIX'],['BTC','Bitcoin','BTC-USD']
+// ================= CORRÉLATIONS (recherche + orbite) =================
+const CRCAT = { 'Actions':'Actions', 'Indices':'Indices', 'Crypto':'Crypto', 'Matières premières':'Matières', 'Devises':'Devises', 'Taux':'Taux' };
+const CRCOL = { Actions:'#5b8cff', Indices:'#a78bfa', Crypto:'#f59e0b', 'Matières':'#d6ae4f', Devises:'#2dd4bf', Taux:'#94a3b8' };
+const CRWHY = [
+  [['GC=F','SI=F'],"Deux métaux précieux aux moteurs communs ; l'argent bouge plus fort car il sert aussi dans l'industrie."],
+  [['GC=F','DX-Y.NYB'],"L'or est coté en dollars : un dollar fort le rend plus cher pour le reste du monde."],
+  [['GC=F','^TNX'],"L'or ne rapporte rien : quand les taux montent, le garder coûte plus cher en manque à gagner."],
+  [['BZ=F','CL=F'],"Deux références du même pétrole ; l'écart vient de la qualité du brut et du transport."],
+  [['^GSPC','^IXIC'],"Les géants de la tech pèsent lourd dans les deux indices."],
+  [['^GSPC','^VIX'],"Le VIX mesure la peur : il bondit quand la Bourse chute."],
+  [['^IXIC','^VIX'],"Le VIX mesure la peur : il bondit quand la Bourse chute."],
+  [['^GSPC','^FCHI'],"Les grandes Bourses réagissent aux mêmes nouvelles : taux, croissance, géopolitique."],
+  [['^GDAXI','^FCHI'],"Deux grandes Bourses européennes, très liées par leurs entreprises et l'euro."],
+  [['BTC-USD','ETH-USD'],"Les deux premières cryptos suivent les mêmes flux d'argent et le même sentiment."],
+  [['BTC-USD','^IXIC'],"Le bitcoin se comporte souvent comme une valeur tech très risquée : il suit l'appétit pour le risque."],
+  [['NVDA','^IXIC'],"Nvidia fait partie des plus gros poids du Nasdaq : quand elle bouge, l'indice suit."],
+  [['NVDA','AMD'],"Deux fabricants de puces portés par la même demande (IA, cartes graphiques)."],
+  [['NVDA','TSM'],"TSMC fabrique les puces de Nvidia : leurs fortunes sont liées."],
+  [['NVDA','AVGO'],"Deux grands gagnants des puces pour l'intelligence artificielle."],
+  [['MSFT','GOOGL'],"Deux géants du cloud et de l'IA, souvent achetés ensemble par les fonds."],
+  [['AAPL','^IXIC'],"Apple est l'un des plus gros poids du Nasdaq."],
+  [['JPM','GS'],"Deux grandes banques américaines sensibles aux mêmes facteurs (taux, activité de marché)."],
+  [['JPM','^TNX'],"Les banques gagnent souvent plus quand les taux montent (meilleure marge sur les crédits)."],
+  [['BNP.PA','GLE.PA'],"Deux grandes banques françaises exposées aux mêmes taux et à la même économie."],
+  [['BNP.PA','ACA.PA'],"Deux grandes banques françaises exposées aux mêmes taux et à la même économie."],
+  [['MC.PA','KER.PA'],"Deux groupes de luxe dépendants de la clientèle chinoise et américaine."],
+  [['MC.PA','RMS.PA'],"Deux géants du luxe : même clientèle, mêmes moteurs."],
+  [['TTE.PA','BZ=F'],"TotalEnergies gagne plus quand le pétrole est cher."],
+  [['XOM','BZ=F'],"ExxonMobil gagne plus quand le pétrole est cher."],
+  [['XOM','CL=F'],"ExxonMobil gagne plus quand le pétrole est cher."],
+  [['AIR.PA','SAF.PA'],"Safran fournit les moteurs des avions Airbus : leurs activités sont liées."],
+  [['COIN','BTC-USD'],"Coinbase gagne de l'argent sur les échanges de cryptos : elle suit le bitcoin."],
+  [['HG=F','^GSPC'],"« Docteur Cuivre » : utilisé partout dans l'industrie, il monte quand l'économie va bien."],
+  [['AUDUSD=X','HG=F'],"La Chine est le premier client de l'Australie : l'AUD suit la demande de métaux."],
+  [['USDCAD=X','BZ=F'],"Le Canada exporte beaucoup de pétrole : un baril cher renforce le CAD, donc USD/CAD baisse."],
+  [['EURUSD=X','DX-Y.NYB'],"L'euro pèse plus de la moitié du dollar index : quand l'un monte, l'autre baisse."],
+  [['USDJPY=X','^TNX'],"Quand les taux américains montent, placer en dollars rapporte plus qu'en yens : USD/JPY monte."],
+  [['^IXIC','^TNX'],"Les valeurs tech valent surtout pour leurs profits futurs : des taux plus hauts réduisent leur valeur."]
 ];
-const CAX = Object.fromEntries(CA.map(a => [a[0], a]));
-// Les liens connus, expliqués simplement : [a, b, sens attendu, pourquoi]
-const CKNOW = [
-  ['AUDUSD','GOLD','pos',"L'Australie est l'un des plus gros producteurs d'or : un or cher gonfle ses exportations et soutient l'AUD."],
-  ['AUDUSD','COPPER','pos',"La Chine est le premier client de l'Australie. L'AUD sert de baromètre de la demande chinoise en métaux."],
-  ['USDCAD','OIL','neg',"Le Canada exporte beaucoup de pétrole : un baril plus cher renforce le CAD, donc USD/CAD baisse."],
-  ['DXY','GOLD','neg',"L'or est coté en dollars : un dollar fort le rend plus cher pour le reste du monde, ce qui pèse sur son prix."],
-  ['USDJPY','US10','pos',"Quand les taux américains montent, placer en dollars rapporte plus qu'en yens : USD/JPY monte (carry trade)."],
-  ['EURUSD','DXY','neg',"L'euro pèse plus de la moitié du dollar index : quand l'un monte, l'autre baisse presque mécaniquement."],
-  ['EURUSD','GBPUSD','pos',"Même dollar en face et deux économies européennes proches : les deux paires bougent souvent ensemble."],
-  ['EURUSD','USDCHF','neg',"Le dollar est à droite dans l'une et à gauche dans l'autre, et l'euro et le franc suisse évoluent souvent ensemble."],
-  ['AUDUSD','NZDUSD','pos',"Économies voisines, toutes deux liées aux matières premières et à l'Asie."],
-  ['AUDUSD','SPX','pos',"L'AUD est une devise « de risque » : elle monte quand les investisseurs sont confiants et achètent des actions."],
-  ['GOLD','SILVER','pos',"Deux métaux précieux aux moteurs communs ; l'argent bouge plus fort car il a aussi un usage industriel."],
-  ['OIL','WTI','pos',"Deux références du même produit : l'écart vient de la qualité du brut et du transport."],
-  ['SPX','NDX','pos',"Les géants de la tech pèsent lourd dans les deux indices."],
-  ['SPX','VIX','neg',"Le VIX mesure la peur : il bondit quand la Bourse chute, et retombe quand elle monte."],
-  ['SPX','CAC','pos',"Les grandes Bourses mondiales réagissent aux mêmes nouvelles (taux, croissance, géopolitique)."],
-  ['NDX','US10','neg',"Les valeurs tech valent surtout pour leurs profits futurs : des taux plus hauts réduisent leur valeur aujourd'hui."],
-  ['COPPER','SPX','pos',"« Docteur Cuivre » : utilisé partout dans l'industrie, il monte quand l'économie mondiale va bien."],
-  ['BTC','NDX','pos',"Le bitcoin se comporte souvent comme une valeur tech très risquée : il suit l'appétit pour le risque."],
-  ['GOLD','US10','neg',"L'or ne rapporte rien : quand les taux montent, le garder coûte plus cher en manque à gagner."],
-  ['USDJPY','VIX','neg',"Le yen est une valeur refuge : en cas de panique, il se renforce, donc USD/JPY baisse."]
-];
-let CRP = store.get('crPer', 63), CRSEL = store.get('crSel', ['GOLD','DXY']), CRASSET = store.get('crAsset', 'GOLD');
-const CRDATA = {};
-async function crLoad(){
-  await Promise.all(CA.map(async a => { if(!CRDATA[a[0]]){ const r = await hist(a[2]); CRDATA[a[0]] = new Map(r.filter(x => x[4] != null).map(x => [x[0], x[4]])) } }));
+const crWhy = (a, b) => (CRWHY.find(([p]) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)) || [])[1];
+let CRP = store.get('crPer2', 126), CRC = store.get('crCenter', 'GC=F'), CRF = 'all', CRM = 'all', CROPEN = null;
+const CRH = {};
+function crUniverse(){
+  const U = [];
+  MK().forEach(i => { if(!CRCAT[i.cat]) return; U.push({ s: i.s, name: i.name, cat: CRCAT[i.cat], rate: isRate(i), px: i.price, ch: i.ch }) });
+  (DB.companies?.items || []).forEach(c => U.push({ s: c.s, name: c.short, cat: 'Actions', px: c.price, ch: c.ch, sub: c.place }));
+  return U;
 }
-// rendements quotidiens alignés sur les dates communes
-function crRets(a, b, n){
-  const A = CRDATA[a], B = CRDATA[b]; if(!A || !B) return null;
-  const d = [...A.keys()].filter(k => B.has(k)).sort().slice(-(n + 1)); if(d.length < 20) return null;
-  const f = (id, M) => (x, y) => id === 'US10' ? M.get(y) - M.get(x) : Math.log(M.get(y) / M.get(x));
-  const fa = f(a, A), fb = f(b, B), ra = [], rb = [];
-  for(let i = 1; i < d.length; i++){ ra.push(fa(d[i-1], d[i])); rb.push(fb(d[i-1], d[i])) }
-  return { ra, rb, d };
+async function crSeries(s){
+  if(CRH[s]) return CRH[s];
+  const r = await hist(s); return CRH[s] = new Map(r.filter(x => x[4] != null).map(x => [x[0], x[4]]));
 }
-function pearson(x, y){
-  const n = x.length, mx = x.reduce((s, v) => s + v, 0)/n, my = y.reduce((s, v) => s + v, 0)/n;
-  let a = 0, b = 0, c = 0; for(let i = 0; i < n; i++){ const p = x[i]-mx, q = y[i]-my; a += p*q; b += p*p; c += q*q }
-  return b && c ? a / Math.sqrt(b*c) : 0;
+function crCorr(A, B, ra, rb, n){
+  const d = [...A.keys()].filter(k => B.has(k)).sort().slice(-(n + 1)); if(d.length < 25) return null;
+  const x = [], y = [];
+  for(let i = 1; i < d.length; i++){
+    x.push(ra ? A.get(d[i]) - A.get(d[i-1]) : Math.log(A.get(d[i]) / A.get(d[i-1])));
+    y.push(rb ? B.get(d[i]) - B.get(d[i-1]) : Math.log(B.get(d[i]) / B.get(d[i-1])));
+  }
+  const m = v => v.reduce((s, t) => s + t, 0) / v.length, mx = m(x), my = m(y);
+  let p = 0, q = 0, r = 0; for(let i = 0; i < x.length; i++){ const a = x[i]-mx, b = y[i]-my; p += a*b; q += a*a; r += b*b }
+  return q && r ? { v: p / Math.sqrt(q*r), d } : null;
 }
-const crCache = {};
-function corr(a, b, n = CRP){ if(a === b) return 1; const k = [a, b, n].sort().join('|'); if(k in crCache) return crCache[k]; const R = crRets(a, b, n); return crCache[k] = R ? pearson(R.ra, R.rb) : null }
-const crCol = v => v == null ? 'transparent' : v >= 0 ? `rgba(34,211,143,${(.08 + Math.abs(v)*.82).toFixed(2)})` : `rgba(255,90,106,${(.08 + Math.abs(v)*.82).toFixed(2)})`;
-const crWord = v => v == null ? 'pas assez de données' : v >= .7 ? 'bougent presque toujours ensemble' : v >= .4 ? 'bougent souvent ensemble' : v >= .15 ? 'ont un léger lien positif' : v > -.15 ? "n'ont pas de lien clair en ce moment" : v > -.4 ? 'ont un léger lien inverse' : v > -.7 ? 'bougent souvent en sens inverse' : 'bougent presque toujours en sens inverse';
-const crFmt = v => v == null ? '—' : (v >= 0 ? '+' : '−') + fx(Math.abs(v), 2);
-const CRPER = [[21,'1 mois'],[63,'3 mois'],[126,'6 mois'],[252,'1 an']];
-const crPerTxt = () => CRPER.find(p => p[0] === CRP)?.[1] || '';
-
+const crLvl = v => { const a = Math.abs(v); return a >= .7 ? 'Très fort' : a >= .45 ? 'Fort' : a >= .25 ? 'Moyen' : a >= .12 ? 'Faible' : 'Aucun' };
+const crSay = v => Math.abs(v) < .12 ? 'pas de lien clair' : v > 0 ? 'bougent ensemble' : 'bougent à l’inverse';
+let CRRES = [];
 async function drawCorrel(){
-  $('crPer').innerHTML = CRPER.map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CRP?'on':''}">${l}</button>`).join('');
-  $('crMx').innerHTML = '<span class="load" style="padding:16px;display:block">Calcul des corrélations…</span>';
-  await crLoad();
-  crMatrix(); crPair(); crAsset(); crKnow();
+  $('crPer').innerHTML = [[63,'3 mois'],[126,'6 mois'],[252,'1 an']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CRP?'on':''}">${l}</button>`).join('');
+  $('crQuick').innerHTML = ['BTC-USD','GC=F','BZ=F','^GSPC','^FCHI','NVDA','AAPL','MC.PA','TTE.PA','EURUSD=X'].map(s => { const u = crUniverse().find(x => x.s === s); return u ? `<button type="button" data-s="${esc(s)}" class="${s===CRC?'on':''}">${esc(u.name)}</button>` : '' }).join('');
+  const U = crUniverse(), C = U.find(x => x.s === CRC) || U.find(x => x.s === 'GC=F'); if(!C) return;
+  $('crQ').placeholder = `Chercher un actif… (actuellement : ${C.name})`;
+  $('crOrbit').innerHTML = `<text x="300" y="300" text-anchor="middle" fill="var(--mute)" font-size="14">Calcul en cours…</text>`;
+  const SC = await crSeries(C.s);
+  const res = await Promise.all(U.filter(u => u.s !== C.s).map(async u => { const S = await crSeries(u.s); const r = crCorr(SC, S, C.rate, u.rate, CRP); return r ? { ...u, v: r.v, d: r.d } : null }));
+  CRRES = res.filter(Boolean).sort((a, b) => b.v - a.v);
+  crOrbit(C); crCards(C);
 }
-function crMatrix(){
-  const ids = CA.map(a => a[0]);
-  let h = '<table class="crm"><thead><tr><th></th>' + ids.map(id => `<th><span>${esc(CAX[id][1])}</span></th>`).join('') + '</tr></thead><tbody>';
-  ids.forEach((r, i) => {
-    h += `<tr><th>${esc(CAX[r][1])}</th>` + ids.map((c, j) => {
-      if(i === j) return '<td class="dg"></td>';
-      const v = corr(r, c), on = CRSEL.includes(r) && CRSEL.includes(c);
-      return `<td data-a="${r}" data-b="${c}" class="${on ? 'on' : ''}" style="background:${crCol(v)}">${v == null ? '' : fx(v * 100, 0)}</td>`;
-    }).join('') + '</tr>';
-  });
-  $('crMx').innerHTML = h + '</tbody></table>';
-  $('crAt').textContent = `sur ${crPerTxt()} · cours quotidiens · recalculé à chaque mise à jour`;
-}
-function crPair(){
-  const [a, b] = CRSEL, v = corr(a, b), K = CKNOW.find(k => (k[0] === a && k[1] === b) || (k[0] === b && k[1] === a));
-  const roll = crRolling(a, b), v1y = corr(a, b, 252);
-  $('crPairT').textContent = `${CAX[a][1]} et ${CAX[b][1]}`;
-  const exp = K ? (K[2] === 'pos' ? 1 : -1) : 0, holds = K && v != null ? (Math.sign(v) === exp && Math.abs(v) >= .2 ? 'ok' : Math.abs(v) < .2 ? 'weak' : 'broken') : null;
-  $('crPairB').innerHTML = `<div class="crbig" style="color:${v == null ? 'var(--mute)' : v >= 0 ? 'var(--up)' : 'var(--dn)'}">${crFmt(v)}</div>
-    <p class="crsay">Sur ${crPerTxt()}, ces deux actifs <b>${crWord(v)}</b>.${v1y != null && CRP !== 252 ? ` Sur 1 an : ${crFmt(v1y)}.` : ''}</p>
-    ${K ? `<div class="crwhy"><b>Pourquoi ?</b> ${esc(K[3])}${holds ? `<div class="crst ${holds}">${holds === 'ok' ? '✓ Le lien habituel se vérifie en ce moment.' : holds === 'weak' ? '≈ Le lien habituel est faible en ce moment.' : '⚠ Le lien habituel est cassé en ce moment : prudence.'}</div>` : ''}</div>` : '<div class="crwhy" style="color:var(--mute)">Pas de lien économique classique connu entre ces deux-là : la corrélation peut être passagère.</div>'}
-    <div class="crsub">Les deux courbes (base 100)</div><svg id="crLines" class="crsvg" viewBox="0 0 600 200"></svg>
-    <div class="crsub">La corrélation au fil du temps <span style="color:var(--dim)">(sur 2 mois glissants)</span></div><svg id="crRoll" class="crsvg" viewBox="0 0 600 120"></svg>`;
-  crLines(a, b); crRollSvg(roll);
-}
-function crRolling(a, b){
-  const R = crRets(a, b, 500); if(!R) return [];
-  const out = [], W = 42; for(let i = W; i <= R.ra.length; i++) out.push([R.d[i], pearson(R.ra.slice(i-W, i), R.rb.slice(i-W, i))]);
-  return out;
-}
-function crLines(a, b){
-  const A = CRDATA[a], B = CRDATA[b], d = [...A.keys()].filter(k => B.has(k)).sort().slice(-(CRP + 1)); if(d.length < 2) return;
-  const S = [[a, d.map(x => A.get(x) / A.get(d[0]) * 100), '#d6ae4f'], [b, d.map(x => B.get(x) / B.get(d[0]) * 100), '#5b8cff']];
-  if(a === 'US10' || b === 'US10') S.forEach(s => { if(s[0] === 'US10') s[1] = d.map(x => 100 + (CRDATA.US10.get(x) - CRDATA.US10.get(d[0])) * 20) });
-  const el = $('crLines'), W = Math.max(320, el.clientWidth || 600), H = 200; el.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const all = S.flatMap(s => s[1]), mn = Math.min(...all), mx = Math.max(...all), X = i => 8 + i/(d.length-1)*(W-150), Y = v => 10 + (1 - (v - mn)/((mx - mn) || 1))*(H - 34);
-  let g = `<line x1="8" x2="${W-142}" y1="${Y(100)}" y2="${Y(100)}" stroke="rgba(var(--wRGB),.15)" stroke-dasharray="4 4"/>`;
-  S.forEach(([id, v, c]) => { g += `<polyline points="${v.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2"/><text x="${W-136}" y="${Y(v.at(-1))+4}" fill="${c}" font-size="11.5" font-weight="700">${esc(CAX[id][1])} ${v.at(-1)>=100?'+':''}${fx(v.at(-1)-100,1)} %</text>` });
-  g += `<text x="8" y="${H-4}" fill="#7f93a6" font-size="10">${dateFr(d[0])}</text><text x="${W-142}" y="${H-4}" fill="#7f93a6" font-size="10" text-anchor="end">${dateFr(d.at(-1))}</text>`;
-  el.innerHTML = g;
-  svgHover(el, { n: d.length, X, Y, label: i => dateFr(d[i]), series: S.map(([id, v, c]) => ({ name: CAX[id][1], color: c, pts: d.map((x, i) => [x, v[i]]), fmt: y => (y>=100?'+':'') + fx(y-100, 1) + ' %' })) });
-}
-function crRollSvg(R){
-  const el = $('crRoll'); if(!R.length){ el.innerHTML = ''; return }
-  const W = Math.max(320, el.clientWidth || 600), H = 120; el.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const X = i => 30 + i/(R.length-1)*(W-40), Y = v => 8 + (1 - (v + 1)/2)*(H - 26);
-  let g = [1, .5, 0, -.5, -1].map(v => `<line x1="30" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(var(--wRGB),${v === 0 ? .25 : .07})"/><text x="24" y="${Y(v)+3}" fill="#7f93a6" font-size="9.5" text-anchor="end">${v > 0 ? '+' : ''}${fx(v, 1)}</text>`).join('');
-  const pts = R.map((p, i) => `${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
-  g += `<polygon points="${X(0)},${Y(0)} ${pts} ${X(R.length-1)},${Y(0)}" fill="rgba(var(--accRGB),.12)"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="1.8"/>`;
-  g += `<text x="30" y="${H-3}" fill="#7f93a6" font-size="10">${dateFr(R[0][0])}</text><text x="${W-10}" y="${H-3}" fill="#7f93a6" font-size="10" text-anchor="end">${dateFr(R.at(-1)[0])}</text>`;
-  el.innerHTML = g;
-  svgHover(el, { n: R.length, X, Y, label: i => dateFr(R[i][0]), series: [{ name: 'Corrélation', color: SKIN.a, pts: R, fmt: crFmt }] });
-}
-function crAsset(){
-  $('crSel').innerHTML = CA.map(a => `<option value="${a[0]}" ${a[0] === CRASSET ? 'selected' : ''}>${esc(a[1])}</option>`).join('');
-  const L = CA.filter(a => a[0] !== CRASSET).map(a => [a[0], corr(CRASSET, a[0])]).filter(x => x[1] != null).sort((p, q) => q[1] - p[1]);
-  const row = ([id, v]) => `<button type="button" class="crr" data-b="${id}"><span>${esc(CAX[id][1])}</span><span class="crbar"><i style="${v >= 0 ? `left:50%;width:${Math.abs(v)*50}%;background:var(--up)` : `right:50%;width:${Math.abs(v)*50}%;background:var(--dn)`}"></i></span><b class="${v >= 0 ? 'up' : 'dn'}">${crFmt(v)}</b></button>`;
-  $('crList').innerHTML = `<div class="crsub">Monte avec ${esc(CAX[CRASSET][1])}</div>${L.filter(x => x[1] >= .15).slice(0, 6).map(row).join('') || '<div class="crnone">Aucun lien positif net.</div>'}
-    <div class="crsub">Va en sens inverse</div>${L.filter(x => x[1] <= -.15).reverse().slice(0, 6).map(row).join('') || '<div class="crnone">Aucun lien inverse net.</div>'}
-    <div class="crsub">Sans lien clair en ce moment</div><div class="crnone">${L.filter(x => Math.abs(x[1]) < .15).map(x => esc(CAX[x[0]][1])).join(', ') || '—'}</div>`;
-}
-function crKnow(){
-  $('crKnow').innerHTML = CKNOW.map(([a, b, s, why]) => {
-    const v = corr(a, b), exp = s === 'pos' ? 1 : -1, st = v == null ? '' : Math.sign(v) === exp && Math.abs(v) >= .2 ? 'ok' : Math.abs(v) < .2 ? 'weak' : 'broken';
-    return `<button type="button" class="crk" data-a="${a}" data-b="${b}"><div class="crkt"><b>${esc(CAX[a][1])} <span>${s === 'pos' ? '↗↗' : '↗↘'}</span> ${esc(CAX[b][1])}</b><span class="crst ${st}">${v == null ? '' : crFmt(v)} ${st === 'ok' ? '✓' : st === 'weak' ? '≈' : st === 'broken' ? '⚠' : ''}</span></div><p>${esc(why)}</p></button>`;
+function crOrbit(C){
+  const el = $('crOrbit'), W = 600, H = 600, cx = 300, cy = 300;
+  const pos = CRRES.filter(r => r.v >= .12).slice(0, 9), neg = CRRES.filter(r => r.v <= -.12).reverse().slice(0, 9);
+  let g = `<defs><radialGradient id="crGlow"><stop offset="0" stop-color="${SKIN.a}" stop-opacity=".35"/><stop offset="1" stop-color="${SKIN.a}" stop-opacity="0"/></radialGradient></defs>`;
+  [110, 190, 270].forEach((r, i) => g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(var(--wRGB),.06)" stroke-dasharray="${i === 2 ? '3 6' : '0'}"/>`);
+  g += `<text x="${cx + 280}" y="40" text-anchor="end" fill="var(--up)" font-size="13" font-weight="700">Bougent avec ↗</text><text x="${cx - 280}" y="40" fill="var(--dn)" font-size="13" font-weight="700">↘ Bougent à l'inverse</text>`;
+  const place = (L, side) => L.map((r, i) => {
+    const a = (-70 + (L.length === 1 ? 70 : i * 140 / (L.length - 1))) * Math.PI / 180, rad = 112 + (1 - Math.abs(r.v)) * 140 + (i % 2) * 22;
+    const x = cx + side * Math.cos(a) * rad, y = cy + Math.sin(a) * rad, sz = 9 + Math.abs(r.v) * 22, col = r.v > 0 ? 'var(--up)' : 'var(--dn)';
+    return `<g class="cro" data-s="${esc(r.s)}" style="--x:${(cx - x).toFixed(0)}px;--y:${(cy - y).toFixed(0)}px;animation-delay:${i * 40}ms">
+      <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity="${(.15 + Math.abs(r.v) * .5).toFixed(2)}" stroke-width="${(1 + Math.abs(r.v) * 3).toFixed(1)}"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz.toFixed(1)}" fill="${col}" fill-opacity="${(.18 + Math.abs(r.v) * .5).toFixed(2)}" stroke="${col}" stroke-width="1.5"/>
+      <text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${fx(Math.abs(r.v) * 100, 0)}</text>
+      <text x="${(x + side * (sz + 6)).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${side > 0 ? 'start' : 'end'}" fill="var(--ink)" font-size="12">${esc(r.name.length > 16 ? r.name.slice(0, 15) + '…' : r.name)}</text></g>`;
   }).join('');
+  g += place(pos, 1) + place(neg, -1);
+  g += `<circle cx="${cx}" cy="${cy}" r="90" fill="url(#crGlow)"/><circle cx="${cx}" cy="${cy}" r="54" fill="var(--panel2)" stroke="${SKIN.a}" stroke-width="2"/>
+    <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--ink)" font-size="${C.name.length > 12 ? 12 : 15}" font-weight="800">${esc(C.name)}</text>
+    <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${CRCOL[C.cat]}" font-size="11">${esc(C.cat)}</text>`;
+  if(!pos.length && !neg.length) g += `<text x="${cx}" y="${cy + 110}" text-anchor="middle" fill="var(--mute)" font-size="13">Aucun lien net sur cette période</text>`;
+  el.innerHTML = g;
 }
-function crPick(a, b){ CRSEL = [a, b]; store.set('crSel', CRSEL); crMatrix(); crPair(); $('crPairCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
-$('crPer').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; CRP = +b.dataset.k; store.set('crPer', CRP); crMatrix(); crPair(); crAsset(); crKnow() });
-$('crMx').addEventListener('click', e => { const t = e.target.closest('td[data-a]'); if(t) crPick(t.dataset.a, t.dataset.b) });
-$('crMx').addEventListener('mouseover', e => { const t = e.target.closest('td[data-a]'); if(!t) return; const v = corr(t.dataset.a, t.dataset.b); t.title = `${CAX[t.dataset.a][1]} et ${CAX[t.dataset.b][1]} ${crWord(v)} (${crFmt(v)})`;
-  $('crMx').querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); const tr = t.parentElement, ci = [...tr.children].indexOf(t);
-  tr.querySelector('th').classList.add('hl'); $('crMx').querySelectorAll('thead th')[ci]?.classList.add('hl') });
-$('crSel').addEventListener('change', e => { CRASSET = e.target.value; store.set('crAsset', CRASSET); crAsset() });
-$('crList').addEventListener('click', e => { const r = e.target.closest('.crr'); if(r) crPick(CRASSET, r.dataset.b) });
-$('crKnow').addEventListener('click', e => { const r = e.target.closest('.crk'); if(r) crPick(r.dataset.a, r.dataset.b) });
+function crSpark(A, B, d, ra, rb){
+  const W = 220, H = 46, n = d.length, base = (M, r) => d.map(k => r ? M.get(k) - M.get(d[0]) : (M.get(k) / M.get(d[0]) - 1) * 100);
+  const a = base(A, ra), b = base(B, rb), all = [...a, ...b], mn = Math.min(...all), mx = Math.max(...all);
+  const P = v => v.map((y, i) => `${(i/(n-1)*W).toFixed(1)},${(H - 3 - (y - mn)/((mx - mn) || 1)*(H - 6)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="crsp"><polyline points="${P(a)}" fill="none" stroke="${SKIN.a}" stroke-width="1.6"/><polyline points="${P(b)}" fill="none" stroke="#5b8cff" stroke-width="1.6"/></svg>`;
+}
+function crCards(C){
+  const cats = ['all', ...Object.values(CRCAT).filter(c => CRRES.some(r => r.cat === c))];
+  $('crMk').innerHTML = cats.map(c => `<button type="button" data-m="${c}" class="${c===CRM?'on':''}">${c === 'all' ? 'Tous les marchés' : c}</button>`).join('');
+  $('crF').innerHTML = [['all','Tout'],['pos','Bougent avec'],['neg','À l\'inverse'],['none','Sans lien']].map(([k, l]) => `<button type="button" data-f="${k}" class="${k===CRF?'on':''}">${l}</button>`).join('');
+  let L = CRRES.filter(r => CRM === 'all' || r.cat === CRM);
+  if(CRF === 'pos') L = L.filter(r => r.v >= .12); else if(CRF === 'neg') L = L.filter(r => r.v <= -.12).reverse(); else if(CRF === 'none') L = L.filter(r => Math.abs(r.v) < .12);
+  else L = L.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  const SC = CRH[C.s];
+  $('crCount').textContent = `${L.length} actif${L.length > 1 ? 's' : ''} · sur ${({63:'3 mois',126:'6 mois',252:'1 an'})[CRP]}`;
+  $('crCards').innerHTML = L.map(r => {
+    const why = crWhy(C.s, r.s), k = r.v > .12 ? 'p' : r.v < -.12 ? 'n' : 'z';
+    return `<div class="crc ${k} ${CROPEN === r.s ? 'open' : ''}" data-s="${esc(r.s)}">
+      <div class="crc1"><span class="crtag" style="color:${CRCOL[r.cat]};border-color:${CRCOL[r.cat]}55">${esc(r.cat)}</span><b>${esc(r.name)}</b><span class="crv">${r.v >= 0 ? '+' : '−'}${fx(Math.abs(r.v) * 100, 0)}</span></div>
+      <div class="crc2"><span class="crlv">${crLvl(r.v)} · ${crSay(r.v)}</span><span class="crm"><i style="width:${Math.abs(r.v) * 100}%"></i></span></div>
+      ${crSpark(SC, CRH[r.s], r.d, C.rate, r.rate)}
+      ${why ? `<p class="crwy">${esc(why)}</p>` : ''}
+      <div class="crc3"><button type="button" class="crgo" data-s="${esc(r.s)}">Voir ses corrélations →</button><span class="crlg"><i style="background:${SKIN.a}"></i>${esc(C.name)} <i style="background:#5b8cff"></i>${esc(r.name)}</span></div>
+    </div>`;
+  }).join('') || '<div class="crnone">Aucun actif pour ce filtre.</div>';
+}
+function crSet(s){ CRC = s; store.set('crCenter', s); CRF = 'all'; CROPEN = null; $('crQ').value = ''; $('crSug').hidden = true; drawCorrel(); $('main').scrollTo({ top: 0, behavior: 'smooth' }) }
+$('crPer').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ CRP = +b.dataset.k; store.set('crPer2', CRP); drawCorrel() } });
+$('crQuick').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b) crSet(b.dataset.s) });
+$('crMk').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(b){ CRM = b.dataset.m; crCards(crUniverse().find(x => x.s === CRC)) } });
+$('crF').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if(b){ CRF = b.dataset.f; crCards(crUniverse().find(x => x.s === CRC)) } });
+$('crOrbit').addEventListener('click', e => { const g = e.target.closest('.cro'); if(g) crSet(g.dataset.s) });
+$('crCards').addEventListener('click', e => { const g = e.target.closest('.crgo'); if(g){ crSet(g.dataset.s); return } });
+$('crQ').addEventListener('input', () => {
+  const q = norm2($('crQ').value); if(!q){ $('crSug').hidden = true; return }
+  const L = crUniverse().filter(u => norm2(u.name + ' ' + u.s.replace(/[=^.\-]/g, ' ')).split(/\s+/).some(w => w.startsWith(q)) || norm2(u.name).startsWith(q)).slice(0, 8);
+  $('crSug').innerHTML = L.map(u => `<button type="button" data-s="${esc(u.s)}"><b>${esc(u.name)}</b><span style="color:${CRCOL[u.cat]}">${esc(u.cat)}</span></button>`).join('') || '<div class="crnone" style="padding:10px">Aucun actif trouvé.</div>';
+  $('crSug').hidden = false;
+});
+$('crQ').addEventListener('keydown', e => { if(e.key === 'Enter'){ const b = $('crSug').querySelector('[data-s]'); if(b) crSet(b.dataset.s) } if(e.key === 'Escape') $('crSug').hidden = true });
+$('crSug').addEventListener('mousedown', e => { const b = e.target.closest('[data-s]'); if(b){ e.preventDefault(); crSet(b.dataset.s) } });
+$('crQ').addEventListener('blur', () => setTimeout(() => $('crSug').hidden = true, 150));
 
 // ---------- ouvrir un actif dans TradingView ----------
 const TVMAP = {'^GSPC':'SP:SPX','^IXIC':'NASDAQ:IXIC','^DJI':'DJ:DJI','^RUT':'TVC:RUT','^FCHI':'EURONEXT:PX1','^GDAXI':'XETR:DAX','^STOXX50E':'TVC:SX5E','^FTSE':'TVC:UKX','^N225':'TVC:NI225','^HSI':'TVC:HSI','000001.SS':'SSE:000001','^VIX':'TVC:VIX',
