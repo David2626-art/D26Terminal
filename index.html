@@ -530,6 +530,15 @@ tr.click{cursor:pointer}
 [data-light] .crquick button.on{color:#fff}
 .chsvg{width:100%;display:block;height:auto}
 #chYc{height:320px}#chSahm,#chHy,#chFed,#chProb{height:220px}#chRace{height:300px}
+.chans{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px 18px;border:1px solid;margin-bottom:12px}
+.chans b{display:block;font-size:20px}.chans span{color:var(--mute);font-size:13.5px}
+.chico{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 18px Inter;color:#0b0906}
+.chans.g{border-color:rgba(34,211,143,.4);background:rgba(34,211,143,.07)}.chans.g b{color:var(--up)}.g>.chico{background:var(--up)}
+.chans.o{border-color:rgba(255,181,71,.4);background:rgba(255,181,71,.07)}.chans.o b{color:var(--warn)}.o>.chico{background:var(--warn)}
+.chans.r{border-color:rgba(255,90,106,.45);background:rgba(255,90,106,.08)}.chans.r b{color:var(--dn)}.r>.chico{background:var(--dn)}
+.chqs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:1000px){.chqs{grid-template-columns:1fr}}
+.chq{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.chq .chico{width:28px;height:28px;font-size:14px}.chq b{display:block;font-size:14px;margin-bottom:3px}.chq span{font-size:13px;color:var(--mute);line-height:1.45}
 .chdash{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:10px}
 @media(max-width:1100px){.chdash{grid-template-columns:1fr 1fr}}
 .chverdict{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;border:1px solid}
@@ -542,7 +551,7 @@ tr.click{cursor:pointer}
 .chsig small{color:var(--mute);font-size:12px}.chsig b{font:700 20px "JetBrains Mono",monospace}.chsig span{font-size:12px;color:var(--mute)}
 .chsig.g b{color:var(--up)}.chsig.o b{color:var(--warn)}.chsig.r b{color:var(--dn)}
 .chtxt{font-size:13.5px;line-height:1.55;margin-top:10px}.chtxt p{margin:0 0 10px}
-.chep div:not(.crsub){display:grid;grid-template-columns:200px 220px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.chep div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 @media(max-width:900px){.chep div:not(.crsub){grid-template-columns:1fr}}
 .chm{color:var(--mute)}
 .chnow{background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
@@ -731,16 +740,13 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 
 <!-- ============ GRAPHIQUES ============ -->
 <section class="page" id="p-charts">
-  <div class="ph"><div><h1>Graphiques</h1><p>Les indicateurs qui ont annoncé les récessions passées, sur des dizaines d'années, et l'état des marchés. Données officielles de la Réserve fédérale (FRED), mises à jour automatiquement.</p></div><div style="display:flex;gap:8px;align-items:center"><span class="seg" id="chYears"></span><span id="chAt" style="font-size:12px;color:var(--dim)"></span></div></div>
+  <div class="ph"><div><h1>Graphiques</h1><p>Une récession arrive-t-elle ? Les marchés vont-ils bien ? Les réponses en clair, puis les graphiques pour voir par toi-même.</p></div><div style="display:flex;gap:8px;align-items:center"><span class="seg" id="chYears"></span></div></div>
   <div class="grid">
-    <div class="card c12"><h3><span class="t">Tableau de bord récession <button type="button" class="info" data-tip="Les 4 meilleurs indicateurs d'alerte, au vert, à l'orange ou au rouge. Aucun n'est infaillible : c'est quand plusieurs passent au rouge en même temps que le risque devient sérieux." aria-label="Explication">?</button></span></h3><div class="body chdash" id="chDash"></div></div>
-    <div class="card c12"><h3><span class="t">La courbe des taux US <button type="button" class="info" data-tip="L'écart entre le taux à 10 ans et le taux à 3 mois (ou 2 ans) des emprunts d'État américains. Sous 0, la courbe est « inversée » : c'est l'indicateur qui a annoncé presque toutes les récessions américaines depuis 50 ans. Survole le graphique pour voir les valeurs." aria-label="Explication">?</button></span><span class="seg" id="chYcSel"></span></h3><div class="body"><svg id="chYc" class="chsvg"></svg><div class="chtxt" id="chYcTxt"></div></div></div>
-    <div class="card c6"><h3><span class="t">Règle de Sahm <button type="button" class="info" data-tip="Créée par l'économiste Claudia Sahm : quand le chômage moyen sur 3 mois monte de 0,5 point au-dessus de son plus bas de l'année, l'économie est presque toujours déjà en récession. Elle n'a quasiment jamais donné de fausse alerte." aria-label="Explication">?</button></span></h3><div class="body"><svg id="chSahm" class="chsvg"></svg></div></div>
-    <div class="card c6"><h3><span class="t">Stress du crédit <button type="button" class="info" data-tip="Le supplément d'intérêt exigé pour prêter aux entreprises les plus fragiles plutôt qu'à l'État américain. Quand il s'envole (au-dessus de 6 %), les investisseurs craignent des faillites : c'est un signal de crise. La source gratuite ne fournit que les 3 dernières années." aria-label="Explication">?</button></span></h3><div class="body"><svg id="chHy" class="chsvg"></svg></div></div>
-    <div class="card c6"><h3><span class="t">Fed, taux 10 ans et chômage <button type="button" class="info" data-tip="Le taux directeur de la Fed, le taux à 10 ans et le chômage. Typiquement : la Fed monte ses taux, la courbe s'inverse, puis le chômage remonte et la Fed baisse ses taux en urgence pendant la récession." aria-label="Explication">?</button></span></h3><div class="body"><svg id="chFed" class="chsvg"></svg></div></div>
-    <div class="card c6"><h3><span class="t">Probabilité de récession <button type="button" class="info" data-tip="Un modèle statistique publié par la Fed de Saint-Louis (Chauvet-Piger), basé sur l'emploi, la production, les revenus et les ventes. Au-dessus de 50 %, l'économie est probablement déjà en récession." aria-label="Explication">?</button></span></h3><div class="body"><svg id="chProb" class="chsvg"></svg></div></div>
-    <div class="card c5"><h3><span class="t">Chute depuis le sommet <button type="button" class="info" data-tip="De combien chaque actif se trouve sous son plus haut des 2 dernières années. Vert : proche du sommet. Orange : correction (−5 à −15 %). Rouge : chute importante. Clique pour ouvrir dans TradingView." aria-label="Explication">?</button></span></h3><div class="body" id="chDD"></div></div>
-    <div class="card c7"><h3><span class="t">La course des marchés <button type="button" class="info" data-tip="Tous les grands actifs partent de 100 au début de la période : tu vois d'un coup d'œil lequel a le mieux performé. Survole pour les valeurs." aria-label="Explication">?</button></span><span class="seg" id="chRaceSel"></span></h3><div class="body"><svg id="chRace" class="chsvg"></svg><div class="chleg" id="chRaceL"></div></div></div>
+    <div class="card c12"><h3><span class="t">Une récession arrive-t-elle aux États-Unis ?</span><span id="chAt"></span></h3><div class="body" id="chAnswer"></div></div>
+    <div class="card c12"><h3><span class="t">Le signal d'alerte n°1 : les taux</span></h3><div class="body"><svg id="chYc" class="chsvg"></svg><div class="chtxt" id="chYcTxt"></div></div></div>
+    <div class="card c6"><h3><span class="t">Le chômage remonte-t-il ?</span></h3><div class="body"><svg id="chSahm" class="chsvg"></svg><div class="chtxt" id="chSahmTxt"></div></div></div>
+    <div class="card c6"><h3><span class="t">Loin de leur record ?</span></h3><div class="body"><div class="chtxt" style="margin:0 0 8px">De combien chaque marché est en dessous de son plus haut des 2 dernières années. Vert : proche du record. Rouge : grosse baisse.</div><div id="chDD"></div></div></div>
+    <div class="card c12"><h3><span class="t">Qui gagne le plus ?</span><span class="seg" id="chRaceSel"></span></h3><div class="body"><div class="chtxt" style="margin:0 0 8px">Tout le monde part de 100. Celui qui finit le plus haut a le plus gagné.</div><svg id="chRace" class="chsvg"></svg><div class="chleg" id="chRaceL"></div></div></div>
   </div>
 </section>
 
@@ -2747,7 +2753,7 @@ function tchart(el, o){
   const lv = L.flatMap(s => vis(s).map(r => r[1])).concat(o.lines?.map(l => l.v) || []), YL = scale(lv, false);
   const YR = Rr.length ? scale(Rr.flatMap(s => vis(s).map(r => r[1])), Rr[0].log) : null;
   let g = '';
-  (o.bands || []).forEach(([a, b]) => { const x1 = Math.max(PL, X(tms(a))), x2 = Math.min(W - PR, X(tms(b))); if(x2 > PL && x1 < W - PR) g += `<rect x="${x1}" y="${PT}" width="${Math.max(1, x2 - x1)}" height="${H - PT - PB}" fill="rgba(var(--wRGB),.09)"/>` });
+  (o.bands || []).forEach(([a, b, nm]) => { const x1 = Math.max(PL, X(tms(a))), x2 = Math.min(W - PR, X(tms(b))); if(x2 > PL && x1 < W - PR){ g += `<rect x="${x1}" y="${PT}" width="${Math.max(1, x2 - x1)}" height="${H - PT - PB}" fill="rgba(var(--wRGB),.10)"/>`; if(nm) g += `<text x="${x1 + 3}" y="${PT + 11}" fill="var(--mute)" font-size="10">${esc(nm)}</text>` } });
   const lmn = Math.min(...lv), lmx = Math.max(...lv);
   for(let k = 0; k <= 4; k++){ const v = lmn + (lmx - lmn) * k / 4; g += `<line x1="${PL}" x2="${W - PR}" y1="${YL(v)}" y2="${YL(v)}" stroke="rgba(var(--wRGB),.05)"/><text x="${PL - 6}" y="${YL(v) + 3}" fill="#7f93a6" font-size="10" text-anchor="end">${fx(v, Math.abs(lmx - lmn) < 10 ? 1 : 0)}${o.unit || ''}</text>` }
   (o.lines || []).forEach(l => g += `<line x1="${PL}" x2="${W - PR}" y1="${YL(l.v)}" y2="${YL(l.v)}" stroke="${l.c || 'rgba(var(--wRGB),.35)'}" stroke-dasharray="5 4"/><text x="${W - PR - 4}" y="${YL(l.v) - 4}" fill="${l.c || '#7f93a6'}" font-size="10" text-anchor="end">${esc(l.t || '')}</text>`);
@@ -2784,37 +2790,34 @@ function ycEpisodes(id){
   if(st && neg >= 8) eps.push([st, null]);
   return eps.map(([a, b]) => { const rec = B.find(([s]) => tms(s) > tms(a) && tms(s) - tms(a) < 4 * 365 * 864e5); return { a, b, rec: rec?.[0], m: rec ? Math.round((tms(rec[0]) - tms(a)) / (30.4 * 864e5)) : null, mb: rec && b ? Math.round((tms(rec[0]) - tms(b)) / (30.4 * 864e5)) : null } });
 }
+const RECNAME = { 1990:'Guerre du Golfe', 2001:'Bulle internet', 2007:'Crise de 2008', 2008:'Crise de 2008', 2020:'Covid' };
+function recBandsNamed(){ return recBands().map(([a, b]) => [a, b, RECNAME[+a.slice(0, 4)] || 'Récession']) }
 function drawCharts(){
   if(!$('chYc')) return;
-  $('chYears').innerHTML = [[10,'10 ans'],[30,'30 ans'],[80,'Tout']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CHR?'on':''}">${l}</button>`).join('');
-  $('chYcSel').innerHTML = [['T10Y3M','10 ans − 3 mois'],['T10Y2Y','10 ans − 2 ans']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CHYC?'on':''}">${l}</button>`).join('') + `<button type="button" data-spx="1" class="${CHSPX?'on':''}">+ S&amp;P 500</button>`;
-  if(!DB.recession){ $('chDash').innerHTML = '<span class="load" style="padding:14px;display:block">Les données arrivent au prochain passage du robot (quelques minutes).</span>'; drawDD(); drawRace(); return }
-  const from = Date.now() - CHR * 365.25 * 864e5, B = recBands();
-  // tableau de bord
-  const yc = RS('T10Y3M').at(-1), y2 = RS('T10Y2Y').at(-1), sa = RS('SAHMREALTIME').at(-1), hy = RS('BAMLH0A0HYM2').at(-1), pr = RS('RECPROUSM156N').at(-1);
-  const eps = ycEpisodes('T10Y3M'), last = eps.at(-1);
-  const sig = [
-    yc && { n: 'Courbe des taux', v: `${yc[1] >= 0 ? '+' : ''}${fx(yc[1], 2)} pt`, s: yc[1] < 0 ? 'r' : last && last.b && Date.now() - tms(last.b) < 2 * 365 * 864e5 ? 'o' : 'g', t: yc[1] < 0 ? 'Inversée : signal de récession' : last && last.b && Date.now() - tms(last.b) < 2 * 365 * 864e5 ? `Redevenue positive en ${ymFr(last.b)} : zone de danger` : 'Normale' },
-    sa && { n: 'Règle de Sahm', v: fx(sa[1], 2), s: sa[1] >= .5 ? 'r' : sa[1] >= .3 ? 'o' : 'g', t: sa[1] >= .5 ? 'Déclenchée : récession probable' : sa[1] >= .3 ? 'Se rapproche du seuil 0,50' : 'Loin du seuil 0,50' },
-    hy && { n: 'Stress du crédit', v: fx(hy[1], 2) + ' %', s: hy[1] >= 6 ? 'r' : hy[1] >= 4.5 ? 'o' : 'g', t: hy[1] >= 6 ? 'Fort stress financier' : hy[1] >= 4.5 ? 'Tension modérée' : 'Calme' },
-    pr && { n: 'Probabilité de récession', v: fx(pr[1], 0) + ' %', s: pr[1] >= 50 ? 'r' : pr[1] >= 20 ? 'o' : 'g', t: pr[1] >= 50 ? 'L\'économie est probablement en récession' : pr[1] >= 20 ? 'Risque en hausse' : 'Faible' }
+  $('chYears').innerHTML = [[10,'10 ans'],[30,'30 ans'],[45,'Tout']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CHR?'on':''}">${l}</button>`).join('');
+  if(!DB.recession){ $('chAnswer').innerHTML = '<span class="load">Les données arrivent au prochain passage du robot.</span>'; drawDD(); drawRace(); return }
+  const from = Date.now() - CHR * 365.25 * 864e5, B = recBandsNamed();
+  const yc = RS('T10Y3M').at(-1), sa = RS('SAHMREALTIME').at(-1), hy = RS('BAMLH0A0HYM2').at(-1);
+  const eps = ycEpisodes('T10Y3M'), cur = eps.at(-1), recentUninv = cur && cur.b && !cur.rec && Date.now() - tms(cur.b) < 2 * 365 * 864e5;
+  // 1. la réponse
+  const al = [
+    { q: 'Les taux donnent-ils l\'alerte ?', s: yc[1] < 0 ? 'r' : recentUninv ? 'o' : 'g', a: yc[1] < 0 ? 'Oui : les taux sont « à l\'envers », un signal qui a précédé presque toutes les récessions.' : recentUninv ? 'Plus maintenant, mais ils l\'ont donnée jusqu\'en ' + ymFr(cur.b) + ' : la récession arrive souvent dans les 2 ans qui suivent.' : 'Non : les taux sont normaux.' },
+    { q: 'Le chômage remonte-t-il vite ?', s: sa[1] >= .5 ? 'r' : sa[1] >= .3 ? 'o' : 'g', a: sa[1] >= .5 ? 'Oui : le chômage a assez monté pour signaler une récession.' : sa[1] >= .3 ? 'Un peu : à surveiller.' : 'Non : le chômage est stable.' },
+    hy && { q: 'Les investisseurs ont-ils peur des faillites ?', s: hy[1] >= 6 ? 'r' : hy[1] >= 4.5 ? 'o' : 'g', a: hy[1] >= 6 ? 'Oui : ils exigent beaucoup plus pour prêter aux entreprises fragiles.' : hy[1] >= 4.5 ? 'Un peu plus qu\'avant.' : 'Non : le crédit reste calme.' }
   ].filter(Boolean);
-  const red = sig.filter(x => x.s === 'r').length, org = sig.filter(x => x.s === 'o').length;
-  $('chDash').innerHTML = `<div class="chverdict ${red >= 2 ? 'r' : red || org >= 2 ? 'o' : 'g'}"><b>${red >= 2 ? 'Risque de récession élevé' : red || org >= 2 ? 'Risque de récession à surveiller' : 'Pas de signal de récession'}</b><span>${red} signal${red > 1 ? 's' : ''} au rouge, ${org} à l'orange, sur ${sig.length}</span></div>`
-    + sig.map(x => `<div class="chsig ${x.s}"><small>${esc(x.n)}</small><b>${esc(x.v)}</b><span>${esc(x.t)}</span></div>`).join('');
-  // courbe des taux
-  const ser = [{ rows: RS(CHYC), color: SKIN.a, name: CHYC === 'T10Y3M' ? '10 ans − 3 mois' : '10 ans − 2 ans', fillNeg: true, unit: ' pt', w: 1.8 }];
-  if(CHSPX && RS('SPX').length) ser.push({ rows: RS('SPX'), color: '#5b8cff', name: 'S&P 500', axis: 'R', log: true, dp: 0, op: .8, w: 1.3 });
-  tchart($('chYc'), { from, series: ser, bands: B, lines: [{ v: 0, t: 'inversion', c: 'var(--dn)' }], unit: '', h: 320 });
-  const E = ycEpisodes(CHYC).filter(e => e.rec).slice(-6).reverse(), cur = ycEpisodes(CHYC).at(-1);
-  $('chYcTxt').innerHTML = `<p><b>Comment lire :</b> normalement, prêter sur 10 ans rapporte plus que sur 3 mois, donc la courbe est au-dessus de 0. Quand elle passe <b style="color:var(--dn)">sous 0</b> (inversion), le marché parie sur une baisse des taux, donc sur un ralentissement. Les bandes grises sont les récessions américaines officielles.</p>
-    ${E.length ? `<div class="chep"><div class="crsub">Les dernières fois</div>${E.map(e => `<div><span>Inversion en <b>${ymFr(e.a)}</b></span><span>→ récession en <b>${ymFr(e.rec)}</b></span><span class="chm">${e.m} mois plus tard${e.mb != null ? ` (${e.mb} mois après le retour au-dessus de 0)` : ''}</span></div>`).join('')}</div>` : ''}
-    ${cur && !cur.rec ? `<p class="chnow"><b>Aujourd'hui :</b> inversion commencée en ${ymFr(cur.a)}${cur.b ? `, terminée en ${ymFr(cur.b)}` : ', toujours en cours'}. ${cur.b ? 'Historiquement, la récession arrive souvent <b>après</b> le retour au-dessus de 0.' : ''} Ce n'est pas une certitude : en 1966 et en 1998, l'inversion n'a pas été suivie de récession.</p>` : ''}`;
-  tchart($('chSahm'), { from, series: [{ rows: RS('SAHMREALTIME'), color: SKIN.a, name: 'Règle de Sahm', w: 1.8 }], bands: B, lines: [{ v: .5, t: 'seuil 0,50 = récession', c: 'var(--dn)' }], h: 220 });
-  const hyR = RS('BAMLH0A0HYM2'); tchart($('chHy'), { from: Math.max(from, hyR.length ? tms(hyR[0][0]) : from), series: [{ rows: RS('BAMLH0A0HYM2'), color: SKIN.a, name: 'Prime de risque', unit: ' %', w: 1.8 }], bands: B, lines: [{ v: 6, t: 'stress', c: 'var(--dn)' }], h: 220 });
-  tchart($('chFed'), { from, series: [{ rows: RS('FEDFUNDS'), color: SKIN.a, name: 'Taux de la Fed', unit: ' %', w: 1.8 }, { rows: RS('DGS10'), color: '#5b8cff', name: 'Taux US 10 ans', unit: ' %', w: 1.4 }, { rows: RS('UNRATE'), color: '#ff9a5a', name: 'Chômage', unit: ' %', w: 1.4 }], bands: B, h: 220 });
-  tchart($('chProb'), { from, series: [{ rows: RS('RECPROUSM156N'), color: SKIN.a, name: 'Probabilité', unit: ' %', dp: 0, w: 1.8 }], bands: B, lines: [{ v: 50, t: '50 %', c: 'var(--dn)' }], h: 220 });
-  $('chAt').textContent = `FRED · ${ago(DB.recession.updated)}`;
+  const red = al.filter(x => x.s === 'r').length, org = al.filter(x => x.s === 'o').length;
+  const v = red >= 2 ? ['r', 'Risque élevé', 'Plusieurs signaux d\'alerte sont allumés en même temps.'] : red || org ? ['o', 'Pas de récession en vue, mais un point à surveiller', 'Un signal est à l\'orange ou au rouge, les autres vont bien.'] : ['g', 'Non, pas de récession en vue', 'Aucun des signaux d\'alerte n\'est allumé.'];
+  const ic = { g: '✓', o: '!', r: '✕' };
+  $('chAnswer').innerHTML = `<div class="chans ${v[0]}"><span class="chico">${ic[v[0]]}</span><div><b>${v[1]}</b><span>${v[2]}</span></div></div><div class="chqs">${al.map(x => `<div class="chq ${x.s}"><span class="chico">${ic[x.s]}</span><div><b>${esc(x.q)}</b><span>${esc(x.a)}</span></div></div>`).join('')}</div>`;
+  // 2. la courbe des taux, simplifiée
+  tchart($('chYc'), { from, series: [{ rows: RS('T10Y3M'), color: SKIN.a, name: 'Écart des taux', fillNeg: true, w: 1.8 }], bands: B, lines: [{ v: 0, t: 'sous cette ligne = alerte', c: 'var(--dn)' }], h: 300 });
+  const E = eps.filter(e => e.rec && tms(e.a) >= from).reverse();
+  $('chYcTxt').innerHTML = `<p>La ligne dorée compare ce que rapporte un prêt à l'État américain sur 10 ans et sur 3 mois. D'habitude, prêter longtemps rapporte plus, donc la ligne est <b>au-dessus de 0</b>. Quand elle passe <b style="color:var(--dn)">en dessous (zone rouge)</b>, c'est que les investisseurs s'attendent à des difficultés. Les <b>bandes grises</b> sont les récessions qui ont suivi.</p>
+    ${E.length ? `<div class="chep">${E.map(e => `<div>Alerte en <b>${ymFr(e.a)}</b> → ${esc(B.find(b => b[0] === e.rec)?.[2] || 'récession')} en <b>${ymFr(e.rec)}</b>, <b>${e.m} mois</b> plus tard</div>`).join('')}</div>` : ''}`;
+  // 3. chômage
+  tchart($('chSahm'), { from, series: [{ rows: RS('SAHMREALTIME'), color: SKIN.a, name: 'Hausse du chômage', unit: ' pt', w: 1.8 }], bands: B, lines: [{ v: .5, t: 'au-dessus = alerte', c: 'var(--dn)' }], h: 220 });
+  $('chSahmTxt').innerHTML = `Mesure de combien le chômage américain a augmenté par rapport à son plus bas récent. Quand la ligne dépasse la <b style="color:var(--dn)">ligne rouge</b>, l'économie est presque toujours déjà en récession. Aujourd'hui : <b>${sa[1] >= .5 ? 'au-dessus, alerte' : 'en dessous, pas d\'alerte'}</b>.`;
+  $('chAt').textContent = `Source : Réserve fédérale (FRED) · ${ago(DB.recession.updated)}`;
   drawDD(); drawRace();
 }
 // chute depuis le sommet (2 ans de cours quotidiens)
@@ -2823,13 +2826,13 @@ async function drawDD(){
   if(!$('chDD')) return;
   const L = (await Promise.all(CHDD.map(async ([s, n]) => { const r = await hist(s); if(!r.length) return null; const hi = r.reduce((m, x) => x[2] > m[2] ? x : m, r[0]); const last = r.at(-1); return { s, n, dd: (last[4] / hi[2] - 1) * 100, hd: hi[0] } }))).filter(Boolean).sort((a, b) => b.dd - a.dd);
   const mx = Math.max(10, ...L.map(x => -x.dd));
-  $('chDD').innerHTML = L.map(x => `<button type="button" class="chdd" data-s="${esc(x.s)}"><span>${esc(x.n)}</span><span class="chddb"><i style="width:${(-x.dd / mx * 100).toFixed(1)}%;background:${x.dd > -5 ? 'var(--up)' : x.dd > -15 ? 'var(--warn)' : 'var(--dn)'}"></i></span><b>${x.dd > -.05 ? 'au sommet' : fx(x.dd, 1) + ' %'}</b><small>sommet : ${dateFr(x.hd)}</small></button>`).join('');
+  $('chDD').innerHTML = L.map(x => `<button type="button" class="chdd" data-s="${esc(x.s)}"><span>${esc(x.n)}</span><span class="chddb"><i style="width:${(-x.dd / mx * 100).toFixed(1)}%;background:${x.dd > -5 ? 'var(--up)' : x.dd > -15 ? 'var(--warn)' : 'var(--dn)'}"></i></span><b>${x.dd > -.05 ? 'au record' : fx(x.dd, 1) + ' %'}</b><small>record le ${dateFr(x.hd)}</small></button>`).join('');
 }
 // course des marchés en base 100
 const CHRC = [['^GSPC','S&P 500'],['^IXIC','Nasdaq'],['^FCHI','CAC 40'],['^GDAXI','DAX'],['GC=F','Or'],['BZ=F','Pétrole'],['BTC-USD','Bitcoin'],['EURUSD=X','Euro / dollar']];
 async function drawRace(){
   if(!$('chRace')) return;
-  $('chRaceSel').innerHTML = [['ytd','Depuis le 1er janvier'],['1y','1 an'],['2y','2 ans']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CHRACE?'on':''}">${l}</button>`).join('');
+  $('chRaceSel').innerHTML = [['ytd','Cette année'],['1y','Sur 1 an'],['2y','Sur 2 ans']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CHRACE?'on':''}">${l}</button>`).join('');
   const t0 = CHRACE === 'ytd' ? Date.UTC(new Date().getUTCFullYear(), 0, 1) - 864e5 * 3 : Date.now() - (CHRACE === '1y' ? 1 : 2) * 365.25 * 864e5;
   const S = (await Promise.all(CHRC.map(async ([s, n], i) => { const r = (await hist(s)).filter(x => tms(x[0]) >= t0); if(r.length < 2) return null; return { rows: r.map(x => [x[0], x[4] / r[0][4] * 100]), color: ['#d6ae4f','#5b8cff','#ff5a6a','#22d38f','#f5d90a','#ff9a5a','#c084fc','#e8f0f6'][i], name: n, dp: 1 } }))).filter(Boolean);
   S.sort((a, b) => b.rows.at(-1)[1] - a.rows.at(-1)[1]);
@@ -2837,7 +2840,6 @@ async function drawRace(){
   $('chRaceL').innerHTML = S.map(s => { const v = s.rows.at(-1)[1] - 100; return `<span><i style="background:${s.color}"></i>${esc(s.name)} <b class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${fx(v, 1)} %</b></span>` }).join('');
 }
 $('chYears').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ CHR = +b.dataset.k; store.set('chYears', CHR); drawCharts() } });
-$('chYcSel').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; if(b.dataset.spx){ CHSPX = !CHSPX; store.set('chSpx', CHSPX) } else { CHYC = b.dataset.k; store.set('chYc', CHYC) } drawCharts() });
 $('chRaceSel').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ CHRACE = b.dataset.k; store.set('chRace', CHRACE); drawRace() } });
 $('chDD').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b) openTV(b.dataset.s) });
 
