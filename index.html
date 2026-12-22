@@ -459,6 +459,9 @@ tr.click{cursor:pointer}
 <section class="page" id="p-fiche">
   <div class="ph"><div><h1>Entreprises</h1><p>Fiche complète mise à jour par le robot : cours, valorisation, résultats, avis des analystes et actualités.</p></div><input class="inp" id="coQ" placeholder="Filtrer : Apple, LVMH, banque…" style="max-width:280px"></div>
   <div class="grid">
+    <div class="card c12"><h3><span class="t">Les secteurs <button type="button" class="info" data-tip="Chaque case est un secteur de la Bourse (banques, technologie, santé…). Vert = il monte, rouge = il baisse, plus c'est foncé plus le mouvement est fort. En bas de chaque case : les résultats d'entreprises du secteur publiés ces dernières 48 h, et s'ils sont bons ou mauvais. Clique sur un secteur pour ne voir que ses résultats." aria-label="Explication">?</button></span><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="secAt" style="font-size:12px;color:var(--dim)"></span><span class="seg" id="secZone"></span><span class="seg" id="secPer"></span></span></h3><div class="body"><p class="secsum" id="secSum"></p><div class="secgrid" id="secGrid"></div></div></div>
+    <div class="card c8"><h3><span class="t" id="earnT">Résultats d'entreprises</span><button type="button" class="vbtn" id="earnClr" hidden>Voir tous les secteurs</button></h3><div class="vin" id="earnList" style="max-height:560px"></div></div>
+    <div class="card c4"><h3><span class="t">Prochains résultats <button type="button" class="info" data-tip="Les dates des prochaines publications de résultats des entreprises suivies par le terminal. Clique pour ouvrir la fiche." aria-label="Explication">?</button></span></h3><div class="body" id="earnNext"></div></div>
     <div id="coFiche" style="display:contents"></div>
     <div class="card c12"><h3><span class="t">Toutes les entreprises suivies</span><span>clique pour ouvrir la fiche</span></h3><div class="body"><div class="co-list" id="coList"><span class="load">Les fiches arrivent au prochain passage du robot (quelques minutes).</span></div></div></div>
   </div>
@@ -528,6 +531,17 @@ tr.click{cursor:pointer}
 [data-light] .crquick button.on{color:#fff}
 .chsvg{width:100%;display:block;height:auto}
 #chYc{height:320px}#chSahm,#chHy,#chFed,#chProb{height:220px}#chRace{height:300px}
+.secsum{margin:0 0 12px;font-size:14.5px}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.sec{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.sec:hover{transform:translateY(-2px);border-color:var(--line2)}.sec.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.secn{font-size:13px;font-weight:600}.sec b{font:700 19px "JetBrains Mono",monospace}.secr{font-size:11.5px;color:var(--mute)}
+.eg{border-bottom:1px solid var(--line)}.egh{display:flex;justify-content:space-between;gap:10px;padding:10px 14px 6px;font-size:13px}.egh b{color:var(--acc)}.egh span{color:var(--mute);font-size:12px}
+.ei{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:8px 14px;color:inherit;text-decoration:none;align-items:start}
+.ei:hover{background:rgba(var(--accRGB),.05)}.ei b{font-weight:500;font-size:13.5px;line-height:1.4}.ei small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
+.et{font:700 11px Inter;border-radius:6px;padding:3px 6px;text-align:center}.et.p{background:rgba(34,211,143,.14);color:var(--up)}.et.n{background:rgba(255,90,106,.14);color:var(--dn)}.et.z{background:rgba(var(--wRGB),.06);color:var(--mute)}
+.en{display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.en:hover{background:rgba(var(--accRGB),.05)}.en span{grid-row:span 2;font:600 12.5px "JetBrains Mono",monospace;color:var(--acc)}.en b{font-size:13.5px}.en small{color:var(--dim);font-size:11.5px}
 .chans{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px 18px;border:1px solid;margin-bottom:12px}
 .chans b{display:block;font-size:20px}.chans span{color:var(--mute);font-size:13.5px}
 .chico{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 18px Inter;color:#0b0906}
@@ -2002,7 +2016,7 @@ async function load(name){
   }catch(e){}
   return DB[name];
 }
-async function loadAll(){ await Promise.all(['calendar','banks','markets','news','status','rates','macro','cot','companies','recession'].map(load)); applyData() }
+async function loadAll(){ await Promise.all(['calendar','banks','markets','news','status','rates','macro','cot','companies','recession','sectors'].map(load)); applyData() }
 setInterval(async () => { await Promise.all(['markets','news','calendar','status'].map(load)); applyData() }, 5*60000);
 setInterval(async () => { await Promise.all(['banks','rates','macro'].map(load)); applyData() }, 30*60000);
 
@@ -2092,7 +2106,7 @@ function applyData(){
   if(built.calc) fillCalc();
   if(built.correl && !CRRES.length) drawCorrel();
   if(built.charts) drawCharts();
-  if(built.fiche) drawFiche();
+  if(built.fiche){ drawSectors(); drawFiche() }
 }
 
 // ---------- petits graphiques ----------
@@ -2179,7 +2193,7 @@ function drawCHeat(){
 $('cHeat').addEventListener('click', e => { const r = e.target.closest('[data-s]'); if(r){ openTV('CB:'+r.dataset.s) } });
 
 // ---------- actualités ----------
-const NCAT = [['all','Tout'],['hot','À la une'],['bloomberg','Bloomberg'],['authers','John Authers'],['marches','Marchés'],['eco','Économie'],['forex','Forex'],['matieres','Matières premières'],['bc','Banques centrales'],['geo','Géopolitique']];
+const NCAT = [['all','Tout'],['hot','À la une'],['resultats','Résultats d\'entreprises'],['bloomberg','Bloomberg'],['authers','John Authers'],['marches','Marchés'],['eco','Économie'],['forex','Forex'],['matieres','Matières premières'],['bc','Banques centrales'],['geo','Géopolitique']];
 let newsCat = 'all';
 $('segNews').innerHTML = NCAT.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
 $('segNews').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ newsCat = b.dataset.k; drawNews() } });
@@ -2389,7 +2403,7 @@ const BUILD = {
   cours: drawCours,
   marches: drawMkt,
   forex, crypto,
-  fiche: drawFiche,
+  fiche(){ drawSectors(); drawFiche() },
   macro,
   news: drawNews,
   eco: drawEco,
@@ -2728,6 +2742,79 @@ function calc(){
 }
 
 // ================= D26 : thèmes, intro, suggestions, survol =================
+// ================= ENTREPRISES : secteurs du jour et résultats =================
+const SKEY = { XLK:'tech', SMH:'semis', XLC:'comm', XLY:'conso', XLP:'base', XLF:'fin', XLV:'sante', XLE:'energie', XLI:'indus', XLB:'mat', XLU:'utils', XLRE:'immo',
+  'EXV3.DE':'tech', 'EXV1.DE':'fin', 'EXH5.DE':'fin', 'EXH2.DE':'fin', 'EXV4.DE':'sante', 'EXH1.DE':'energie', 'EXV5.DE':'auto', 'EXH4.DE':'indus', 'EXV6.DE':'mat', 'EXV7.DE':'mat', 'EXH3.DE':'base', 'EXH7.DE':'luxe', 'EXH8.DE':'conso', 'EXV9.DE':'conso', 'EXV8.DE':'indus', 'EXV2.DE':'comm', 'EXH9.DE':'utils', 'EXH6.DE':'comm' };
+const SNAME = { tech:'Technologie', semis:'Semi-conducteurs', comm:'Télécoms et médias', conso:'Consommation et distribution', base:'Alimentation et produits de base', fin:'Banques et finance', sante:'Santé', energie:'Énergie', indus:'Industrie et aéronautique', mat:'Matériaux et mines', utils:'Services publics', immo:'Immobilier', auto:'Automobile', luxe:'Luxe', autre:'Autres' };
+const YSEC = { 'Technology':'tech', 'Communication Services':'comm', 'Consumer Cyclical':'conso', 'Consumer Defensive':'base', 'Financial Services':'fin', 'Healthcare':'sante', 'Energy':'energie', 'Industrials':'indus', 'Basic Materials':'mat', 'Utilities':'utils', 'Real Estate':'immo' };
+const SKW = [
+  ['semis', /semiconductor|chip ?maker|\bchips?\b|nvidia|amd\b|broadcom|micron|tsmc|asml|intel|qualcomm|puces?|semi-conducteur/i],
+  ['luxe', /luxury|lvmh|herm[eè]s|kering|richemont|prada|burberry|moncler|luxe/i],
+  ['auto', /\bautos?\b|automaker|car ?maker|tesla|stellantis|renault|volkswagen|\bbmw\b|mercedes|toyota|ford\b|general motors|automobile|constructeur auto/i],
+  ['fin', /\bbanks?\b|banque|bancaire|jpmorgan|goldman|morgan stanley|citi(group)?\b|wells fargo|bnp|soci[ée]t[ée] g[ée]n[ée]rale|cr[ée]dit agricole|hsbc|barclays|ubs\b|insur|assur|axa\b|allianz|asset manag|blackrock|visa\b|mastercard|paypal/i],
+  ['energie', /\boil\b|\bgas\b|p[ée]trol|exxon|chevron|shell|\bbp\b|totalenergies|energy|[ée]nergie|opec|opep|refin/i],
+  ['sante', /pharma|drug ?maker|biotech|health|sant[ée]|m[ée]dicament|sanofi|novo nordisk|eli lilly|pfizer|merck|astrazeneca|roche|novartis|unitedhealth|vaccin/i],
+  ['tech', /software|cloud|microsoft|apple|alphabet|google|amazon web|oracle|salesforce|adobe|\bsap\b|capgemini|dassault syst|tech\b|technolog|logiciel|intelligence artificielle|\bai\b/i],
+  ['comm', /telecom|t[ée]l[ée]com|media|m[ée]dias|netflix|disney|\bmeta\b|facebook|streaming|orange\b|vodafone/i],
+  ['indus', /airbus|boeing|safran|aerospace|a[ée]ronautique|defen[cs]e|d[ée]fense|industrial|industriel|siemens|schneider|caterpillar|\bge\b|vinci|construction/i],
+  ['mat', /mining|minier|copper|cuivre|steel|acier|chemical|chimie|glencore|rio tinto|bhp|arcelor|air liquide/i],
+  ['conso', /retail|retailer|distribut|walmart|target\b|costco|nike|starbucks|mcdonald|restaurant|airline|compagnie a[ée]rienne|hotel|h[ôo]tel|travel|voyage|e-commerce|amazon/i],
+  ['base', /food|aliment|beverage|boisson|nestl[ée]|danone|coca-cola|pepsi|unilever|procter|l'or[ée]al|carrefour|tobacco/i],
+  ['utils', /utilit|electricit|[ée]lectricit[ée]|edf\b|engie|veolia/i],
+  ['immo', /real estate|immobili|reit/i]
+];
+const EARN = /earnings|results|quarter(ly)?|revenue|profit|guidance|outlook|\bQ[1-4]\b|r[ée]sultats?|chiffre d'affaires|b[ée]n[ée]fice|trimestr|perte nette|pr[ée]visions annuelles/i;
+const TPOS = /\bbeats?\b|tops|surpass|raises?( its| full-year| annual)? (guidance|forecast|outlook)|record|soar|jumps?|surges?|rall(y|ies)|climbs?|\brises?\b|gains?|strong|better[- ]than|above (estimates|expectations)|d[ée]passe|bondit|grimpe|s'envole|rel[eè]ve|solide|meilleur que pr[ée]vu|en hausse|progresse/i;
+const TNEG = /\bmiss(es|ed)?\b|falls? short|cuts?( its| full-year| annual)? (guidance|forecast|outlook)|warns?|plunges?|slumps?|tumbles?|sinks?|drops?|\bfalls?\b|weak|disappoint|below (estimates|expectations)|loss|d[ée]cevant|d[ée][çc]oit|chute|recule|abaisse|plonge|d[ée]gringole|avertit|perte|en baisse|moins bien que pr[ée]vu/i;
+function newsSector(n){
+  const t = (n.orig || '') + ' ' + n.title;
+  const co = (DB.companies?.items || []).find(c => new RegExp('\\b' + c.short.split(/[\s(]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t));
+  if(co){ const k = /luxe|lvmh|herm|kering/i.test(co.short) ? 'luxe' : /semicon/i.test(co.industry || '') ? 'semis' : /auto/i.test(co.industry || '') ? 'auto' : YSEC[co.sector]; if(k) return { k, co } }
+  const m = SKW.find(([, re]) => re.test(t)); return { k: m ? m[0] : 'autre', co: null };
+}
+const tone = n => { const t = (n.orig || '') + ' ' + n.title, p = TPOS.test(t), q = TNEG.test(t); return p && !q ? 1 : q && !p ? -1 : 0 };
+function earnNews(){
+  return (DB.news?.items || []).filter(newsOK).filter(n => Date.now() - new Date(n.t) < 48 * 36e5 && (n.cat === 'resultats' || EARN.test((n.orig || '') + ' ' + n.title)))
+    .map(n => ({ ...n, ...newsSector(n), tone: tone(n) }));
+}
+let SZ = store.get('secZone', 'EU'), SP = store.get('secPer', 'd'), SSEL = null;
+function drawSectors(){
+  if(!$('secGrid')) return;
+  $('secZone').innerHTML = [['EU','Europe'],['US','États-Unis']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===SZ?'on':''}">${l}</button>`).join('');
+  $('secPer').innerHTML = [['d','Aujourd\'hui'],['w','1 semaine'],['m','1 mois']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===SP?'on':''}">${l}</button>`).join('');
+  const Z = DB.sectors?.zones?.[SZ];
+  if(!Z){ $('secGrid').innerHTML = '<span class="load" style="padding:12px;display:block">Les secteurs arrivent au prochain passage du robot (quelques minutes).</span>'; drawEarn(); return }
+  const E = earnNews(), L = Z.slice().sort((a, b) => b[SP] - a[SP]), mx = Math.max(1, ...L.map(x => Math.abs(x[SP])));
+  $('secAt').textContent = `cours différés · ${ago(DB.sectors.updated)}`;
+  $('secGrid').innerHTML = L.map(x => { const v = x[SP], k = SKEY[x.s], R = E.filter(n => n.k === k), g = R.filter(n => n.tone > 0).length, b = R.filter(n => n.tone < 0).length, a = Math.min(1, Math.abs(v) / mx);
+    return `<button type="button" class="sec ${SSEL === k ? 'on' : ''}" data-k="${k}" style="background:${v >= 0 ? `rgba(34,211,143,${(.08 + a * .38).toFixed(2)})` : `rgba(255,90,106,${(.08 + a * .38).toFixed(2)})`}">
+      <span class="secn">${esc(x.n)}</span><b class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${fx(v, 2)} %</b>
+      <span class="secr">${R.length ? `${R.length} résultat${R.length > 1 ? 's' : ''}${g ? ` · <span class="up">${g} bon${g > 1 ? 's' : ''}</span>` : ''}${b ? ` · <span class="dn">${b} mauvais</span>` : ''}` : 'aucun résultat publié'}</span></button>` }).join('');
+  const best = L[0], worst = L.at(-1), per = { d: 'aujourd\'hui', w: 'sur une semaine', m: 'sur un mois' }[SP];
+  $('secSum').innerHTML = `${SZ === 'EU' ? 'En Europe' : 'Aux États-Unis'}, ${per}, le secteur qui va le mieux est <b class="up">${esc(best.n)}</b> (${best[SP] >= 0 ? '+' : ''}${fx(best[SP], 1)} %) et celui qui va le moins bien est <b class="dn">${esc(worst.n)}</b> (${worst[SP] >= 0 ? '+' : ''}${fx(worst[SP], 1)} %).`;
+  drawEarn();
+}
+function drawEarn(){
+  if(!$('earnList')) return;
+  const E = earnNews().filter(n => !SSEL || n.k === SSEL), G = {};
+  E.forEach(n => (G[n.k] ||= []).push(n));
+  const order = Object.keys(G).sort((a, b) => (a === 'autre') - (b === 'autre') || G[b].length - G[a].length);
+  $('earnT').textContent = SSEL ? `Résultats : ${SNAME[SSEL]}` : 'Résultats d\'entreprises (48 h)';
+  $('earnClr').hidden = !SSEL;
+  $('earnList').innerHTML = order.map(k => { const g = G[k].filter(n => n.tone > 0).length, b = G[k].filter(n => n.tone < 0).length;
+    return `<div class="eg"><div class="egh"><b>${esc(SNAME[k])}</b><span>${G[k].length} info${G[k].length > 1 ? 's' : ''}${g ? ` · <span class="up">${g} bonne${g > 1 ? 's' : ''}</span>` : ''}${b ? ` · <span class="dn">${b} mauvaise${b > 1 ? 's' : ''}</span>` : ''}</span></div>`
+      + G[k].slice(0, 8).map(n => `<a class="ei" href="${esc(/^https?:/.test(n.link) ? n.link : '#')}" target="_blank" rel="noopener"><span class="et ${n.tone > 0 ? 'p' : n.tone < 0 ? 'n' : 'z'}">${n.tone > 0 ? '▲ bon' : n.tone < 0 ? '▼ mauvais' : '● neutre'}</span><span><b>${esc(n.title)}</b><small>${esc(n.src)} · ${ago(n.t)}</small></span></a>`).join('') + '</div>' }).join('')
+    || `<span class="load" style="padding:12px;display:block">${SSEL ? 'Aucun résultat publié pour ce secteur ces dernières 48 h.' : 'Aucun résultat d\'entreprise ces dernières 48 h (période calme, comme à Noël).'}</span>`;
+  // prochains résultats parmi les entreprises suivies
+  const N = (DB.companies?.items || []).filter(c => c.nextEarn && new Date(c.nextEarn) > Date.now() - 864e5).sort((a, b) => new Date(a.nextEarn) - new Date(b.nextEarn)).slice(0, 10);
+  $('earnNext').innerHTML = N.map(c => `<button type="button" class="en" data-s="${esc(c.s)}"><span>${dateFr(c.nextEarn, { day: 'numeric', month: 'short' })}</span><b>${esc(c.short)}</b><small>${esc(SNAME[YSEC[c.sector]] || '')}</small></button>`).join('') || '<span class="load">Pas de date connue.</span>';
+}
+$('secZone').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SZ = b.dataset.k; store.set('secZone', SZ); drawSectors() } });
+$('secPer').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SP = b.dataset.k; store.set('secPer', SP); drawSectors() } });
+$('secGrid').addEventListener('click', e => { const b = e.target.closest('.sec'); if(b){ SSEL = SSEL === b.dataset.k ? null : b.dataset.k; drawSectors() } });
+$('earnClr').addEventListener('click', () => { SSEL = null; drawSectors() });
+$('earnNext').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b){ fiche = b.dataset.s; store.set('fsym2', fiche); drawFiche(); $('coFiche').firstElementChild?.scrollIntoView({ behavior: 'smooth' }) } });
+
 // ================= GRAPHIQUES : signaux de récession, chute depuis le sommet, course des marchés =================
 let CHR = store.get('chYears', 30), CHYC = store.get('chYc', 'T10Y3M'), CHSPX = store.get('chSpx', true), CHRACE = store.get('chRace', 'ytd');
 const RS = id => DB.recession?.series?.[id]?.rows || [];

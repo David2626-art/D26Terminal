@@ -78,7 +78,7 @@ export async function news(log) {
   }
   const cutoff = Date.now() - 10 * 864e5;
   const items = [...byId.values()].filter(i => Date.parse(i.t) > (i.cat === 'authers' ? Date.now() - 30 * 864e5 : cutoff) && Date.parse(i.t) < Date.now() + 36e5).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 900);
-  items.forEach(i => { if (i.cat === 'authers') i.title = i.title.replace(/\s+-\s+[^-]+$/, '') });
+  items.forEach(i => { if (i.cat === 'authers' || /news\.google\./.test(i.link || '')) i.title = i.title.replace(/\s+-\s+[^-]+$/, '') });
   const todo = items.filter(i => i.lang === 'en' && !i.fr).slice(0, 400);
   if (todo.length) { const tr = await translate(todo); todo.forEach(i => { const f = tr.get(i.id); if (f) i.fr = f.slice(0, 260); }); log(`traduction : ${tr.size}/${todo.length} titres`); }
   await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
