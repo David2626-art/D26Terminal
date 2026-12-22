@@ -22,7 +22,7 @@ export const COMPANIES = [
   ['JNJ','Johnson & Johnson','NYSE','sante'],
   ['UNH','UnitedHealth','NYSE','sante'],
   ['ABBV','AbbVie','NYSE','sante'],
-  ['ROG.SW','Roche','SIX','sante'],
+  ['RHHBY','Roche','OTC (États-Unis)','sante'],
   ['NOVN.SW','Novartis','SIX','sante'],
   ['AZN','AstraZeneca','Nasdaq','sante'],
   ['MRK','Merck','NYSE','sante'],
