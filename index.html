@@ -589,10 +589,35 @@ tr.click{cursor:pointer}
 </section>
 <!-- ============ VUE D'ENSEMBLE ============ -->
 <style>
-.vgrid{display:grid;gap:12px;grid-template-columns:minmax(260px,3fr) minmax(0,5fr) minmax(260px,4fr);grid-template-rows:auto auto auto}
-.vgrid>.card{min-height:0}
-.vq{grid-row:span 3;max-height:calc(100vh - 150px);position:sticky;top:0}
-@media(max-width:1200px){.vgrid{grid-template-columns:1fr}.vq{grid-row:auto;max-height:520px;position:static}}
+.vgrid{display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:130px;grid-auto-flow:row dense}
+.vgrid>.card[hidden]{display:none!important}
+.vgrid>.card{min-height:0;grid-column:span var(--w,4);grid-row:span var(--h,3)}
+.vgrid>.card>.body,.vgrid>.card>.scroll,.vgrid>.card>.vin{flex:1;min-height:0;overflow:auto}
+@media(max-width:1100px){.vgrid{grid-template-columns:1fr;grid-auto-rows:auto}.vgrid>.card{grid-column:auto!important;grid-row:auto!important;max-height:560px}}
+.vbtn{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--ink);cursor:pointer}
+.vbtn.on{background:var(--acc);color:#0b0906;border-color:var(--acc);font-weight:700}
+[data-light] .vbtn.on{color:#fff}
+.vgrid.edit>.card{outline:2px dashed rgba(var(--accRGB),.45);outline-offset:-2px;cursor:grab;user-select:none}
+.vgrid.edit>.card>*:not(.vtools):not(.vgrip){pointer-events:none}
+.vgrid.edit>.card.drag{opacity:.35}
+.vgrid.edit>.card.over{outline-color:var(--acc);outline-style:solid}
+.vtools{display:none}
+.vgrid.edit .vtools{display:flex;position:absolute;top:8px;right:8px;z-index:5;gap:4px}
+.vtools button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer;font:700 14px Inter;display:grid;place-items:center}
+.vtools button:hover{border-color:var(--acc);color:var(--acc)}
+.vtools .x:hover{border-color:var(--dn);color:var(--dn)}
+.vgrip{display:none;position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 50%,var(--acc) 50%,var(--acc) 58%,transparent 58%,transparent 70%,var(--acc) 70%,var(--acc) 78%,transparent 78%);border-radius:0 0 12px 0}
+.vgrid.edit .vgrip{display:block}
+.vsize{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--acc);color:#0b0906;font:700 13px Inter;padding:6px 12px;border-radius:9px;z-index:6;pointer-events:none}
+.vaddpop{position:fixed;z-index:300;right:24px;top:120px;width:280px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.vaddpop button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.vaddpop button:hover{background:rgba(var(--accRGB),.12)}
+.td{display:grid;grid-template-columns:46px 40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.td time{font:600 12px "JetBrains Mono",monospace}
+.td .nm b{font-weight:600}.td .nm small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.td .rs{text-align:right;font:500 12.5px "JetBrains Mono",monospace;white-space:nowrap}
+.td.past{opacity:.75}.td.next{background:rgba(var(--accRGB),.08)}
+.td .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .sq{overflow:auto;flex:1}
 .sq .it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.35;color:inherit;text-decoration:none}
 .sq .it:hover{background:rgba(var(--accRGB),.05)}
@@ -609,13 +634,16 @@ tr.click{cursor:pointer}
 .cbt td,.cbt th{padding:7px 10px}
 </style>
 <section class="page" id="p-vue">
-  <div class="vgrid">
-    <div class="card vq"><h3><span class="t">En direct <button type="button" class="info" data-tip="Le fil de l'actualité minute par minute. « Actus » : les dernières nouvelles. « Chiffres » : les statistiques économiques qui viennent de sortir, en vert si meilleures que prévu. « Variations » : les actifs qui bougent le plus aujourd'hui." aria-label="Explication">?</button></span><span class="seg" id="sqTabs"></span></h3><div class="sq" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
-    <div class="card"><h3><span class="t">Humeur des marchés <button type="button" class="info" data-tip="Un indice de 0 à 100 calculé à partir des actions, de la peur (VIX), du cuivre face à l'or et de l'AUD/JPY. Bas = les investisseurs ont peur et se protègent. Haut = ils prennent des risques et achètent. La courbe montre son évolution sur 6 mois." aria-label="Explication">?</button></span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>0 = peur · 50 = neutre · 100 = appétit pour le risque</span></div></div></div></div>
-    <div class="card"><h3><span class="t">Biais par devise <button type="button" class="info" data-tip="Une note de −100 à +100 pour chaque devise, basée sur l'économie de son pays : taux de la banque centrale, inflation, croissance, emploi, chiffres meilleurs ou pires que prévu. Positif = l'économie soutient la devise. Clique sur une devise pour le détail." aria-label="Explication">?</button></span><a href="#heat">Heatmap</a></h3><div class="body" id="vBias"><span class="load">Calcul…</span></div></div>
-    <div class="card"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="mlTitle">Force des devises</span> <button type="button" class="info" data-tip="Compare l'évolution de plusieurs actifs sur la période choisie. Les courbes qui montent ont gagné le plus. Passe la souris sur le graphique pour voir les valeurs à une date." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="seg" id="mlTabs"></span><span class="seg" id="mlPer"></span></span></h3><div class="body"><svg id="mlSvg" class="ml" viewBox="0 0 700 280"></svg></div></div>
-    <div class="card"><h3><span class="t">Positionnement COT <button type="button" class="info" data-tip="Chaque semaine, l'autorité américaine des marchés publie ce que les grands fonds spéculatifs ont acheté ou vendu sur les marchés à terme. Le chiffre de droite : leur position nette (en milliers de contrats). Au milieu : le changement sur la semaine. Barre : où se situe leur position par rapport à l'année écoulée." aria-label="Explication">?</button></span><a href="#pos">Détail</a></h3><div class="body" id="vCot"><span class="load">Chargement…</span></div></div>
-    <div class="card" style="grid-column:2 / span 2"><h3><span class="t">Banques centrales</span><a href="#banques">Détail</a></h3><div class="scroll"><table class="cbt" id="vCb"></table></div></div>
+  <div class="ph" style="margin-bottom:12px"><div><h1>Vue d'ensemble</h1></div><div style="display:flex;gap:8px;align-items:center"><span id="vEditTxt" style="font-size:12px;color:var(--mute)"></span><button type="button" class="vbtn" id="vAdd" hidden>+ Ajouter un bloc</button><button type="button" class="vbtn" id="vReset" hidden>Disposition d'origine</button><button type="button" class="vbtn" id="vEdit">Personnaliser</button></div></div>
+  <div class="vaddpop" id="vAddPop" hidden></div>
+  <div class="vgrid" id="vGrid">
+    <div class="card" data-id="today"><h3><span class="t">À suivre aujourd'hui <button type="button" class="info" data-tip="Les annonces importantes du jour : chiffres économiques (inflation, emploi, croissance…), décisions et discours des banques centrales. Heures de Paris. Le résultat s'affiche dès sa publication, en vert s'il est meilleur que prévu pour la devise. Source : calendrier officiel Econoday, vérifié toutes les 15 minutes." aria-label="Explication">?</button></span><span id="todayAt"></span></h3><div class="vin" id="vToday"><span class="load" style="padding:12px;display:block">Chargement…</span></div></div>
+    <div class="card" data-id="news"><h3><span class="t">En direct <button type="button" class="info" data-tip="Le fil de l'actualité minute par minute. « Actus » : les dernières nouvelles. « Chiffres » : les statistiques économiques qui viennent de sortir, en vert si meilleures que prévu. « Variations » : les actifs qui bougent le plus aujourd'hui." aria-label="Explication">?</button></span><span class="seg" id="sqTabs"></span></h3><div class="sq vin" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
+    <div class="card" data-id="risk"><h3><span class="t">Humeur des marchés <button type="button" class="info" data-tip="Un indice de 0 à 100 calculé à partir des actions, de la peur (VIX), du cuivre face à l'or et de l'AUD/JPY. Bas = les investisseurs ont peur et se protègent. Haut = ils prennent des risques et achètent. La courbe montre son évolution sur 6 mois." aria-label="Explication">?</button></span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>0 = peur · 50 = neutre · 100 = appétit pour le risque</span></div></div></div></div>
+    <div class="card" data-id="bias"><h3><span class="t">Biais par devise <button type="button" class="info" data-tip="Une note de −100 à +100 pour chaque devise, basée sur l'économie de son pays : taux de la banque centrale, inflation, croissance, emploi, chiffres meilleurs ou pires que prévu. Positif = l'économie soutient la devise. Clique sur une devise pour le détail." aria-label="Explication">?</button></span><a href="#heat">Heatmap</a></h3><div class="body" id="vBias"><span class="load">Calcul…</span></div></div>
+    <div class="card" data-id="ml"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="mlTitle">Force des devises</span> <button type="button" class="info" data-tip="Compare l'évolution de plusieurs actifs sur la période choisie. Les courbes qui montent ont gagné le plus. Passe la souris sur le graphique pour voir les valeurs à une date." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="seg" id="mlTabs"></span><span class="seg" id="mlPer"></span></span></h3><div class="body"><svg id="mlSvg" class="ml" viewBox="0 0 700 280"></svg></div></div>
+    <div class="card" data-id="cot"><h3><span class="t">Positionnement COT <button type="button" class="info" data-tip="Chaque semaine, l'autorité américaine des marchés publie ce que les grands fonds spéculatifs ont acheté ou vendu sur les marchés à terme. Le chiffre de droite : leur position nette (en milliers de contrats). Au milieu : le changement sur la semaine. Barre : où se situe leur position par rapport à l'année écoulée." aria-label="Explication">?</button></span><a href="#pos">Détail</a></h3><div class="body" id="vCot"><span class="load">Chargement…</span></div></div>
+    <div class="card" data-id="cb"><h3><span class="t">Banques centrales</span><a href="#banques">Détail</a></h3><div class="scroll"><table class="cbt" id="vCb"></table></div></div>
   </div>
 </section>
 
@@ -756,6 +784,8 @@ const $ = id => document.getElementById(id);
 const RAW = 'https://raw.githubusercontent.com/David2626-art/D26Terminal/main/data/';
 const DB = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const JUNK = /moneyist|\bmy (wife|husband|friend|sister|brother|dad|mom|mother|father|son|daughter|partner|boyfriend|girlfriend|family|kids)\b|\bi'm \d+|\bshould i\b|\bi (want|need|have|was)\b|horoscope|recipe|recette|people|célébrit|celebrity|best (deals|gifts)|gift guide|promo code|black friday deals/i;
+const newsOK = n => !JUNK.test(n.orig || n.title);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('nova_'+k); return v ? JSON.parse(v) : d }catch(e){ return d } },
   set(k, v){ try{ localStorage.setItem('nova_'+k, JSON.stringify(v)) }catch(e){} }
@@ -1933,7 +1963,7 @@ function applyData(){
   if(built.sources) drawSources();
   if(built.forex){ drawFxTable(); drawComm() }
   if(built.graphiques) drawWl();
-  if(built.vue){ drawSquawk(); drawVBias(); drawVCot(); drawVCb() }
+  if(built.vue){ drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb() }
   if(built.heat) drawHeat();
   if(built.pos) drawCot();
   if(built.calc) fillCalc();
@@ -2033,7 +2063,7 @@ function drawNews(){
   document.querySelectorAll('#segNews button').forEach(b => b.classList.toggle('on', b.dataset.k === newsCat));
   const N = DB.news?.items; if(!N){ $('newsList').innerHTML = '<span class="load">Les actualités arrivent au prochain passage du robot.</span>'; return }
   const q = $('newsQ').value.trim().toLowerCase();
-  const L = N.filter(n => (newsCat === 'all' || (newsCat === 'hot' ? n.hot : n.cat === newsCat)) && (!q || n.title.toLowerCase().includes(q) || n.src.toLowerCase().includes(q))).slice(0, 200);
+  const L = N.filter(newsOK).filter(n => (newsCat === 'all' || (newsCat === 'hot' ? n.hot : n.cat === newsCat)) && (!q || n.title.toLowerCase().includes(q) || n.src.toLowerCase().includes(q))).slice(0, 200);
   $('newsList').innerHTML = L.map(newsItem).join('') || '<span class="load">Aucune actualité pour ce filtre.</span>';
   $('newsAt').textContent = `Dernière collecte ${ago(DB.news.updated)} · ${N.length} articles sur 10 jours.`;
 }
@@ -2305,7 +2335,7 @@ function drawSquawk(){
   document.querySelectorAll('#sqTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === sqTab));
   const T = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}) };
   let h = '';
-  if(sqTab === 'news') h = (DB.news?.items || []).slice(0, 80).map(n => `<a class="it" href="${esc(/^https?:/.test(n.link)?n.link:'#')}" target="_blank" rel="noopener"><time>${T(n.t)}</time><span>${n.hot?'<b style="color:var(--warn)">● </b>':''}${esc(n.title)}<small>${esc(n.src)}</small></span></a>`).join('');
+  if(sqTab === 'news') h = (DB.news?.items || []).filter(newsOK).filter(n => Date.now() - new Date(n.t) < 864e5).slice(0, 80).map(n => `<a class="it" href="${esc(/^https?:/.test(n.link)?n.link:'#')}" target="_blank" rel="noopener"><time>${T(n.t)}</time><span>${n.hot?'<b style="color:var(--warn)">● </b>':''}${esc(n.title)}<small>${esc(n.src)}</small></span></a>`).join('');
   if(sqTab === 'data') h = (DB.calendar?.events || []).filter(e => e.t && e.rows?.some(r => r.actual != null)).sort((a,b) => new Date(b.t) - new Date(a.t)).slice(0, 60).map(e => { const r = e.rows.find(r => r.actual != null); const s = r.fc != null ? (r.actual - r.fc) * r.up : null;
     return `<div class="it"><time>${T(e.t)}</time><span><span class="flag">${esc(e.cur||e.cc)}</span>${esc(e.nameFr||e.name)} · ${esc(labFr(r.label))}<small><b class="${s==null?'':s>0?'up':s<0?'dn':''}">${fmtN(r.actual, r.u)}</b> · prév. ${fmtN(r.fc, r.u)} · préc. ${fmtN(r.prev, r.u)}</small></span></div>` }).join('');
   if(sqTab === 'movers') h = MK().filter(i => i.ch != null && !isRate(i)).sort((a,b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 25).map(i => `<div class="it" data-s="${esc(i.s)}" style="cursor:pointer"><time>${esc(i.cat.slice(0,6))}</time><span>${esc(i.name)} <b class="${i.ch>=0?'up':'dn'}">${i.ch>=0?'+':''}${fx(i.ch,2)} %</b><small>${pxTxt(i)}</small></span></div>`).join('');
@@ -2438,7 +2468,94 @@ function drawVCb(){
   const L = BANKS.filter(b => b.c).slice().sort((a, b) => new Date(a.next || 8.64e15) - new Date(b.next || 8.64e15));
   $('vCb').innerHTML = '<thead><tr><th>Banque</th><th>Taux</th><th>Dernière décision</th><th>Prochaine</th><th>Marché</th></tr></thead><tbody>' + L.map(b => `<tr><td><span class="flag">${esc(b.c)}</span>${esc(b.short || b.n)}</td><td>${esc(b.rate)}</td><td style="font-family:Inter"><span class="${b.last.t==='h'?'dn':b.last.t==='c'?'up':''}">${esc(b.last.x)}</span></td><td>${b.next ? dateFr(b.next) : '—'}</td><td style="font-family:Inter">${b.prob ? `<b style="color:${b.prob.parts[0][2]}">${b.prob.parts[0][1]} %</b> ${esc(b.prob.parts[0][0])}` : '<span style="color:var(--dim)">—</span>'}</td></tr>`).join('') + '</tbody>';
 }
-function drawVue(){ drawSquawk(); drawVBias(); drawVCot(); drawVCb(); drawML(); drawRisk() }
+
+// ---------- Vue d'ensemble : « À suivre aujourd'hui » ----------
+function drawToday(){
+  const now = Date.now(), d0 = new Date(); d0.setHours(0,0,0,0); const d1 = +d0 + 864e5;
+  let L = EVENTS.filter(e => e.t && +new Date(e.t) >= +d0 && +new Date(e.t) < d1 && (e.imp >= 3 || e.kind === 'cb' && e.imp >= 2)).sort((a, b) => new Date(a.t) - new Date(b.t));
+  let title = '';
+  if(!L.length){ const nx = EVENTS.filter(e => e.t && +new Date(e.t) >= d1 && e.imp >= 3).sort((a, b) => new Date(a.t) - new Date(b.t)); if(nx.length){ const day = new Date(nx[0].t).toDateString(); L = nx.filter(e => new Date(e.t).toDateString() === day); title = `Rien d'important aujourd'hui. Prochaines annonces : ${new Date(nx[0].t).toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'})}` } }
+  const nextI = L.findIndex(e => +new Date(e.t) > now);
+  $('todayAt').textContent = DB.calendar ? 'vérifié ' + ago(DB.calendar.updated) : '';
+  $('vToday').innerHTML = (title ? `<div style="padding:10px 12px;font-size:12.5px;color:var(--mute)">${esc(title)}</div>` : '') + (L.map((e, i) => {
+    const t = new Date(e.t), r = e.rows[0], a = r ? (r.actual ?? actuals[r.k]) : null, s = r && a != null && r.fc != null ? (a - r.fc) * r.up : null;
+    const left = +t - now, when = left > 0 ? (left < 36e5 ? `dans ${Math.max(1, Math.round(left/6e4))} min` : `dans ${Math.floor(left/36e5)} h ${String(Math.round(left%36e5/6e4)).padStart(2,'0')}`) : '';
+    const res = !r ? (left <= 0 ? '<small style="color:var(--mute)">terminé</small>' : `<small style="color:var(--acc)">${when}</small>`)
+      : a != null ? `<b class="${s>0?'up':s<0?'dn':''}">${fmtN(a, r.u)}</b><br><small style="color:var(--mute)">prévu ${fmtN(r.fc, r.u)}</small>`
+      : left > 0 ? `<small style="color:var(--acc)">${when}</small><br><small style="color:var(--mute)">prévu ${fmtN(r.fc, r.u)}</small>` : '<small style="color:var(--warn)">en attente</small>';
+    return `<div class="td ${left <= 0 ? 'past' : ''} ${i === nextI ? 'next' : ''}"><time>${t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time><span class="flag">${esc(e.cur || e.cc || '')}</span><span class="nm"><b><i class="dot" style="background:${e.imp>=3?'var(--dn)':'var(--warn)'}"></i>${esc(e.name)}</b>${r && r.prev != null ? `<small>précédent ${fmtN(r.prev, r.u)}</small>` : ''}</span><span class="rs">${res}</span></div>`;
+  }).join('') || '<span class="load" style="padding:12px;display:block">Aucune annonce importante prévue.</span>');
+}
+setInterval(() => { if(built.vue && location.hash === '#vue') drawToday() }, 60000);
+
+// ---------- Vue d'ensemble : disposition personnalisable ----------
+const VNAMES = { today:"À suivre aujourd'hui", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales' };
+const VDEF = [['today',4,2],['risk',5,2],['bias',3,3],['news',4,4],['ml',5,3],['cot',3,4],['cb',5,2]];
+let VL = store.get('vlayout', null); if(!Array.isArray(VL) || !VL.length) VL = VDEF.map(x => x.slice());
+const VH = () => store.get('vhidden', []);
+function applyLayout(){
+  const G = $('vGrid'), hid = VH(), cards = Object.fromEntries([...G.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
+  VDEF.forEach(d => { if(!VL.some(x => x[0] === d[0]) && !hid.includes(d[0])) VL.push(d.slice()) });
+  VL.forEach(([id, w, h]) => { const c = cards[id]; if(!c) return; c.style.setProperty('--w', w); c.style.setProperty('--h', h); c.hidden = hid.includes(id); G.append(c) });
+  Object.values(cards).forEach(c => { if(hid.includes(c.dataset.id)) c.hidden = true;
+    if(!c.querySelector('.vtools')){ c.insertAdjacentHTML('beforeend', '<div class="vtools"><button type="button" class="x" title="Supprimer ce bloc">×</button></div><div class="vgrip" title="Tirer pour agrandir ou réduire"></div>') } });
+  $('vAdd').hidden = !G.classList.contains('edit') || !hid.length;
+}
+function saveLayout(){ store.set('vlayout', VL) }
+function vRedraw(){ clearTimeout(vRedraw.t); vRedraw.t = setTimeout(() => { if(built.vue){ drawML(); drawRisk() } }, 200) }
+$('vEdit').addEventListener('click', () => {
+  const on = $('vGrid').classList.toggle('edit');
+  $('vEdit').classList.toggle('on', on); $('vEdit').textContent = on ? 'Terminé' : 'Personnaliser';
+  $('vReset').hidden = !on; $('vEditTxt').textContent = on ? 'Glisse un bloc pour le déplacer · tire le coin pour la taille · × pour supprimer' : '';
+  $('vAddPop').hidden = true; applyLayout(); if(!on) vRedraw();
+});
+$('vReset').addEventListener('click', () => { VL = VDEF.map(x => x.slice()); store.set('vhidden', []); saveLayout(); applyLayout(); vRedraw() });
+$('vAdd').addEventListener('click', e => { e.stopPropagation(); const P = $('vAddPop'); P.innerHTML = VH().map(id => `<button type="button" data-id="${id}">+ ${esc(VNAMES[id])}</button>`).join(''); const r = $('vAdd').getBoundingClientRect(); P.style.top = (r.bottom + 6) + 'px'; P.style.right = (innerWidth - r.right) + 'px'; P.hidden = !P.hidden });
+$('vAddPop').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if(!b) return; store.set('vhidden', VH().filter(x => x !== b.dataset.id)); if(!VL.some(x => x[0] === b.dataset.id)) VL.push(VDEF.find(x => x[0] === b.dataset.id).slice()); saveLayout(); $('vAddPop').hidden = true; applyLayout(); vRedraw() });
+document.addEventListener('click', e => { if(!e.target.closest?.('#vAddPop,#vAdd')) $('vAddPop').hidden = true });
+$('vGrid').addEventListener('click', e => {
+  const x = e.target.closest('.vtools .x'); if(!x) return;
+  const id = x.closest('.card').dataset.id; store.set('vhidden', [...new Set([...VH(), id])]); VL = VL.filter(v => v[0] !== id); saveLayout(); applyLayout();
+});
+// déplacer (glisser) et redimensionner (coin)
+(() => {
+  const G = $('vGrid'); let drag = null;
+  G.addEventListener('pointerdown', e => {
+    if(!G.classList.contains('edit') || e.button !== 0) return;
+    const card = e.target.closest('.card'); if(!card || e.target.closest('.vtools')) return;
+    e.preventDefault(); card.setPointerCapture?.(e.pointerId);
+    const gs = getComputedStyle(G), colW = (G.clientWidth - 11*12) / 12, rowH = 130, id = card.dataset.id, L = VL.find(v => v[0] === id);
+    if(e.target.closest('.vgrip')){
+      drag = { mode:'size', card, L, x0:e.clientX, y0:e.clientY, w0:L[1], h0:L[2], colW, rowH };
+      card.insertAdjacentHTML('beforeend', `<div class="vsize">${L[1]} × ${L[2]}</div>`);
+    } else { drag = { mode:'move', card, id }; card.classList.add('drag') }
+  });
+  G.addEventListener('pointermove', e => {
+    if(!drag) return;
+    if(drag.mode === 'size'){
+      const w = Math.max(2, Math.min(12, Math.round(drag.w0 + (e.clientX - drag.x0) / (drag.colW + 12))));
+      const h = Math.max(1, Math.min(8, Math.round(drag.h0 + (e.clientY - drag.y0) / (drag.rowH + 12))));
+      if(w !== drag.L[1] || h !== drag.L[2]){ drag.L[1] = w; drag.L[2] = h; drag.card.style.setProperty('--w', w); drag.card.style.setProperty('--h', h); drag.card.querySelector('.vsize').textContent = `${w} × ${h}` }
+    } else {
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.vgrid>.card');
+      G.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+      if(el && el !== drag.card){ el.classList.add('over'); drag.target = el } else drag.target = null;
+    }
+  });
+  const end = () => {
+    if(!drag) return;
+    if(drag.mode === 'size'){ drag.card.querySelector('.vsize')?.remove() }
+    else {
+      drag.card.classList.remove('drag'); G.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+      if(drag.target){ const from = VL.findIndex(v => v[0] === drag.id), to = VL.findIndex(v => v[0] === drag.target.dataset.id); const [it] = VL.splice(from, 1); VL.splice(to, 0, it) }
+    }
+    drag = null; saveLayout(); applyLayout(); vRedraw();
+  };
+  G.addEventListener('pointerup', end); G.addEventListener('pointercancel', end);
+})();
+applyLayout();
+
+function drawVue(){ applyLayout(); drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb(); drawML(); drawRisk() }
 
 // ---------- COT ----------
 function drawCot(){

@@ -34,11 +34,16 @@ const FR = [
   [/cbi/i, 'Enquête CBI'], [/beige book/i, 'Livre beige de la Fed'], [/atlanta fed business inflation/i, 'Anticipations d\'inflation des entreprises (Fed d\'Atlanta)'],
   [/inflation expectations/i, 'Anticipations d\'inflation'], [/wages|average earnings/i, 'Salaires'], [/m3|money supply/i, 'Masse monétaire']
 ];
-const frName = n => { for (const [re, f] of FR) if (re.test(n)) return f; return n; };
+const frName = n => {
+  for (const [re, f] of FR) if (re.test(n)) return f;
+  const sp = n.match(/^(.*?)\s+(speaks|speech|testifies|testimony|remarks|press conference)\b/i);
+  if (sp) return (/testif/i.test(sp[2]) ? 'Audition de ' : /press/i.test(sp[2]) ? 'Conférence de presse de ' : 'Discours de ') + sp[1].replace(/^Fed (Chair|Vice Chair|Governor|President)\s*/i, '').replace(/^ECB (President|Chief Economist)\s*/i, '').replace(/^BoE Governor\s*/i, '');
+  return n;
+};
 
 // Type d'indicateur et sens « bon pour la devise »
 function kindOf(n) {
-  if (/announcement|cash rate|decision|minutes|account|beige/i.test(n)) return 'cb';
+  if (/announcement|cash rate|decision|minutes|account|beige|speaks|speech|testif|remarks|press conference/i.test(n)) return 'cb';
   if (/cpi|pce|hicp|ppi|inflation|price index|import prices|wages|earnings/i.test(n)) return 'infl';
   if (/unemployment|jobless|claims|employment|payroll|adp|jolts|labou?r/i.test(n)) return 'jobs';
   if (/confidence|sentiment|zew|ifo|tankan|business climate/i.test(n)) return 'sent';
