@@ -109,7 +109,8 @@ aside{grid-row:span 2;background:rgba(var(--bgRGB),.85);border-right:1px solid v
 .nav:hover{color:var(--ink);background:rgba(var(--wRGB),.03)}
 .nav.on{color:var(--ink);background:linear-gradient(90deg,rgba(var(--accRGB),.14),rgba(var(--accRGB),.02));border-color:rgba(var(--accRGB),.25)}
 .nav.on svg{stroke:var(--acc)}
-.nav kbd{margin-left:auto;font:11px "JetBrains Mono",monospace;color:var(--dim)}
+.nav kbd{order:-1;width:12px;flex:none;text-align:right;font:11px "JetBrains Mono",monospace;color:var(--dim)}
+.nav:not(:has(kbd))::before{content:"";width:12px;flex:none;order:-1}
 .asfoot{margin-top:auto;padding:14px 10px 0;font-size:11px;color:var(--dim);line-height:1.5}
 @media(max-width:860px){.clocks{display:none!important}.brand>div{display:none}.brand{flex:none}body{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}aside{grid-row:auto;flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand small,.navsec,.asfoot,.nav kbd{display:none}.brand{padding:2px 8px}.nav{white-space:nowrap;flex:none}}
 </style>
