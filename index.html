@@ -305,7 +305,9 @@ tr.click{cursor:pointer}
 .gauge .gzh{cursor:pointer}
 .gauge.zoom .gz{opacity:.25}
 .gauge .gz.on{opacity:1;transform:scale(1.12);stroke-width:22;filter:drop-shadow(0 0 8px currentColor)}
-.gzb{margin-top:8px;max-width:280px;border:1px solid;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.45;text-align:left;animation:gzin .3s ease}
+#gzPop{position:fixed;z-index:500;width:290px;pointer-events:none}
+#gzPop .gzb{background:var(--panel2);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.gzb{margin-top:0;max-width:290px;border:1px solid;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.45;text-align:left;animation:gzin .3s ease}
 .gzb div{margin-top:4px;color:var(--ink)}
 @keyframes gzin{from{opacity:0;transform:translateY(-6px) scale(.96)}}
 .corr .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -959,15 +961,21 @@ function gauge(id, v, l, kind){
   const arcs = GR.map(([a, b], i) => `<path class="gz" data-z="${i}" d="M${p(a+.8)} A100 100 0 0 1 ${p(b-.8)}" stroke="${GCOL[i]}" style="color:${GCOL[i]}" stroke-width="16" fill="none" opacity=".85"/><path class="gzh" data-z="${i}" d="M${p(a+.8)} A100 100 0 0 1 ${p(b-.8)}" stroke="transparent" stroke-width="34" fill="none"/>`).join('');
   const a = Math.PI * (1 - v/100), x = 130 + 100*Math.cos(a), y = 130 - 100*Math.sin(a);
   $(id).dataset.kind = kind; $(id).dataset.cur = cur; $(id).classList.remove('zoom');
-  $(id).innerHTML = `<svg viewBox="0 0 260 150">${arcs}<line x1="130" y1="130" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" pointer-events="none"/><circle cx="130" cy="130" r="6" fill="var(--ink)"/><text x="130" y="105" text-anchor="middle" fill="var(--ink)" font-size="34" font-weight="800" font-family="Inter">${v}</text></svg><div style="font-weight:700;color:${GCOL[cur]}">${esc(GZ[kind][cur][0])} · ${esc(GZ[kind][cur][1])}</div><div class="gzinfo"></div><div style="display:flex;justify-content:space-between;width:100%;max-width:260px;font-size:11px;color:var(--mute);margin-top:4px"><span>Très mauvais</span><span>Très bien</span></div><div style="font-size:11px;color:var(--dim);margin-top:2px">passe la souris sur une couleur</div>`;
+  $(id).innerHTML = `<svg viewBox="0 0 260 150">${arcs}<line x1="130" y1="130" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" pointer-events="none"/><circle cx="130" cy="130" r="6" fill="var(--ink)"/><text x="130" y="105" text-anchor="middle" fill="var(--ink)" font-size="34" font-weight="800" font-family="Inter">${v}</text></svg><div style="font-weight:700;color:${GCOL[cur]}">${esc(GZ[kind][cur][0])} · ${esc(GZ[kind][cur][1])}</div><div style="display:flex;justify-content:space-between;width:100%;max-width:260px;font-size:11px;color:var(--mute);margin-top:4px"><span>Très mauvais</span><span>Très bien</span></div><div style="font-size:11px;color:var(--dim);margin-top:2px">passe la souris sur une couleur</div>`;
 }
 function gzShow(g, i){
   const Z = GZ[g.dataset.kind][i], [a, b] = GR[i];
   if(g.dataset.sel === String(i)) return; g.dataset.sel = i;
   g.querySelectorAll('.gz').forEach(x => x.classList.toggle('on', +x.dataset.z === i)); g.classList.add('zoom');
-  g.querySelector('.gzinfo').innerHTML = `<div class="gzb" style="border-color:${GCOL[i]}"><b style="color:${GCOL[i]}">${esc(Z[0])}</b> <span style="color:var(--mute)">· ${esc(Z[1])} · de ${a} à ${b}${+g.dataset.cur === i ? ' · <b style="color:var(--ink)">on y est</b>' : ''}</span><div>${esc(Z[2])}</div></div>`;
+  gzBox(g, `<div class="gzb" style="border-color:${GCOL[i]}"><b style="color:${GCOL[i]}">${esc(Z[0])}</b> <span style="color:var(--mute)">· ${esc(Z[1])} · de ${a} à ${b}${+g.dataset.cur === i ? ' · <b style="color:var(--ink)">on y est</b>' : ''}</span><div>${esc(Z[2])}</div></div>`);
 }
-function gzHide(g){ delete g.dataset.sel; g.classList.remove('zoom'); g.querySelectorAll('.gz').forEach(x => x.classList.remove('on')); const I = g.querySelector('.gzinfo'); if(I) I.innerHTML = '' }
+function gzBox(g, html){
+  let B = $('gzPop'); if(!B){ B = document.createElement('div'); B.id = 'gzPop'; document.body.append(B) }
+  B.innerHTML = html; B.hidden = false;
+  const r = g.querySelector('svg').getBoundingClientRect(), w = 290;
+  B.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + 'px'; B.style.top = (r.bottom + 6) + 'px';
+}
+function gzHide(g){ delete g.dataset.sel; g.classList.remove('zoom'); g.querySelectorAll('.gz').forEach(x => x.classList.remove('on')); const B = $('gzPop'); if(B) B.hidden = true }
 document.addEventListener('mouseover', e => { const z = e.target.closest?.('.gauge [data-z]'); if(z) gzShow(z.closest('.gauge'), +z.dataset.z) });
 document.addEventListener('mouseout', e => { const g = e.target.closest?.('.gauge'); if(g && !g.contains(e.relatedTarget)) gzHide(g) });
 document.addEventListener('click', e => { const z = e.target.closest?.('.gauge [data-z]'); if(z) gzShow(z.closest('.gauge'), +z.dataset.z) });
