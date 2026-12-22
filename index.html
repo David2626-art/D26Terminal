@@ -714,7 +714,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
   </div>
   <div class="card crtopc"><h3><span class="t">Les plus fortes corrélations du moment <button type="button" class="info" data-tip="Les paires d'actifs les plus liées en ce moment, tous marchés confondus. « Entre marchés différents » écarte les évidences (deux indices, deux pétroles, une action et son indice…) pour montrer les liens plus surprenants, comme une action avec une matière première ou une crypto. Un même actif n'apparaît que 2 fois maximum. Clique sur une ligne pour l'ouvrir." aria-label="Explication">?</button></span><span class="seg" id="crTopM"></span></h3><div class="crtop" id="crTop"><span class="load" style="padding:14px;display:block">Calcul en cours…</span></div></div>
   <div class="crgrid">
-    <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Seuls les liens au-dessus de 30 sont affichés : en dessous, c'est trop faible pour être utile. Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="0 0 600 600"></svg></div>
+    <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Seuls les liens au-dessus de 30 sont affichés : en dessous, c'est trop faible pour être utile. Plus la période est courte, plus c'est réactif, mais moins c'est fiable (2 semaines = seulement 10 séances). Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="0 0 600 600"></svg></div>
     <div class="crlist"><div class="crbar2"><span class="seg" id="crF"></span><span id="crCount"></span></div><div class="seg crmk" id="crMk"></div><div class="crcards" id="crCards"></div></div>
   </div>
 </section>
@@ -2736,7 +2736,7 @@ async function crSeries(s){
   const r = await hist(s); return CRH[s] = new Map(r.filter(x => x[4] != null).map(x => [x[0], x[4]]));
 }
 function crCorr(A, B, ra, rb, n){
-  const d = [...A.keys()].filter(k => B.has(k)).sort().slice(-(n + 1)); if(d.length < 25) return null;
+  const d = [...A.keys()].filter(k => B.has(k)).sort().slice(-(n + 1)); if(d.length < Math.min(25, n)) return null;
   const x = [], y = [];
   for(let i = 1; i < d.length; i++){
     x.push(ra ? A.get(d[i]) - A.get(d[i-1]) : Math.log(A.get(d[i]) / A.get(d[i-1])));
@@ -2750,7 +2750,7 @@ const crLvl = v => { const a = Math.abs(v); return a >= .7 ? 'Très fort' : a >=
 const crSay = v => Math.abs(v) < .3 ? 'lien trop faible' : v > 0 ? 'bougent ensemble' : 'bougent à l’inverse';
 let CRRES = [];
 async function drawCorrel(){
-  $('crPer').innerHTML = [[63,'3 mois'],[126,'6 mois'],[252,'1 an']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CRP?'on':''}">${l}</button>`).join('');
+  $('crPer').innerHTML = [[10,'2 sem.'],[21,'1 mois'],[63,'3 mois'],[126,'6 mois'],[252,'1 an']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===CRP?'on':''}">${l}</button>`).join('');
   $('crQuick').innerHTML = ['BTC-USD','GC=F','BZ=F','^GSPC','^FCHI','NVDA','AAPL','MC.PA','TTE.PA','EURUSD=X'].map(s => { const u = crUniverse().find(x => x.s === s); return u ? `<button type="button" data-s="${esc(s)}" class="${s===CRC?'on':''}">${esc(u.name)}</button>` : '' }).join('');
   const U = crUniverse(), C = U.find(x => x.s === CRC) || U.find(x => x.s === 'GC=F'); if(!C) return;
   $('crQ').placeholder = `Chercher un actif… (actuellement : ${C.name})`;
@@ -2813,7 +2813,7 @@ function crCards(C){
   let L = CRRES.filter(r => CRM === 'all' || r.cat === CRM);
   if(CRF === 'pos') L = L.filter(r => r.v >= .3); else if(CRF === 'neg') L = L.filter(r => r.v <= -.3).reverse(); else L = L.filter(r => Math.abs(r.v) >= .3).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   const SC = CRH[C.s];
-  $('crCount').textContent = `${L.length} lien${L.length > 1 ? 's' : ''} au-dessus de 30 · sur ${({63:'3 mois',126:'6 mois',252:'1 an'})[CRP]}`;
+  $('crCount').textContent = `${L.length} lien${L.length > 1 ? 's' : ''} au-dessus de 30 · sur ${({10:'2 semaines',21:'1 mois',63:'3 mois',126:'6 mois',252:'1 an'})[CRP]}`;
   $('crCards').innerHTML = L.map(r => {
     const why = crWhy(C.s, r.s), k = r.v >= .3 ? 'p' : r.v <= -.3 ? 'n' : 'z';
     return `<div class="crc ${k} ${CROPEN === r.s ? 'open' : ''}" data-s="${esc(r.s)}">
