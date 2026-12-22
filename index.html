@@ -532,7 +532,7 @@ tr.click{cursor:pointer}
 .chsvg{width:100%;display:block;height:auto}
 #chYc{height:320px}#chSahm,#chHy,#chFed,#chProb{height:220px}#chRace{height:300px}
 .secsum{margin:0 0 12px;font-size:14.5px}
-.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
 .sgp{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}
 .sgh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;font-size:13.5px}.sgh span{font:700 13px "JetBrains Mono",monospace}
 .sgt{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}
@@ -2751,7 +2751,7 @@ function calc(){
 // ================= ENTREPRISES : secteurs du jour et résultats =================
 const SKEY = { XLK:'tech', SMH:'semis', XLC:'comm', XLY:'conso', XLP:'base', XLF:'fin', XLV:'sante', XLE:'energie', XLI:'indus', XLB:'mat', XLU:'utils', XLRE:'immo',
   'EXV3.DE':'tech', 'EXV1.DE':'fin', 'EXH5.DE':'fin', 'EXH2.DE':'fin', 'EXV4.DE':'sante', 'EXH1.DE':'energie', 'EXV5.DE':'auto', 'EXH4.DE':'indus', 'EXV6.DE':'mat', 'EXV7.DE':'mat', 'EXH3.DE':'base', 'EXH7.DE':'luxe', 'EXH8.DE':'conso', 'EXV9.DE':'conso', 'EXV8.DE':'indus', 'EXV2.DE':'comm', 'EXH9.DE':'utils', 'EXH6.DE':'comm' };
-const SNAME = { tech:'Technologie', semis:'Semi-conducteurs', comm:'Télécoms et médias', conso:'Consommation et distribution', base:'Alimentation et produits de base', fin:'Banques et finance', sante:'Santé', energie:'Énergie', indus:'Industrie et aéronautique', mat:'Matériaux et mines', utils:'Services publics', immo:'Immobilier', auto:'Automobile', luxe:'Luxe', autre:'Autres' };
+const SNAME = { tech:'Technologie', sante:'Santé', energie:'Nucléaire / Énergie', luxe:'Luxe', auto:'Automobile', aero:'Aéronautique / Défense', fin:'Finance / Banques', indus:'Industrie', telecom:'Télécommunications', conso:'Consommation / Distribution', semis:'Semi-conducteurs', renouv:'Énergies renouvelables', comm:'Télécommunications', base:'Consommation / Distribution', mat:'Industrie', utils:'Énergies renouvelables', immo:'Autres', autre:'Autres' };
 const YSEC = { 'Technology':'tech', 'Communication Services':'comm', 'Consumer Cyclical':'conso', 'Consumer Defensive':'base', 'Financial Services':'fin', 'Healthcare':'sante', 'Energy':'energie', 'Industrials':'indus', 'Basic Materials':'mat', 'Utilities':'utils', 'Real Estate':'immo' };
 const SKW = [
   ['semis', /semiconductor|chip ?maker|\bchips?\b|nvidia|amd\b|broadcom|micron|tsmc|asml|intel|qualcomm|puces?|semi-conducteur/i],
@@ -2784,7 +2784,7 @@ function earnNews(){
     .map(n => ({ ...n, ...newsSector(n), tone: tone(n) }));
 }
 let SZ = store.get('secZone2', 'all'), SP = store.get('secPer', 'd'), SSEL = null;
-const coSec = c => /lvmh|herm|kering/i.test(c.short) ? 'luxe' : /semicon/i.test(c.industry || '') ? 'semis' : /auto/i.test(c.industry || '') ? 'auto' : (YSEC[c.sector] || 'autre');
+const coSec = c => c.sec ? c.sec : /lvmh|herm|kering/i.test(c.short) ? 'luxe' : /semicon/i.test(c.industry || '') ? 'semis' : /auto/i.test(c.industry || '') ? 'auto' : (YSEC[c.sector] || 'autre');
 async function coChange(c){
   if(SP === 'd') return c.ch;
   const r = await hist(c.s); if(r.length < 6) return null;
@@ -2821,7 +2821,7 @@ function drawEarn(){
     || `<span class="load" style="padding:12px;display:block">${SSEL ? 'Aucun résultat publié pour ce secteur ces dernières 48 h.' : 'Aucun résultat d\'entreprise ces dernières 48 h (période calme, comme à Noël).'}</span>`;
   // prochains résultats parmi les entreprises suivies
   const N = (DB.companies?.items || []).filter(c => c.nextEarn && new Date(c.nextEarn) > Date.now() - 864e5).sort((a, b) => new Date(a.nextEarn) - new Date(b.nextEarn)).slice(0, 10);
-  $('earnNext').innerHTML = N.map(c => `<button type="button" class="en" data-s="${esc(c.s)}"><span>${dateFr(c.nextEarn, { day: 'numeric', month: 'short' })}</span><b>${esc(c.short)}</b><small>${esc(SNAME[YSEC[c.sector]] || '')}</small></button>`).join('') || '<span class="load">Pas de date connue.</span>';
+  $('earnNext').innerHTML = N.map(c => `<button type="button" class="en" data-s="${esc(c.s)}"><span>${dateFr(c.nextEarn, { day: 'numeric', month: 'short' })}</span><b>${esc(c.short)}</b><small>${esc(SNAME[coSec(c)] || '')}</small></button>`).join('') || '<span class="load">Pas de date connue.</span>';
 }
 $('secZone').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SZ = b.dataset.k; store.set('secZone2', SZ); drawSectors() } });
 $('secPer').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SP = b.dataset.k; store.set('secPer', SP); drawSectors() } });

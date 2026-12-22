@@ -38,7 +38,7 @@ export const JOBS = [
     sources: 'Yahoo Finance (fonds sectoriels SPDR et iShares STOXX Europe 600)', publication: 'En continu pendant les séances' },
   { id: 'recession', label: 'Indicateurs de récession (courbe des taux, Sahm, crédit…)', cat: 'Macro', every: 720, fn: recession, official: true,
     sources: 'FRED (Réserve fédérale de Saint-Louis), NBER, Yahoo Finance', publication: 'Quotidienne à mensuelle selon la série' },
-  { id: 'companies', label: 'Fiches entreprises (53 sociétés)', cat: 'Entreprises', every: 360, fn: companies, official: false,
+  { id: 'companies', label: 'Fiches entreprises (124 sociétés, 12 secteurs)', cat: 'Entreprises', every: 360, fn: companies, official: false,
     sources: 'Yahoo Finance (profil, ratios, résultats, avis des analystes, actualités)', publication: 'Cours en séance, comptes trimestriels' }
 ];
 
