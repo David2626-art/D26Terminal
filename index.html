@@ -91,7 +91,7 @@ body{background:radial-gradient(1100px 520px at 80% -10%,rgba(var(--accRGB),.09)
 .hov line.cx{stroke:rgba(var(--wRGB),.35);stroke-dasharray:3 3}
 .hov .tipb{fill:rgba(0,0,0,.82);stroke:rgba(var(--accRGB),.5)}
 .hov polyline{transition:opacity .2s,stroke-width .2s}
-#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22}
+#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
 body>aside,body>div,body>main{position:relative;z-index:1}
 </style>
 </head>
@@ -601,23 +601,6 @@ tr.click{cursor:pointer}
 .vgrid .ui-resizable-se{width:22px!important;height:22px!important;right:6px!important;bottom:6px!important;background:linear-gradient(135deg,transparent 50%,var(--acc) 50%,var(--acc) 58%,transparent 58%,transparent 70%,var(--acc) 70%,var(--acc) 78%,transparent 78%)!important;transform:none!important;opacity:0;transition:opacity .2s;border-radius:0 0 12px 0}
 .vgrid .grid-stack-item:hover .ui-resizable-se,.vgrid .ui-resizable-resizing .ui-resizable-se{opacity:.9}
 @media(max-width:1000px){.vgrid .grid-stack-item-content>.card{max-height:560px}}
-.vgrid .brief{display:block;padding:14px 18px}
-.brief p{margin:0 0 8px;font-size:14.5px;line-height:1.55;color:var(--ink)}
-.brief p b{color:var(--acc);font-weight:600}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;height:100%}
-.key{display:grid;grid-template-rows:auto auto auto 1fr;gap:1px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px 0;color:var(--ink);cursor:pointer;overflow:hidden;min-height:0}
-.key:hover{border-color:var(--line2)}
-.key .kn{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.key .kp{font:600 15px "JetBrains Mono",monospace}
-.key .kc{font:600 12px "JetBrains Mono",monospace}
-.key .ksp{width:calc(100% + 20px);margin:6px -10px 0;height:100%;min-height:28px;max-height:90px;align-self:end}
-.tn{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-.tn:hover{background:rgba(var(--accRGB),.05)}
-.tnn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--accRGB),.14);color:var(--acc);font:700 12px Inter}
-.tn b{font-weight:500;font-size:14px;line-height:1.4}.tn small{display:block;color:var(--dim);font-size:11.5px;margin-top:3px}
-.learn .lq{font-weight:700;font-size:14px;color:var(--acc);margin-bottom:6px}
-.learn p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--ink)}
-.learn .lw{color:var(--mute)}.learn hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .vbtn{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--ink);cursor:pointer}
 .vgrip{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 50%,var(--acc) 50%,var(--acc) 58%,transparent 58%,transparent 70%,var(--acc) 70%,var(--acc) 78%,transparent 78%);border-radius:0 0 12px 0}
 .vgrid .card>h3{cursor:grab}
@@ -661,10 +644,6 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
   <div class="ph" style="margin-bottom:12px"><div><h1>Vue d'ensemble</h1><p style="margin:2px 0 0;font-size:12.5px;color:var(--dim)">Attrape un bloc par son titre pour le déplacer · tire son coin pour la taille · × pour le retirer</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
   <div class="vaddpop" id="vAddPop" hidden></div>
   <div class="vgrid" id="vGrid">
-    <div class="card" data-id="brief"><h3><span class="t">Le point du jour <button type="button" class="info" data-tip="Un résumé écrit automatiquement à partir des données vérifiées du site : humeur des marchés, Bourses, or, pétrole, bitcoin, euro, annonce à surveiller et info du moment. Les cours sont différés d'environ 15 minutes." aria-label="Explication">?</button></span><span id="briefAt"></span></h3><div class="body brief" id="vBrief"><span class="load">Chargement…</span></div></div>
-    <div class="card" data-id="keys"><h3><span class="t">Les marchés clés <button type="button" class="info" data-tip="Les 8 repères essentiels : Bourse de Paris et de New York, or, pétrole, euro/dollar, bitcoin, taux américain à 10 ans et indice de la peur. La petite courbe montre les derniers mois. Clique pour ouvrir le graphique." aria-label="Explication">?</button></span></h3><div class="body"><div class="keys" id="vKeys"></div></div></div>
-    <div class="card" data-id="top"><h3><span class="t">Les infos à retenir <button type="button" class="info" data-tip="Les 5 actualités les plus importantes des dernières 20 heures, choisies parmi les sources fiables (Bloomberg, banques centrales, BBC, Le Monde…), une seule par source, traduites en français." aria-label="Explication">?</button></span></h3><div class="vin" id="vTop"></div></div>
-    <div class="card" data-id="learn"><h3><span class="t">Comprendre <button type="button" class="info" data-tip="Chaque jour : l'explication simple de l'annonce importante du moment, et un mot d'économie expliqué en deux phrases." aria-label="Explication">?</button></span></h3><div class="body learn" id="vLearn"></div></div>
     <div class="card" data-id="today"><h3><span class="t">À suivre aujourd'hui <button type="button" class="info" data-tip="Les annonces importantes du jour : chiffres économiques (inflation, emploi, croissance…), décisions et discours des banques centrales. Heures de Paris. Le résultat s'affiche dès sa publication, en vert s'il est meilleur que prévu pour la devise. Source : calendrier officiel Econoday, vérifié toutes les 15 minutes." aria-label="Explication">?</button></span><span id="todayAt"></span></h3><div class="vin" id="vToday"><span class="load" style="padding:12px;display:block">Chargement…</span></div></div>
     <div class="card" data-id="news"><h3><span class="t">En direct <button type="button" class="info" data-tip="Le fil de l'actualité minute par minute. « Actus » : les dernières nouvelles. « Chiffres » : les statistiques économiques qui viennent de sortir, en vert si meilleures que prévu. « Variations » : les actifs qui bougent le plus aujourd'hui." aria-label="Explication">?</button></span><span class="seg" id="sqTabs"></span></h3><div class="sq vin" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
     <div class="card" data-id="risk"><h3><span class="t">Humeur des marchés <button type="button" class="info" data-tip="Un indice de 0 à 100 calculé à partir des actions, de la peur (VIX), du cuivre face à l'or et de l'AUD/JPY. Bas = les investisseurs ont peur et se protègent. Haut = ils prennent des risques et achètent. La courbe montre son évolution sur 6 mois." aria-label="Explication">?</button></span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>0 = peur · 50 = neutre · 100 = appétit pour le risque</span></div></div></div></div>
@@ -1999,7 +1978,7 @@ function applyData(){
   if(built.sources) drawSources();
   if(built.forex){ drawFxTable(); drawComm() }
   if(built.graphiques) drawWl();
-  if(built.vue){ drawBrief(); drawKeys(); drawTop(); drawLearn(); drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb() }
+  if(built.vue){ drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb() }
   if(built.heat) drawHeat();
   if(built.pos) drawCot();
   if(built.calc) fillCalc();
@@ -2367,7 +2346,7 @@ async function drawRisk(){
 let sqTab = 'news';
 $('sqTabs').innerHTML = [['news','Actus'],['data','Chiffres'],['movers','Variations']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
 $('sqTabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ sqTab = b.dataset.k; drawSquawk() } });
-function drawSquawk(){ if(!$('sqList')) return;
+function drawSquawk(){
   document.querySelectorAll('#sqTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === sqTab));
   const T = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}) };
   let h = '';
@@ -2398,7 +2377,7 @@ async function mlSeries(){
   const H = await Promise.all(L.map(([s]) => hist(s)));
   return L.map(([s, n], i) => { const r = H[i].slice(-mlPer - 1); if(!r.length) return null; return [n, r.map(x => [x[0], mlTab === 'rates' ? x[4] : (x[4] / r[0][4] - 1) * 100])] }).filter(Boolean);
 }
-async function drawML(){ if(!$('mlSvg')) return;
+async function drawML(){
   document.querySelectorAll('#mlTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === mlTab));
   document.querySelectorAll('#mlPer button').forEach(b => b.classList.toggle('on', +b.dataset.k === mlPer));
   $('mlTitle').textContent = ML[mlTab][0];
@@ -2490,23 +2469,23 @@ function drawHeat(){
 ['hCards','hTable'].forEach(id => $(id).addEventListener('click', e => { const c = e.target.closest('[data-c]'); if(c){ heatSel = c.dataset.c; drawHeat() } }));
 
 // ---------- vue d'ensemble ----------
-function drawVBias(){ if(!$('vBias')) return;
+function drawVBias(){
   computeHeat();
   $('vBias').innerHTML = HEAT.map(r => `<div class="bias" data-c="${r.cur}" style="cursor:pointer"><b class="mono">${r.cur}</b><div class="bar"><i style="${r.score>=0?`left:50%;width:${Math.abs(r.score)/2}%;background:var(--up)`:`right:50%;width:${Math.abs(r.score)/2}%;background:var(--dn)`}"></i></div><span class="mono" style="text-align:right">${r.score>0?'+':''}${r.score}</span><span class="chipB ${r.bias}">${BIAS[r.bias]}</span></div>`).join('');
 }
 $('vBias').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if(c){ heatSel = c.dataset.c; location.hash = 'heat' } });
-function drawVCot(){ if(!$('vCot')) return;
+function drawVCot(){
   const C = (DB.cot?.items || []).filter(c => c.cat === 'Devises' || ['Or','Pétrole WTI','S&P 500 (E-mini)'].includes(c.name)).slice(0, 12);
   if(!C.length){ $('vCot').innerHTML = '<span class="load">Le COT arrive au prochain passage du robot.</span>'; return }
   $('vCot').innerHTML = C.map(c => `<div class="bias"><b style="font-size:12px">${esc((c.name.match(/\((\w+)\)/)||[])[1] || c.name.replace(/\s*\(.*\)/,''))}</b><div class="bar" title="Position dans la plage d'un an"><i style="left:0;width:${c.range}%;background:${c.net>=0?'var(--up)':'var(--dn)'}"></i></div><span class="mono" style="text-align:right;font-size:11px">${c.chg>=0?'+':''}${fx(c.chg/1000,1)}k</span><span class="mono ${c.net>=0?'up':'dn'}" style="text-align:right;font-size:12px">${c.net>=0?'+':''}${fx(c.net/1000,1)}k</span></div>`).join('') + `<div style="font-size:11px;color:var(--dim);margin-top:6px">Net spéculatif en milliers de contrats · variation sur la semaine · rapport du ${dateFr(DB.cot.report)}</div>`;
 }
-function drawVCb(){ if(!$('vCb')) return;
+function drawVCb(){
   const L = BANKS.filter(b => b.c).slice().sort((a, b) => new Date(a.next || 8.64e15) - new Date(b.next || 8.64e15));
   $('vCb').innerHTML = '<thead><tr><th>Banque</th><th>Taux</th><th>Dernière décision</th><th>Prochaine</th><th>Marché</th></tr></thead><tbody>' + L.map(b => `<tr><td><span class="flag">${esc(b.c)}</span>${esc(b.short || b.n)}</td><td>${esc(b.rate)}</td><td style="font-family:Inter"><span class="${b.last.t==='h'?'dn':b.last.t==='c'?'up':''}">${esc(b.last.x)}</span></td><td>${b.next ? dateFr(b.next) : '—'}</td><td style="font-family:Inter">${b.prob ? `<b style="color:${b.prob.parts[0][2]}">${b.prob.parts[0][1]} %</b> ${esc(b.prob.parts[0][0])}` : '<span style="color:var(--dim)">—</span>'}</td></tr>`).join('') + '</tbody>';
 }
 
 // ---------- Vue d'ensemble : « À suivre aujourd'hui » ----------
-function drawToday(){ if(!$('vToday')) return;
+function drawToday(){
   const now = Date.now(), d0 = new Date(); d0.setHours(0,0,0,0); const d1 = +d0 + 864e5;
   let L = EVENTS.filter(e => e.t && +new Date(e.t) >= +d0 && +new Date(e.t) < d1 && (e.imp >= 3 || e.kind === 'cb' && e.imp >= 2)).sort((a, b) => new Date(a.t) - new Date(b.t));
   let title = '';
@@ -2525,19 +2504,18 @@ function drawToday(){ if(!$('vToday')) return;
 setInterval(() => { if(built.vue && location.hash === '#vue') drawToday() }, 60000);
 
 // ---------- Vue d'ensemble : disposition libre avec GridStack (glisser, agrandir, retirer, annuler) ----------
-const VNAMES = { brief:'Le point du jour', keys:'Les marchés clés', top:'Les infos à retenir', learn:'Comprendre', today:"À suivre aujourd'hui", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales' };
-const VDEF = [{id:'brief',x:0,y:0,w:7,h:3},{id:'keys',x:7,y:0,w:5,h:3},{id:'today',x:0,y:3,w:4,h:3},{id:'top',x:4,y:3,w:5,h:3},{id:'learn',x:9,y:3,w:3,h:3}];
-const VALL = { news:{w:4,h:4}, risk:{w:5,h:2}, bias:{w:3,h:3}, ml:{w:5,h:3}, cot:{w:3,h:4}, cb:{w:5,h:2} };
-let VHID = store.get('vhidden4', ['news','risk','bias','ml','cot','cb']);
+const VNAMES = { today:"À suivre aujourd'hui", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales' };
+const VDEF = [{id:'today',x:0,y:0,w:4,h:2},{id:'risk',x:4,y:0,w:5,h:2},{id:'bias',x:9,y:0,w:3,h:3},{id:'news',x:0,y:2,w:4,h:4},{id:'ml',x:4,y:2,w:5,h:3},{id:'cot',x:9,y:3,w:3,h:4},{id:'cb',x:4,y:5,w:5,h:2}];
+let VHID = store.get('vhidden3', []);
 const VHIST = []; let GS = null; const VEL = {};
 const vNow = () => GS ? GS.save(false).map(n => ({ id:n.id, x:n.x, y:n.y, w:n.w, h:n.h })) : [];
 const vSnap = () => ({ L: vNow(), H: VHID.slice() });
 const vSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-function vSave(){ store.set('vlayout4', vNow()); store.set('vhidden4', VHID); vButtons() }
+function vSave(){ store.set('vlayout3', vNow()); store.set('vhidden3', VHID); vButtons() }
 function vButtons(){
-  const n = VHID.length; $('vAdd').hidden = !n; $('vAdd').textContent = `+ Ajouter un bloc (${n})`;
+  const n = VHID.length; $('vAdd').hidden = !n; $('vAdd').textContent = `+ Remettre un bloc (${n})`;
   const norm = a => JSON.stringify(a.slice().sort((p, q) => p.id < q.id ? -1 : 1));
-  $('vReset').hidden = norm(vNow()) === norm(VDEF);
+  $('vReset').hidden = !n && norm(vNow()) === norm(VDEF);
 }
 function vRedraw(){ clearTimeout(vRedraw.t); vRedraw.t = setTimeout(() => { if(built.vue){ drawML(); drawRisk() } }, 120) }
 function vToast(msg, noUndo){
@@ -2569,8 +2547,8 @@ function initGrid(){
     VEL[id] = item;
   });
   G.classList.add('grid-stack');
-  let saved = store.get('vlayout4', null); if(!Array.isArray(saved) || !saved.length) saved = VDEF;
-  const L = [...saved.filter(n => VEL[n.id] && !VHID.includes(n.id)), ...VDEF.filter(d => !saved.some(n => n.id === d.id) && !VHID.includes(d.id)), ...Object.entries(VALL).filter(([id]) => !saved.some(n => n.id === id) && !VHID.includes(id)).map(([id, d]) => ({ id, ...d, x:0, y:99 }))];
+  let saved = store.get('vlayout3', null); if(!Array.isArray(saved) || !saved.length) saved = VDEF;
+  const L = [...saved.filter(n => VEL[n.id] && !VHID.includes(n.id)), ...VDEF.filter(d => !saved.some(n => n.id === d.id) && !VHID.includes(d.id))];
   L.forEach(n => { const el = VEL[n.id]; ['x','y','w','h'].forEach(k => el.setAttribute('gs-' + k, n[k])) });
   VHID.forEach(id => VEL[id]?.remove());
   GS = GridStack.init({ column: 12, cellHeight: 140, margin: 6, animate: true, float: false, handle: '.card>h3', draggable: { cancel: 'button,a,input,select,.seg,.info' },
@@ -2589,87 +2567,15 @@ function initGrid(){
   return true;
 }
 addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && location.hash === '#vue' && !e.target.matches('input,textarea,select') && VHIST.length){ e.preventDefault(); vUndo() } });
-$('vReset').addEventListener('click', () => { const b = vSnap(); vApply(VDEF, Object.keys(VALL)); vPush(b, 'Disposition d\'origine remise') });
+$('vReset').addEventListener('click', () => { const b = vSnap(); vApply(VDEF, []); vPush(b, 'Disposition d\'origine remise') });
 $('vAdd').addEventListener('click', e => { e.stopPropagation(); const P = $('vAddPop'); P.innerHTML = VHID.map(id => `<button type="button" data-id="${id}">+ ${esc(VNAMES[id])}</button>`).join(''); const r = $('vAdd').getBoundingClientRect(); P.style.top = (r.bottom + 6) + 'px'; P.style.right = (innerWidth - r.right) + 'px'; P.hidden = !P.hidden });
 $('vAddPop').addEventListener('click', e => { const bt = e.target.closest('[data-id]'); if(!bt) return; const id = bt.dataset.id, b = vSnap(); $('vAddPop').hidden = true;
-  const d = VDEF.find(x => x.id === id) || VALL[id]; $('vGrid').append(VEL[id]); GS.makeWidget(VEL[id], { id, w: d.w, h: d.h, autoPosition: true }); VHID = VHID.filter(x => x !== id); vPush(b, `« ${VNAMES[id]} » remis`); vRedraw() });
+  const d = VDEF.find(x => x.id === id); $('vGrid').append(VEL[id]); GS.makeWidget(VEL[id], { id, w: d.w, h: d.h, autoPosition: true }); VHID = VHID.filter(x => x !== id); vPush(b, `« ${VNAMES[id]} » remis`); vRedraw() });
 document.addEventListener('click', e => { if(!e.target.closest?.('#vAddPop,#vAdd')) $('vAddPop').hidden = true });
 function applyLayout(){ if(!initGrid()) setTimeout(applyLayout, 300) }
 applyLayout();
 
-// ---------- Vue d'ensemble : le point du jour, marchés clés, infos à retenir, comprendre ----------
-const KEYS = [['^FCHI','CAC 40'],['^GSPC','S&P 500'],['GC=F','Or'],['BZ=F','Pétrole Brent'],['EURUSD=X','Euro / dollar'],['BTC-USD','Bitcoin'],['^TNX','Taux US 10 ans'],['^VIX','Indice de la peur (VIX)']];
-const mk = s => MK().find(i => i.s === s);
-const pc = v => (v >= 0 ? '+' : '−') + fx(Math.abs(v), Math.abs(v) < 10 ? 1 : 0).replace(/^(\d),0$/, '$1') + ' %';
-const verb = (v, f = ['gagne','perd','est stable']) => Math.abs(v) < .15 ? f[2] : v > 0 ? `${f[0]} ${pc(v).slice(1)}` : `${f[1]} ${pc(v).slice(1)}`;
-function sparkSvg(a, up){
-  if(!a || a.length < 2) return '';
-  const mn = Math.min(...a), mx = Math.max(...a), W = 120, H = 34, X = i => i/(a.length-1)*W, Y = v => H - 3 - (v - mn)/((mx - mn) || 1)*(H - 6);
-  const pts = a.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' '), c = up ? 'var(--up)' : 'var(--dn)';
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ksp"><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".10"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.6"/></svg>`;
-}
-function topNews(n = 5){
-  const N = (DB.news?.items || []).filter(newsOK).filter(x => Date.now() - new Date(x.t) < 20*36e5 && ['eco','marches','bc','geo','bloomberg','authers','forex','matieres'].includes(x.cat));
-  const score = x => (x.hot ? 3 : 0) + (['bloomberg','bc','authers'].includes(x.cat) ? 1.5 : 0) + (x.tags?.length ? .5 : 0) - (Date.now() - new Date(x.t)) / 36e5 * .15;
-  const out = [], per = {};
-  N.slice().sort((a, b) => score(b) - score(a)).forEach(x => { if(out.length >= n) return; const fam = x.src.split(' ')[0]; if((per[fam] = (per[fam] || 0) + 1) > 2) return; if(out.some(o => o.title.slice(0, 40) === x.title.slice(0, 40))) return; out.push(x) });
-  return out;
-}
-function todayList(){
-  const d0 = new Date(); d0.setHours(0,0,0,0); const d1 = +d0 + 864e5;
-  return EVENTS.filter(e => e.t && +new Date(e.t) >= +d0 && +new Date(e.t) < d1 && (e.imp >= 3 || e.kind === 'cb' && e.imp >= 2)).sort((a, b) => new Date(a.t) - new Date(b.t));
-}
-async function drawBrief(){ if(!$('vBrief')) return;
-  const S = [];
-  const R = await riskIndex().catch(() => null);
-  if(R){ const v = Math.round(R.now); S.push(`L'humeur des marchés est <b>${riskLbl(v).toLowerCase()}</b> (${v}/100) : ${v < 45 ? 'les investisseurs sont prudents.' : v < 55 ? 'ni peur, ni enthousiasme.' : 'les investisseurs prennent des risques.'}`) }
-  const cac = mk('^FCHI'), sp = mk('^GSPC'), dax = mk('^GDAXI');
-  if(cac && sp) S.push(`Côté actions, le <b>CAC 40 ${verb(cac.ch)}</b>${dax ? `, le DAX ${verb(dax.ch)}` : ''} et le <b>S&amp;P 500 ${verb(sp.ch)}</b>.`);
-  const g = mk('GC=F'), o = mk('BZ=F'), b = mk('BTC-USD');
-  const p = [g && `l'or ${verb(g.ch, ['monte de','recule de','est stable'])}`, o && `le pétrole ${verb(o.ch, ['monte de','recule de','est stable'])}`, b && `le bitcoin ${verb(b.ch, ['monte de','recule de','est stable'])}`].filter(Boolean);
-  if(p.length) S.push(p.join(', ').replace(/^./, c => c.toUpperCase()).replace(/, ([^,]*)$/, ' et $1') + '.');
-  const e = mk('EURUSD=X'); if(e) S.push(Math.abs(e.ch) < .15 ? `L'euro est stable face au dollar (${fx(e.price, 4)}).` : `L'euro ${e.ch > 0 ? 'se renforce' : 'recule'} face au dollar (${fx(e.price, 4)}, ${pc(e.ch)}).`);
-  const big = MK().filter(i => i.ch != null && !isRate(i) && i.s !== '^VIX').sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch))[0];
-  if(big && Math.abs(big.ch) >= 1.5) S.push(`Plus gros mouvement : <b>${esc(big.name)}</b> (${pc(big.ch)}).`);
-  const T = todayList(), nx = T.find(x => +new Date(x.t) > Date.now());
-  if(nx) S.push(`À surveiller : <b>${esc(nx.name)}</b> à ${new Date(nx.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${nx.cur ? ` (${esc(nx.cur)})` : ''}.`);
-  else if(!T.length) S.push(`Pas d'annonce économique majeure aujourd'hui.`);
-  const top = topNews(1)[0]; if(top) S.push(`À la une : « ${esc(top.title)} » <span style="color:var(--dim)">(${esc(top.src)})</span>`);
-  $('vBrief').innerHTML = S.length ? S.map(x => `<p>${x}</p>`).join('') : '<span class="load">Chargement…</span>';
-  $('briefAt').textContent = DB.markets ? 'cours ' + ago(DB.markets.updated) : '';
-}
-function drawKeys(){ if(!$('vKeys')) return;
-  $('vKeys').innerHTML = KEYS.map(([s, n]) => { const i = mk(s); if(!i) return '';
-    const up = (i.ch ?? 0) >= 0, rate = isRate(i);
-    return `<button type="button" class="key" data-s="${esc(s)}"><span class="kn">${esc(n)}</span><span class="kp">${rate ? fx(i.price, 2) + ' %' : fx(i.price, i.price < 10 ? 4 : i.price < 1000 ? 2 : 0)}</span><span class="kc ${i.ch == null ? '' : up ? 'up' : 'dn'}">${i.ch == null ? '' : pc(i.ch)}</span>${sparkSvg(i.spark, up)}</button>` }).join('');
-}
-$('vKeys').addEventListener('click', e => { const k = e.target.closest('.key'); if(k){ setSym(k.dataset.s); location.hash = 'graphiques' } });
-function drawTop(){ if(!$('vTop')) return;
-  const L = topNews(5);
-  $('vTop').innerHTML = L.map((n, i) => `<a class="tn" href="${esc(/^https?:/.test(n.link) ? n.link : '#')}" target="_blank" rel="noopener"><span class="tnn">${i + 1}</span><span><b>${esc(n.title)}</b><small>${esc(n.src)} · ${ago(n.t)}</small></span></a>`).join('') || '<span class="load" style="padding:14px;display:block">Pas encore d\'actualité aujourd\'hui.</span>';
-}
-const CONCEPTS = [
-  ['Le taux directeur','Le taux auquel la banque centrale prête aux banques. Quand il monte, le crédit coûte plus cher, l\'économie ralentit et la monnaie du pays a tendance à se renforcer.'],
-  ['L\'inflation','La hausse des prix sur un an. Les banques centrales visent environ 2 %. Trop haute, elles montent leurs taux ; trop basse, elles les baissent.'],
-  ['Le rendement à 10 ans','Ce que rapporte une obligation d\'État sur 10 ans. Quand il monte, emprunter coûte plus cher et les actions de croissance souffrent souvent.'],
-  ['Le VIX','L\'« indice de la peur » : il mesure la nervosité attendue sur la Bourse américaine. Sous 15, c\'est calme ; au-dessus de 30, c\'est la panique.'],
-  ['Le consensus','La prévision moyenne des économistes avant un chiffre. Le marché réagit surtout à l\'écart entre le chiffre réel et ce consensus : la « surprise ».'],
-  ['La valeur refuge','Un actif qu\'on achète quand on a peur : l\'or, le dollar, le yen, le franc suisse ou les obligations d\'État allemandes et américaines.'],
-  ['Le PMI','Une enquête auprès des directeurs d\'achat. Au-dessus de 50, l\'activité progresse ; en dessous, elle recule. C\'est l\'un des premiers signaux sur l\'économie.'],
-  ['Les NFP','Les créations d\'emplois américaines, publiées le premier vendredi du mois à 14 h 30. C\'est souvent le chiffre qui fait le plus bouger les marchés.'],
-  ['Le dollar index (DXY)','La valeur du dollar face à un panier de six grandes devises. S\'il monte, l\'or et les matières premières (payés en dollars) ont tendance à baisser.'],
-  ['L\'appétit pour le risque','Quand les investisseurs sont confiants, ils achètent actions, cryptos et devises comme l\'AUD. Quand ils ont peur, ils se replient sur les valeurs refuges.'],
-  ['La courbe des taux','Les taux d\'un même État à différentes durées. Normalement, plus c\'est long, plus ça rapporte. Si les taux courts dépassent les longs, une récession est souvent redoutée.'],
-  ['Le COT','Un rapport hebdomadaire de l\'autorité américaine des marchés qui montre ce que les grands fonds achètent ou vendent. Utile pour voir les paris extrêmes.']
-];
-function drawLearn(){ if(!$('vLearn')) return;
-  const T = todayList(), e = T.find(x => +new Date(x.t) > Date.now() && x.what) || T.find(x => x.what) || EVENTS.filter(x => x.t && +new Date(x.t) > Date.now() && x.imp >= 3 && x.what).sort((a, b) => new Date(a.t) - new Date(b.t))[0];
-  const day = Math.floor(Date.now() / 864e5), C = CONCEPTS[day % CONCEPTS.length];
-  $('vLearn').innerHTML = (e ? `<div class="lq">C'est quoi, « ${esc(e.name)} » ?</div><p>${esc(e.what)}</p>${e.why ? `<p class="lw"><b>Pourquoi ça compte :</b> ${esc(e.why)}</p>` : ''}<hr>` : '')
-    + `<div class="lq">Le mot du jour : ${esc(C[0])}</div><p>${esc(C[1])}</p>`;
-}
-
-function drawVue(){ applyLayout(); drawBrief(); drawKeys(); drawTop(); drawLearn(); drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb(); drawML(); drawRisk() }
+function drawVue(){ applyLayout(); drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb(); drawML(); drawRisk() }
 
 // ---------- COT ----------
 function drawCot(){
