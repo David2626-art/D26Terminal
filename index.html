@@ -924,16 +924,16 @@ function gauge(id, v, l, kind){
   $(id).dataset.kind = kind; $(id).dataset.cur = cur; $(id).classList.remove('zoom');
   $(id).innerHTML = `<svg viewBox="0 0 260 150">${arcs}<line x1="130" y1="130" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" pointer-events="none"/><circle cx="130" cy="130" r="6" fill="var(--ink)"/><text x="130" y="105" text-anchor="middle" fill="var(--ink)" font-size="34" font-weight="800" font-family="Inter">${v}</text></svg><div style="font-weight:700;color:${GCOL[cur]}">${esc(GZ[kind][cur][0])} · ${esc(GZ[kind][cur][1])}</div><div class="gzinfo"></div><div style="display:flex;justify-content:space-between;width:100%;max-width:260px;font-size:11px;color:var(--mute);margin-top:4px"><span>Très mauvais</span><span>Très bien</span></div><div style="font-size:11px;color:var(--dim);margin-top:2px">clique sur une couleur pour l'explication</div>`;
 }
-document.addEventListener('click', e => {
-  const z = e.target.closest?.('.gauge [data-z]'), g = e.target.closest?.('.gauge');
-  document.querySelectorAll('.gauge').forEach(G => { if(G !== g){ G.classList.remove('zoom'); G.querySelectorAll('.gz').forEach(x => x.classList.remove('on')); const I = G.querySelector('.gzinfo'); if(I) I.innerHTML = '' } });
-  if(!z || !g) return;
-  const i = +z.dataset.z, Z = GZ[g.dataset.kind][i], [a, b] = GR[i], on = g.querySelector(`.gz[data-z="${i}"]`), was = on.classList.contains('on');
-  g.querySelectorAll('.gz').forEach(x => x.classList.remove('on')); g.classList.toggle('zoom', !was);
-  if(was){ g.querySelector('.gzinfo').innerHTML = ''; return }
-  on.classList.add('on');
+function gzShow(g, i){
+  const Z = GZ[g.dataset.kind][i], [a, b] = GR[i];
+  if(g.dataset.sel === String(i)) return; g.dataset.sel = i;
+  g.querySelectorAll('.gz').forEach(x => x.classList.toggle('on', +x.dataset.z === i)); g.classList.add('zoom');
   g.querySelector('.gzinfo').innerHTML = `<div class="gzb" style="border-color:${GCOL[i]}"><b style="color:${GCOL[i]}">${esc(Z[0])}</b> <span style="color:var(--mute)">· ${esc(Z[1])} · de ${a} à ${b}${+g.dataset.cur === i ? ' · <b style="color:var(--ink)">on y est</b>' : ''}</span><div>${esc(Z[2])}</div></div>`;
-});
+}
+function gzHide(g){ delete g.dataset.sel; g.classList.remove('zoom'); g.querySelectorAll('.gz').forEach(x => x.classList.remove('on')); const I = g.querySelector('.gzinfo'); if(I) I.innerHTML = '' }
+document.addEventListener('mouseover', e => { const z = e.target.closest?.('.gauge [data-z]'); if(z) gzShow(z.closest('.gauge'), +z.dataset.z) });
+document.addEventListener('mouseout', e => { const g = e.target.closest?.('.gauge'); if(g && !g.contains(e.relatedTarget)) gzHide(g) });
+document.addEventListener('click', e => { const z = e.target.closest?.('.gauge [data-z]'); if(z) gzShow(z.closest('.gauge'), +z.dataset.z) });
 
 // ---------------- Binance temps réel ----------------
 const BN = ['BTC','ETH','SOL','BNB','XRP','ADA','DOGE','AVAX','LINK','DOT','TRX','LTC'];
