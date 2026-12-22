@@ -64,3 +64,4 @@ status.updated = new Date().toISOString();
 status.meta = JOBS.map(({ fn, ...m }) => m);
 await writeJSON('status.json', status);
 log('terminé');
+process.exit(0); // ferme les connexions restées ouvertes (sinon le robot attend 6 minutes pour rien)
