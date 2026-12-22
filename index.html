@@ -595,19 +595,23 @@ tr.click{cursor:pointer}
 .vgrid>.card>.body,.vgrid>.card>.scroll,.vgrid>.card>.vin{flex:1;min-height:0;overflow:auto}
 @media(max-width:1100px){.vgrid{grid-template-columns:1fr;grid-auto-rows:auto}.vgrid>.card{grid-column:auto!important;grid-row:auto!important;max-height:560px}}
 .vbtn{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--ink);cursor:pointer}
-.vbtn.on{background:var(--acc);color:#0b0906;border-color:var(--acc);font-weight:700}
-[data-light] .vbtn.on{color:#fff}
-.vgrid.edit>.card{outline:2px dashed rgba(var(--accRGB),.45);outline-offset:-2px;cursor:grab;user-select:none}
-.vgrid.edit>.card>*:not(.vtools):not(.vgrip){pointer-events:none}
-.vgrid.edit>.card.drag{opacity:.35}
-.vgrid.edit>.card.over{outline-color:var(--acc);outline-style:solid}
-.vtools{display:none}
-.vgrid.edit .vtools{display:flex;position:absolute;top:8px;right:8px;z-index:5;gap:4px}
-.vtools button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer;font:700 14px Inter;display:grid;place-items:center}
-.vtools button:hover{border-color:var(--acc);color:var(--acc)}
-.vtools .x:hover{border-color:var(--dn);color:var(--dn)}
-.vgrip{display:none;position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 50%,var(--acc) 50%,var(--acc) 58%,transparent 58%,transparent 70%,var(--acc) 70%,var(--acc) 78%,transparent 78%);border-radius:0 0 12px 0}
-.vgrid.edit .vgrip{display:block}
+.vgrip{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 50%,var(--acc) 50%,var(--acc) 58%,transparent 58%,transparent 70%,var(--acc) 70%,var(--acc) 78%,transparent 78%);border-radius:0 0 12px 0}
+.vgrid>.card>h3{cursor:grab}
+.vgrid>.card>h3 :is(button,a,.seg){cursor:pointer}
+.vgrip{opacity:0;transition:opacity .2s}
+.vgrid>.card:hover .vgrip,.vgrid>.card.sizing .vgrip{opacity:.9}
+.vgrid>.card>h3{position:relative}
+.vgrid>.card>h3 .t{white-space:nowrap}
+.vx{position:absolute;right:8px;top:50%;margin-top:-12px;width:24px;height:24px;background:var(--panel2)!important;box-shadow:0 0 0 6px var(--panel2);border-radius:6px;border:1px solid transparent;background:none;color:var(--mute);font:600 15px/1 Inter;display:grid;place-items:center;opacity:0;transition:opacity .2s,color .2s,border-color .2s;cursor:pointer;padding:0}
+.vgrid>.card:hover .vx{opacity:1}
+.vx:hover{color:var(--dn);border-color:var(--dn)}
+.vgrid>.card.lift{z-index:30;box-shadow:0 30px 70px -10px rgba(0,0,0,.65),0 0 0 2px var(--acc);cursor:grabbing;transition:box-shadow .2s;pointer-events:none}
+.vgrid>.card.sizing{box-shadow:0 0 0 2px var(--acc);z-index:20}
+body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!important}
+#vToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:600;display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 16px;font-size:13.5px;box-shadow:0 20px 50px rgba(0,0,0,.45);transition:all .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#vToast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#vToast button{background:var(--acc);color:#0b0906;border:0;border-radius:8px;padding:7px 12px;font:700 13px Inter;cursor:pointer}
+[data-light] #vToast button{color:#fff}
 .vsize{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--acc);color:#0b0906;font:700 13px Inter;padding:6px 12px;border-radius:9px;z-index:6;pointer-events:none}
 .vaddpop{position:fixed;z-index:300;right:24px;top:120px;width:280px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .vaddpop button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
@@ -634,7 +638,7 @@ tr.click{cursor:pointer}
 .cbt td,.cbt th{padding:7px 10px}
 </style>
 <section class="page" id="p-vue">
-  <div class="ph" style="margin-bottom:12px"><div><h1>Vue d'ensemble</h1></div><div style="display:flex;gap:8px;align-items:center"><span id="vEditTxt" style="font-size:12px;color:var(--mute)"></span><button type="button" class="vbtn" id="vAdd" hidden>+ Ajouter un bloc</button><button type="button" class="vbtn" id="vReset" hidden>Disposition d'origine</button><button type="button" class="vbtn" id="vEdit">Personnaliser</button></div></div>
+  <div class="ph" style="margin-bottom:12px"><div><h1>Vue d'ensemble</h1><p style="margin:2px 0 0;font-size:12.5px;color:var(--dim)">Attrape un bloc par son titre pour le déplacer · tire son coin pour la taille · × pour le retirer</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
   <div class="vaddpop" id="vAddPop" hidden></div>
   <div class="vgrid" id="vGrid">
     <div class="card" data-id="today"><h3><span class="t">À suivre aujourd'hui <button type="button" class="info" data-tip="Les annonces importantes du jour : chiffres économiques (inflation, emploi, croissance…), décisions et discours des banques centrales. Heures de Paris. Le résultat s'affiche dès sa publication, en vert s'il est meilleur que prévu pour la devise. Source : calendrier officiel Econoday, vérifié toutes les 15 minutes." aria-label="Explication">?</button></span><span id="todayAt"></span></h3><div class="vin" id="vToday"><span class="load" style="padding:12px;display:block">Chargement…</span></div></div>
@@ -2488,68 +2492,112 @@ function drawToday(){
 }
 setInterval(() => { if(built.vue && location.hash === '#vue') drawToday() }, 60000);
 
-// ---------- Vue d'ensemble : disposition personnalisable ----------
+// ---------- Vue d'ensemble : disposition libre (glisser, agrandir, supprimer, annuler) ----------
 const VNAMES = { today:"À suivre aujourd'hui", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales' };
 const VDEF = [['today',4,2],['risk',5,2],['bias',3,3],['news',4,4],['ml',5,3],['cot',3,4],['cb',5,2]];
-let VL = store.get('vlayout', null); if(!Array.isArray(VL) || !VL.length) VL = VDEF.map(x => x.slice());
-const VH = () => store.get('vhidden', []);
-function applyLayout(){
-  const G = $('vGrid'), hid = VH(), cards = Object.fromEntries([...G.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
-  VDEF.forEach(d => { if(!VL.some(x => x[0] === d[0]) && !hid.includes(d[0])) VL.push(d.slice()) });
-  VL.forEach(([id, w, h]) => { const c = cards[id]; if(!c) return; c.style.setProperty('--w', w); c.style.setProperty('--h', h); c.hidden = hid.includes(id); G.append(c) });
-  Object.values(cards).forEach(c => { if(hid.includes(c.dataset.id)) c.hidden = true;
-    if(!c.querySelector('.vtools')){ c.insertAdjacentHTML('beforeend', '<div class="vtools"><button type="button" class="x" title="Supprimer ce bloc">×</button></div><div class="vgrip" title="Tirer pour agrandir ou réduire"></div>') } });
-  $('vAdd').hidden = !G.classList.contains('edit') || !hid.length;
+let VL = store.get('vlayout2', null); if(!Array.isArray(VL) || !VL.length) VL = VDEF.map(x => x.slice());
+let VHID = store.get('vhidden2', []);
+const VHIST = [];
+const vSnap = () => ({ L: VL.map(x => x.slice()), H: VHID.slice() });
+const vSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function vSave(){ store.set('vlayout2', VL); store.set('vhidden2', VHID) }
+function vFlip(mutate, skip){
+  const G = $('vGrid'), cards = [...G.children].filter(c => c.dataset.id && !c.hidden);
+  const first = new Map(cards.map(c => [c, c.getBoundingClientRect()]));
+  mutate();
+  cards.forEach(c => {
+    if(c === skip || c.hidden) return; const f = first.get(c), l = c.getBoundingClientRect();
+    const dx = f.left - l.left, dy = f.top - l.top; if(Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    c.animate([{ transform:`translate(${dx}px,${dy}px)` }, { transform:'translate(0,0)' }], { duration: 280, easing:'cubic-bezier(.2,.8,.2,1)' });
+  });
+  [...G.children].filter(c => c.dataset.id && !c.hidden && !first.has(c)).forEach(c => c.animate([{ opacity:0, transform:'scale(.94)' }, { opacity:1, transform:'none' }], { duration: 260, easing:'ease-out' }));
 }
-function saveLayout(){ store.set('vlayout', VL) }
-function vRedraw(){ clearTimeout(vRedraw.t); vRedraw.t = setTimeout(() => { if(built.vue){ drawML(); drawRisk() } }, 200) }
-$('vEdit').addEventListener('click', () => {
-  const on = $('vGrid').classList.toggle('edit');
-  $('vEdit').classList.toggle('on', on); $('vEdit').textContent = on ? 'Terminé' : 'Personnaliser';
-  $('vReset').hidden = !on; $('vEditTxt').textContent = on ? 'Glisse un bloc pour le déplacer · tire le coin pour la taille · × pour supprimer' : '';
-  $('vAddPop').hidden = true; applyLayout(); if(!on) vRedraw();
-});
-$('vReset').addEventListener('click', () => { VL = VDEF.map(x => x.slice()); store.set('vhidden', []); saveLayout(); applyLayout(); vRedraw() });
-$('vAdd').addEventListener('click', e => { e.stopPropagation(); const P = $('vAddPop'); P.innerHTML = VH().map(id => `<button type="button" data-id="${id}">+ ${esc(VNAMES[id])}</button>`).join(''); const r = $('vAdd').getBoundingClientRect(); P.style.top = (r.bottom + 6) + 'px'; P.style.right = (innerWidth - r.right) + 'px'; P.hidden = !P.hidden });
-$('vAddPop').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if(!b) return; store.set('vhidden', VH().filter(x => x !== b.dataset.id)); if(!VL.some(x => x[0] === b.dataset.id)) VL.push(VDEF.find(x => x[0] === b.dataset.id).slice()); saveLayout(); $('vAddPop').hidden = true; applyLayout(); vRedraw() });
+function applyLayout(){
+  const G = $('vGrid'), cards = Object.fromEntries([...G.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
+  VDEF.forEach(d => { if(!VL.some(x => x[0] === d[0]) && !VHID.includes(d[0])) VL.push(d.slice()) });
+  VL.forEach(([id, w, h]) => { const c = cards[id]; if(!c) return; c.style.setProperty('--w', w); c.style.setProperty('--h', h); G.append(c) });
+  Object.values(cards).forEach(c => {
+    c.hidden = VHID.includes(c.dataset.id);
+    const h3 = c.querySelector('h3');
+    if(h3 && !h3.querySelector('.vx')) h3.insertAdjacentHTML('beforeend', '<button type="button" class="vx" title="Retirer ce bloc" aria-label="Retirer ce bloc">×</button>');
+    if(!c.querySelector('.vgrip')) c.insertAdjacentHTML('beforeend', '<div class="vgrip" title="Tirer pour changer la taille"></div>');
+  });
+  const n = VHID.length; $('vAdd').hidden = !n; $('vAdd').textContent = `+ Remettre un bloc (${n})`;
+  $('vReset').hidden = vSame(VL, VDEF) && !n;
+}
+function vRedraw(){ clearTimeout(vRedraw.t); vRedraw.t = setTimeout(() => { if(built.vue){ drawML(); drawRisk() } }, 150) }
+function vCommit(before, msg){
+  if(vSame(before, vSnap())) return;
+  VHIST.push(before); if(VHIST.length > 30) VHIST.shift();
+  vSave(); applyLayout(); vRedraw(); vToast(msg);
+}
+function vUndo(){
+  const s = VHIST.pop(); if(!s) return;
+  vFlip(() => { VL = s.L; VHID = s.H; vSave(); applyLayout() }); vRedraw();
+  vToast('Modification annulée', true);
+}
+function vToast(msg, noUndo){
+  let T = $('vToast'); if(!T){ T = document.createElement('div'); T.id = 'vToast'; document.body.append(T) }
+  T.innerHTML = `<span>${esc(msg)}</span>${!noUndo && VHIST.length ? '<button type="button" id="vUndo">Annuler</button>' : ''}`;
+  T.classList.add('on'); clearTimeout(vToast.t); vToast.t = setTimeout(() => T.classList.remove('on'), noUndo ? 1800 : 7000);
+  const b = $('vUndo'); if(b) b.onclick = () => vUndo();
+}
+addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && location.hash === '#vue' && !e.target.matches('input,textarea,select') && VHIST.length){ e.preventDefault(); vUndo() } });
+$('vReset').addEventListener('click', () => { const b = vSnap(); vFlip(() => { VL = VDEF.map(x => x.slice()); VHID = []; applyLayout() }); vCommit(b, 'Disposition d\'origine remise') });
+$('vAdd').addEventListener('click', e => { e.stopPropagation(); const P = $('vAddPop'); P.innerHTML = VHID.map(id => `<button type="button" data-id="${id}">+ ${esc(VNAMES[id])}</button>`).join(''); const r = $('vAdd').getBoundingClientRect(); P.style.top = (r.bottom + 6) + 'px'; P.style.right = (innerWidth - r.right) + 'px'; P.hidden = !P.hidden });
+$('vAddPop').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if(!b) return; const before = vSnap(), id = b.dataset.id; $('vAddPop').hidden = true;
+  vFlip(() => { VHID = VHID.filter(x => x !== id); if(!VL.some(x => x[0] === id)) VL.push(VDEF.find(x => x[0] === id).slice()); applyLayout() }); vCommit(before, `« ${VNAMES[id]} » remis`) });
 document.addEventListener('click', e => { if(!e.target.closest?.('#vAddPop,#vAdd')) $('vAddPop').hidden = true });
 $('vGrid').addEventListener('click', e => {
-  const x = e.target.closest('.vtools .x'); if(!x) return;
-  const id = x.closest('.card').dataset.id; store.set('vhidden', [...new Set([...VH(), id])]); VL = VL.filter(v => v[0] !== id); saveLayout(); applyLayout();
+  const x = e.target.closest('.vx'); if(!x) return;
+  const c = x.closest('.card'), id = c.dataset.id, before = vSnap();
+  c.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'scale(.92)' }], { duration: 180, easing:'ease-in' }).onfinish = () => {
+    vFlip(() => { VHID = [...new Set([...VHID, id])]; VL = VL.filter(v => v[0] !== id); applyLayout() }); vCommit(before, `« ${VNAMES[id]} » retiré`);
+  };
 });
-// déplacer (glisser) et redimensionner (coin)
 (() => {
-  const G = $('vGrid'); let drag = null;
+  const G = $('vGrid'); let D = null;
+  const NODRAG = 'button,a,input,select,textarea,.seg,.info,.vx,svg,.it,.td,.bias,table';
+  const single = () => getComputedStyle(G).gridTemplateColumns.split(' ').length < 2;
   G.addEventListener('pointerdown', e => {
-    if(!G.classList.contains('edit') || e.button !== 0) return;
-    const card = e.target.closest('.card'); if(!card || e.target.closest('.vtools')) return;
-    e.preventDefault(); card.setPointerCapture?.(e.pointerId);
-    const gs = getComputedStyle(G), colW = (G.clientWidth - 11*12) / 12, rowH = 130, id = card.dataset.id, L = VL.find(v => v[0] === id);
-    if(e.target.closest('.vgrip')){
-      drag = { mode:'size', card, L, x0:e.clientX, y0:e.clientY, w0:L[1], h0:L[2], colW, rowH };
-      card.insertAdjacentHTML('beforeend', `<div class="vsize">${L[1]} × ${L[2]}</div>`);
-    } else { drag = { mode:'move', card, id }; card.classList.add('drag') }
+    if(e.button !== 0 || single()) return;
+    const card = e.target.closest('.vgrid>.card'); if(!card) return;
+    const grip = e.target.closest('.vgrip'), h3 = e.target.closest('h3');
+    if(!grip && (!h3 || e.target.closest(NODRAG))) return;
+    e.preventDefault();
+    const L = VL.find(v => v[0] === card.dataset.id), colW = (G.clientWidth - 11*12) / 12;
+    D = { card, L, grip: !!grip, x0: e.clientX, y0: e.clientY, before: vSnap(), started: false, colW, rowH: 130, w0: L[1], h0: L[2], last: 0 };
+    card.setPointerCapture(e.pointerId);
   });
   G.addEventListener('pointermove', e => {
-    if(!drag) return;
-    if(drag.mode === 'size'){
-      const w = Math.max(2, Math.min(12, Math.round(drag.w0 + (e.clientX - drag.x0) / (drag.colW + 12))));
-      const h = Math.max(1, Math.min(8, Math.round(drag.h0 + (e.clientY - drag.y0) / (drag.rowH + 12))));
-      if(w !== drag.L[1] || h !== drag.L[2]){ drag.L[1] = w; drag.L[2] = h; drag.card.style.setProperty('--w', w); drag.card.style.setProperty('--h', h); drag.card.querySelector('.vsize').textContent = `${w} × ${h}` }
-    } else {
-      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.vgrid>.card');
-      G.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
-      if(el && el !== drag.card){ el.classList.add('over'); drag.target = el } else drag.target = null;
+    if(!D) return;
+    const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+    if(!D.started){ if(Math.hypot(dx, dy) < 5) return; D.started = true; D.card.classList.add(D.grip ? 'sizing' : 'lift'); document.body.classList.add('vdragging');
+      if(D.grip) D.card.insertAdjacentHTML('beforeend', `<div class="vsize">${D.L[1]} × ${D.L[2]}</div>`);
+      else { D.ox = D.card.offsetLeft; D.oy = D.card.offsetTop } }
+    if(D.grip){
+      const w = Math.max(2, Math.min(12, Math.round(D.w0 + dx / (D.colW + 12)))), h = Math.max(1, Math.min(8, Math.round(D.h0 + dy / (D.rowH + 12))));
+      if(w !== D.L[1] || h !== D.L[2]){ vFlip(() => { D.L[1] = w; D.L[2] = h; D.card.style.setProperty('--w', w); D.card.style.setProperty('--h', h) }, D.card); D.card.querySelector('.vsize').textContent = `${w} × ${h}` }
+      return;
     }
+    // la carte suit la souris ; les autres se décalent en douceur
+    const tx = D.ox + dx - D.card.offsetLeft, ty = D.oy + dy - D.card.offsetTop;
+    D.card.style.transform = `translate(${tx}px,${ty}px) rotate(.6deg) scale(1.02)`;
+    const now = performance.now(); if(now - D.last < 120) return;
+    const under = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.matches?.('.vgrid>.card') && el !== D.card);
+    if(!under) return;
+    const from = VL.indexOf(D.L), to = VL.findIndex(v => v[0] === under.dataset.id); if(from < 0 || to < 0 || from === to) return;
+    D.last = now;
+    vFlip(() => { VL.splice(from, 1); VL.splice(to, 0, D.L); if(to > from) under.after(D.card); else under.before(D.card) }, D.card);
+    D.card.style.transform = `translate(${D.ox + dx - D.card.offsetLeft}px,${D.oy + dy - D.card.offsetTop}px) rotate(.6deg) scale(1.02)`;
   });
   const end = () => {
-    if(!drag) return;
-    if(drag.mode === 'size'){ drag.card.querySelector('.vsize')?.remove() }
-    else {
-      drag.card.classList.remove('drag'); G.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
-      if(drag.target){ const from = VL.findIndex(v => v[0] === drag.id), to = VL.findIndex(v => v[0] === drag.target.dataset.id); const [it] = VL.splice(from, 1); VL.splice(to, 0, it) }
-    }
-    drag = null; saveLayout(); applyLayout(); vRedraw();
+    if(!D) return; const d = D; D = null; document.body.classList.remove('vdragging');
+    if(!d.started) return;
+    if(d.grip){ d.card.classList.remove('sizing'); d.card.querySelector('.vsize')?.remove(); vCommit(d.before, `Taille changée : ${d.L[1]} × ${d.L[2]}`); return }
+    const t = d.card.style.transform; d.card.style.transform = ''; d.card.classList.remove('lift');
+    d.card.animate([{ transform: t }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    vCommit(d.before, 'Bloc déplacé');
   };
   G.addEventListener('pointerup', end); G.addEventListener('pointercancel', end);
 })();
