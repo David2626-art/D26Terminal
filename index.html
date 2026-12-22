@@ -6,11 +6,8 @@
 <title>D26Terminal</title>
 <script>
 window.SKINS = {
-  gold:  {n:'Noir et or', a:'#d6ae4f', b:'#b9862f', bg:'#060504', t:'201,162,77',  ink:'#efe8d8', mute:'#a1967f', dim:'#6a604f'},
-  light: {n:'Blanc',      a:'#2563eb', b:'#7c3aed', bg:'#eef1f6', t:'15,23,42',    ink:'#0f172a', mute:'#556070', dim:'#8a94a6', light:1},
-  red:   {n:'Rouge',      a:'#ff4d5e', b:'#c0142f', bg:'#120406', t:'230,90,105',  ink:'#fbe9eb', mute:'#b8949a', dim:'#7a585e'},
-  blue:  {n:'Bleu',       a:'#3b82f6', b:'#06b6d4', bg:'#040a18', t:'90,140,230',  ink:'#e8effb', mute:'#8a9cba', dim:'#52627e'},
-  green: {n:'Vert',       a:'#22c55e', b:'#a3e635', bg:'#03100a', t:'80,200,130',  ink:'#e6f6ec', mute:'#8aab97', dim:'#527060'}
+  gold:  {n:'Sombre', a:'#d6ae4f', b:'#b9862f', bg:'#060504', t:'201,162,77', ink:'#efe8d8', mute:'#a1967f', dim:'#6a604f'},
+  light: {n:'Clair',  a:'#2563eb', b:'#7c3aed', bg:'#eef1f6', t:'15,23,42',   ink:'#0f172a', mute:'#556070', dim:'#8a94a6', light:1}
 };
 (function(){
   var k = 'gold'; try{ k = JSON.parse(localStorage.getItem('nova_skin') || '"gold"') }catch(e){}
@@ -58,8 +55,8 @@ body{background:radial-gradient(1100px 520px at 80% -10%,rgba(var(--accRGB),.09)
 ::-webkit-scrollbar-corner{background:transparent}
 .skpop{position:fixed;right:16px;top:64px;z-index:400;width:300px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .skpop h4{margin:0 0 10px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.skgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
-.skgrid button{aspect-ratio:1;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s}
+.skgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.skgrid button{aspect-ratio:2.2;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s}
 .skgrid button:hover{transform:scale(1.1)}
 .skgrid button.on{border-color:var(--ink)}
 .skname{font-size:13px;color:var(--ink);margin-bottom:12px;min-height:18px}
@@ -90,12 +87,7 @@ body{background:radial-gradient(1100px 520px at 80% -10%,rgba(var(--accRGB),.09)
 .iskip{position:absolute;right:24px;bottom:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:8px 16px;font:600 13px Inter;cursor:pointer;backdrop-filter:blur(6px)}
 .iskip:hover{background:rgba(255,255,255,.16)}
 /* survol vivant */
-.card{position:relative;transition:border-color .25s,box-shadow .25s,transform .25s}
-.card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--accRGB),.10),transparent 45%)}
-.card:hover{border-color:rgba(var(--accRGB),.35);box-shadow:0 10px 40px -12px rgba(var(--accRGB),.35)}
-.card:hover::after{opacity:1}
-.tilt{transition:transform .2s ease,border-color .2s,box-shadow .2s;transform-style:preserve-3d;will-change:transform}
-.tilt:hover{box-shadow:0 14px 30px -10px rgba(var(--accRGB),.45);border-color:rgba(var(--accRGB),.5)!important}
+.card{position:relative}
 .hov line.cx{stroke:rgba(var(--wRGB),.35);stroke-dasharray:3 3}
 .hov .tipb{fill:rgba(0,0,0,.82);stroke:rgba(var(--accRGB),.5)}
 .hov polyline{transition:opacity .2s,stroke-width .2s}
@@ -230,7 +222,6 @@ main{overflow-y:auto;padding:22px;min-height:0}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.3}}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
-.card:hover{background:radial-gradient(500px circle at var(--mx,50%) var(--my,50%),rgba(var(--accRGB),.07),transparent 45%),var(--panel)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;backdrop-filter:blur(6px)}
 .card>h3{margin:0;padding:13px 16px;font-size:12px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
 .card>h3 span.t{color:var(--ink);font-size:13px}
@@ -287,8 +278,6 @@ tr.click{cursor:pointer}
 .lbl.click{pointer-events:auto;cursor:pointer}
 .lbl.click:hover{border-color:var(--acc)}
 .stage{position:relative;min-height:420px;cursor:grab;touch-action:pan-y}
-.tilt{transition:transform .25s ease,border-color .25s,box-shadow .25s;transform-style:preserve-3d}
-.tilt:hover{border-color:rgba(var(--accRGB),.35);box-shadow:0 18px 40px -18px rgba(var(--accRGB),.35)}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.globe{min-height:380px;order:-1}}
 .brief{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;padding:0}
 .brief .l{padding:22px 24px;border-right:1px solid var(--line)}
@@ -311,7 +300,14 @@ tr.click{cursor:pointer}
 .str .track{height:8px;background:rgba(var(--wRGB),.04);border-radius:99px;overflow:hidden}
 .str .track i{display:block;height:100%;border-radius:99px}
 .gauge{display:flex;flex-direction:column;align-items:center}
-.gauge svg{width:100%;max-width:260px}
+.gauge svg{width:100%;max-width:260px;overflow:visible}
+.gauge .gz{transition:transform .35s cubic-bezier(.2,1.5,.4,1),opacity .25s,stroke-width .25s;transform-origin:130px 130px;cursor:pointer}
+.gauge .gzh{cursor:pointer}
+.gauge.zoom .gz{opacity:.25}
+.gauge .gz.on{opacity:1;transform:scale(1.12);stroke-width:22;filter:drop-shadow(0 0 8px currentColor)}
+.gzb{margin-top:8px;max-width:280px;border:1px solid;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.45;text-align:left;animation:gzin .3s ease}
+.gzb div{margin-top:4px;color:var(--ink)}
+@keyframes gzin{from{opacity:0;transform:translateY(-6px) scale(.96)}}
 .corr .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
 .corr .r:last-child{border:0}
 </style>
@@ -910,14 +906,34 @@ async function loadFng(){
   return FNG = j.data.map(d => ({v:+d.value, l:FNGFR[d.value_classification] || d.value_classification})).reverse();
 }
 const fngCol = v => v < 25 ? '#ff5a6a' : v < 45 ? '#ff9a5a' : v < 56 ? '#ffd25a' : v < 75 ? '#9be15d' : '#22d38f';
-function gauge(id, v, l){
+const GZ = {
+  risk: [['Très mauvais','Peur extrême','Les investisseurs paniquent : ils vendent les actions et se réfugient dans l\'or, le dollar ou le yen.'],
+         ['Mauvais','Prudence','Les marchés hésitent ou reculent, les investisseurs réduisent les risques.'],
+         ['Neutre','Équilibre','Pas de direction claire : ni peur, ni enthousiasme.'],
+         ['Bien','Confiance','Les investisseurs achètent des actions et prennent des risques : les marchés montent.'],
+         ['Très bien','Euphorie','Tout monte et l\'optimisme est très fort. Attention : c\'est souvent là que les excès se forment.']],
+  fng:  [['Très mauvais','Peur extrême','Les cryptos sont vendues dans la panique.'],['Mauvais','Peur','Le marché crypto est inquiet.'],['Neutre','Neutre','Ni peur, ni avidité.'],['Bien','Avidité','Les acheteurs dominent.'],['Très bien','Avidité extrême','Euphorie sur les cryptos : risque de retournement.']]
+};
+const GCOL = ['#ff5a6a','#ff9a5a','#ffd25a','#9be15d','#22d38f'], GR = [[0,25],[25,45],[45,55],[55,75],[75,100]];
+function gauge(id, v, l, kind){
+  kind = kind || (id === 'gaugeDash' ? 'fng' : 'risk');
+  const p = (t, r = 100) => { const g = Math.PI*(1-t/100); return `${130+r*Math.cos(g)} ${130-r*Math.sin(g)}` };
+  let cur = GR.findIndex(([a, b]) => v >= a && v < b); if(cur < 0) cur = 4;
+  const arcs = GR.map(([a, b], i) => `<path class="gz" data-z="${i}" d="M${p(a+.8)} A100 100 0 0 1 ${p(b-.8)}" stroke="${GCOL[i]}" style="color:${GCOL[i]}" stroke-width="16" fill="none" opacity=".85"/><path class="gzh" data-z="${i}" d="M${p(a+.8)} A100 100 0 0 1 ${p(b-.8)}" stroke="transparent" stroke-width="34" fill="none"/>`).join('');
   const a = Math.PI * (1 - v/100), x = 130 + 100*Math.cos(a), y = 130 - 100*Math.sin(a);
-  const arcs = [[0,25,'#ff5a6a'],[25,45,'#ff9a5a'],[45,55,'#ffd25a'],[55,75,'#9be15d'],[75,100,'#22d38f']].map(([s,e,c]) => {
-    const p = t => { const g = Math.PI*(1-t/100); return `${130+100*Math.cos(g)} ${130-100*Math.sin(g)}` };
-    return `<path d="M${p(s+.8)} A100 100 0 0 1 ${p(e-.8)}" stroke="${c}" stroke-width="16" fill="none" opacity=".85"/>`;
-  }).join('');
-  $(id).innerHTML = `<svg viewBox="0 0 260 150">${arcs}<line x1="130" y1="130" x2="${x}" y2="${y}" stroke="#e8f0f6" stroke-width="3" stroke-linecap="round"/><circle cx="130" cy="130" r="6" fill="#e8f0f6"/><text x="130" y="105" text-anchor="middle" fill="#e8f0f6" font-size="34" font-weight="800" font-family="Inter">${v}</text></svg><div style="font-weight:700;color:${fngCol(v)}">${esc(l)}</div><div style="display:flex;justify-content:space-between;width:100%;max-width:260px;font-size:11px;color:var(--mute);margin-top:4px"><span>Peur extrême</span><span>Avidité extrême</span></div>`;
+  $(id).dataset.kind = kind; $(id).dataset.cur = cur; $(id).classList.remove('zoom');
+  $(id).innerHTML = `<svg viewBox="0 0 260 150">${arcs}<line x1="130" y1="130" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" pointer-events="none"/><circle cx="130" cy="130" r="6" fill="var(--ink)"/><text x="130" y="105" text-anchor="middle" fill="var(--ink)" font-size="34" font-weight="800" font-family="Inter">${v}</text></svg><div style="font-weight:700;color:${GCOL[cur]}">${esc(GZ[kind][cur][0])} · ${esc(GZ[kind][cur][1])}</div><div class="gzinfo"></div><div style="display:flex;justify-content:space-between;width:100%;max-width:260px;font-size:11px;color:var(--mute);margin-top:4px"><span>Très mauvais</span><span>Très bien</span></div><div style="font-size:11px;color:var(--dim);margin-top:2px">clique sur une couleur pour l'explication</div>`;
 }
+document.addEventListener('click', e => {
+  const z = e.target.closest?.('.gauge [data-z]'), g = e.target.closest?.('.gauge');
+  document.querySelectorAll('.gauge').forEach(G => { if(G !== g){ G.classList.remove('zoom'); G.querySelectorAll('.gz').forEach(x => x.classList.remove('on')); const I = G.querySelector('.gzinfo'); if(I) I.innerHTML = '' } });
+  if(!z || !g) return;
+  const i = +z.dataset.z, Z = GZ[g.dataset.kind][i], [a, b] = GR[i], on = g.querySelector(`.gz[data-z="${i}"]`), was = on.classList.contains('on');
+  g.querySelectorAll('.gz').forEach(x => x.classList.remove('on')); g.classList.toggle('zoom', !was);
+  if(was){ g.querySelector('.gzinfo').innerHTML = ''; return }
+  on.classList.add('on');
+  g.querySelector('.gzinfo').innerHTML = `<div class="gzb" style="border-color:${GCOL[i]}"><b style="color:${GCOL[i]}">${esc(Z[0])}</b> <span style="color:var(--mute)">· ${esc(Z[1])} · de ${a} à ${b}${+g.dataset.cur === i ? ' · <b style="color:var(--ink)">on y est</b>' : ''}</span><div>${esc(Z[2])}</div></div>`;
+});
 
 // ---------------- Binance temps réel ----------------
 const BN = ['BTC','ETH','SOL','BNB','XRP','ADA','DOGE','AVAX','LINK','DOT','TRX','LTC'];
@@ -1746,20 +1762,6 @@ function bg3d(){
 }
 if(has3D) bg3d();
 
-// lumière qui suit la souris sur les cartes
-document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.card'); if(!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px') }, {passive:true});
-
-// cartes qui s'inclinent
-document.addEventListener('pointermove', e => {
-  const c = e.target.closest && e.target.closest('.tilt');
-  document.querySelectorAll('.tilt.tilting').forEach(x => { if(x !== c){ x.classList.remove('tilting'); x.style.transform = '' } });
-  if(!c || RM) return;
-  const r = c.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
-  c.classList.add('tilting');
-  c.style.transform = `perspective(700px) rotateX(${-y*8}deg) rotateY(${x*10}deg) translateY(-2px)`;
-});
-
-
 // ---------------- PRIX EN DIRECT (Kraken : forex + or) & ALERTES ----------------
 const KR = ['EUR/USD','GBP/USD','USD/JPY','USD/CHF','USD/CAD','AUD/USD','PAXG/USD'];
 const KRNAME = {'PAXG/USD':'Or (once)'};
@@ -1843,6 +1845,7 @@ async function load(name){
     const r = await fetch(RAW + name + '.json?t=' + Math.floor(Date.now()/60000), {cache:'no-store'});
     if(!r.ok) throw new Error(r.status);
     DB[name] = await r.json();
+    if(name === 'news') (DB.news.items || []).forEach(n => { if(n.fr){ n.orig = n.title; n.title = n.fr } });
   }catch(e){}
   return DB[name];
 }
@@ -2276,7 +2279,7 @@ async function riskIndex(){
   RISK = { at: Date.now(), series: out, now: out.at(-1)[1], date: dates[last], parts: comp.map(([l], i) => [l, rank(raw[i], last), raw[i][last]]) };
   return RISK;
 }
-const riskLbl = v => v < 25 ? 'Aversion extrême' : v < 45 ? 'Aversion au risque' : v < 55 ? 'Neutre' : v < 75 ? 'Appétit pour le risque' : 'Euphorie';
+const riskLbl = v => v < 25 ? 'Très mauvais' : v < 45 ? 'Mauvais' : v < 55 ? 'Neutre' : v < 75 ? 'Bien' : 'Très bien';
 function riskHistSvg(series){
   const S = series.slice(-130), W = Math.max(300, $('riskHist').clientWidth || 600), H = 170, P = 6; $('riskHist').setAttribute('viewBox', `0 0 ${W} ${H}`);
   const X = i => P + i/(S.length-1)*(W-2*P), Y = v => H - P - v/100*(H-2*P);
@@ -2486,7 +2489,7 @@ document.addEventListener('click', e => { const b = e.target.closest?.('.info');
 document.body.append($('skPop'), $('sugg'));
 function drawSkinPop(prev){
   const cur = prev || SKIN_ID, intro = store.get('intro', 'session');
-  $('skPop').innerHTML = `<h4>Couleurs</h4><div class="skgrid">${Object.entries(SKINS).map(([k, S]) => `<button type="button" data-k="${k}" title="${esc(S.n)}" class="${k===SKIN_ID?'on':''}" style="background:linear-gradient(135deg,${S.light?'#ffffff':S.bg} 48%,${S.a} 52%);box-shadow:0 0 0 1px rgba(128,128,128,.35)"></button>`).join('')}</div>
+  $('skPop').innerHTML = `<h4>Apparence</h4><div class="skgrid">${Object.entries(SKINS).map(([k, S]) => `<button type="button" data-k="${k}" title="${esc(S.n)}" class="${k===SKIN_ID?'on':''}" style="background:linear-gradient(135deg,${S.light?'#ffffff':S.bg} 48%,${S.a} 52%);box-shadow:0 0 0 1px rgba(128,128,128,.35)"></button>`).join('')}</div>
     <div class="skname">${esc(SKINS[cur].n)}${cur===SKIN_ID?' · actuel':' · clique pour appliquer'}</div>
     <div class="skopt"><span>Animation d'entrée</span><span class="seg" id="skIntro">${[['session','1× par visite'],['always','Toujours'],['off','Non']].map(([k,l]) => `<button type="button" data-i="${k}" class="${k===intro?'on':''}">${l}</button>`).join('')}</span></div>
     <div class="skopt" style="border:0;padding-top:8px"><span style="color:var(--mute)">Revoir l'animation</span><button type="button" class="btn" id="skReplay" style="padding:6px 12px">Lancer</button></div>`;
@@ -2624,17 +2627,6 @@ $('sugg').addEventListener('mousedown', e => { e.preventDefault(); const r = e.t
   if(r.dataset.tv){ const q = $('cmdIn').value.trim(); hideSugg(); $('cmdIn').value = ''; window.open('https://www.tradingview.com/symbols/' + encodeURIComponent(q.toUpperCase().replace(/\s+/g,'')) + '/', '_blank', 'noopener'); return }
   pickSugg(SG.list[+r.dataset.i]) });
 $('cmdIn').addEventListener('blur', () => setTimeout(hideSugg, 120));
-
-// ---------- survol vivant ----------
-document.addEventListener('pointermove', e => {
-  const c = e.target.closest?.('.card'); if(c){ const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px') }
-  const t = e.target.closest?.('.tilt');
-  if(t){ const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; t.style.transform = `perspective(600px) rotateX(${(-y*10).toFixed(2)}deg) rotateY(${(x*12).toFixed(2)}deg) translateZ(6px) scale(1.03)` }
-}, { passive: true });
-document.addEventListener('pointerout', e => { const t = e.target.closest?.('.tilt'); if(t && !t.contains(e.relatedTarget)) t.style.transform = '' });
-const TILTSEL = '.hc,.co-it,.kv>div,.ind,.tile,.htile,.cell,.stat,.qcard,.ccard,.bcard';
-new MutationObserver(() => document.querySelectorAll(TILTSEL).forEach(x => x.classList.add('tilt'))).observe(document.body, { childList: true, subtree: true });
-document.querySelectorAll(TILTSEL).forEach(x => x.classList.add('tilt'));
 
 // réticule + valeurs sur les graphiques SVG maison
 function svgHover(svg, data){

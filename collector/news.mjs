@@ -1,6 +1,25 @@
 // Actualités : flux RSS publics (titres + liens uniquement), dédoublonnés et classés
 import { get, readJSON, writeJSON, parseFeed, hash } from './util.mjs';
 
+// Traduction gratuite des titres anglais (service public de Google Traduction, sans clé), par paquets
+async function translate(list) {
+  const out = new Map(); let i = 0;
+  while (i < list.length) {
+    const pack = []; let len = 0;
+    while (i < list.length && len + list[i].title.length < 1800 && pack.length < 25) { pack.push(list[i]); len += list[i].title.length + 1; i++; }
+    try {
+      const q = pack.map(p => p.title.replace(/\n/g, ' ')).join('\n');
+      const j = await get('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q=' + encodeURIComponent(q), { type: 'json', timeout: 15000 });
+      const lines = (j[0] || []).map(x => x[0]).join('').split('\n').map(x => x.trim());
+      if (lines.length === pack.length) pack.forEach((p, k) => lines[k] && out.set(p.id, lines[k]));
+      else for (const p of pack) { try { const r = await get('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fr&dt=t&q=' + encodeURIComponent(p.title), { type: 'json', timeout: 10000 }); out.set(p.id, (r[0] || []).map(x => x[0]).join('').trim()); } catch {} }
+    } catch {}
+    await new Promise(r => setTimeout(r, 300));
+  }
+  return out;
+}
+
+
 export const FEEDS = [
   // [nom, url, catégorie, langue]
   ['Bloomberg Marchés', 'https://feeds.bloomberg.com/markets/news.rss', 'bloomberg', 'en'],
@@ -57,6 +76,8 @@ export async function news(log) {
   const cutoff = Date.now() - 10 * 864e5;
   const items = [...byId.values()].filter(i => Date.parse(i.t) > (i.cat === 'authers' ? Date.now() - 30 * 864e5 : cutoff) && Date.parse(i.t) < Date.now() + 36e5).sort((a, b) => Date.parse(b.t) - Date.parse(a.t)).slice(0, 900);
   items.forEach(i => { if (i.cat === 'authers') i.title = i.title.replace(/\s+-\s+[^-]+$/, '') });
+  const todo = items.filter(i => i.lang === 'en' && !i.fr).slice(0, 400);
+  if (todo.length) { const tr = await translate(todo); todo.forEach(i => { const f = tr.get(i.id); if (f) i.fr = f.slice(0, 260); }); log(`traduction : ${tr.size}/${todo.length} titres`); }
   await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
   log(`actualités : +${added} nouvelles, ${items.length} en stock, flux en erreur : ${errs.join(', ') || 'aucun'}`);
   if (errs.length > FEEDS.length / 2) throw new Error(`${errs.length} flux en erreur`);
