@@ -459,7 +459,7 @@ tr.click{cursor:pointer}
 <section class="page" id="p-fiche">
   <div class="ph"><div><h1>Entreprises</h1><p>Fiche complète mise à jour par le robot : cours, valorisation, résultats, avis des analystes et actualités.</p></div><input class="inp" id="coQ" placeholder="Filtrer : Apple, LVMH, banque…" style="max-width:280px"></div>
   <div class="grid">
-    <div class="card c12"><h3><span class="t">Les secteurs <button type="button" class="info" data-tip="Chaque case est un secteur de la Bourse (banques, technologie, santé…). Vert = il monte, rouge = il baisse, plus c'est foncé plus le mouvement est fort. En bas de chaque case : les résultats d'entreprises du secteur publiés ces dernières 48 h, et s'ils sont bons ou mauvais. Clique sur un secteur pour ne voir que ses résultats." aria-label="Explication">?</button></span><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="secAt" style="font-size:12px;color:var(--dim)"></span><span class="seg" id="secZone"></span><span class="seg" id="secPer"></span></span></h3><div class="body"><p class="secsum" id="secSum"></p><div class="secgrid" id="secGrid"></div></div></div>
+    <div class="card c12"><h3><span class="t">Les actions par secteur <button type="button" class="info" data-tip="Chaque case est une action, rangée dans son secteur. Vert = elle monte, rouge = elle baisse, plus c'est foncé plus le mouvement est fort. À côté du nom de chaque secteur : sa moyenne. Les secteurs sont classés du meilleur au moins bon. Clique sur une action pour ouvrir sa fiche." aria-label="Explication">?</button></span><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="secAt" style="font-size:12px;color:var(--dim)"></span><span class="seg" id="secZone"></span><span class="seg" id="secPer"></span></span></h3><div class="body"><p class="secsum" id="secSum"></p><div class="secgrid" id="secGrid"></div></div></div>
     <div class="card c8"><h3><span class="t" id="earnT">Résultats d'entreprises</span><button type="button" class="vbtn" id="earnClr" hidden>Voir tous les secteurs</button></h3><div class="vin" id="earnList" style="max-height:560px"></div></div>
     <div class="card c4"><h3><span class="t">Prochains résultats <button type="button" class="info" data-tip="Les dates des prochaines publications de résultats des entreprises suivies par le terminal. Clique pour ouvrir la fiche." aria-label="Explication">?</button></span></h3><div class="body" id="earnNext"></div></div>
     <div id="coFiche" style="display:contents"></div>
@@ -532,7 +532,13 @@ tr.click{cursor:pointer}
 .chsvg{width:100%;display:block;height:auto}
 #chYc{height:320px}#chSahm,#chHy,#chFed,#chProb{height:220px}#chRace{height:300px}
 .secsum{margin:0 0 12px;font-size:14.5px}
-.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.sgp{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.sgh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;font-size:13.5px}.sgh span{font:700 13px "JetBrains Mono",monospace}
+.sgt{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}
+.stk{display:grid;gap:1px;border:0;border-radius:8px;padding:8px 8px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s}
+.stk:hover{transform:scale(1.05);box-shadow:0 0 0 1px var(--ink)}
+.stk b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stk span{font:600 12px "JetBrains Mono",monospace}
 .sec{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
 .sec:hover{transform:translateY(-2px);border-color:var(--line2)}.sec.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .secn{font-size:13px;font-weight:600}.sec b{font:700 19px "JetBrains Mono",monospace}.secr{font-size:11.5px;color:var(--mute)}
@@ -2777,21 +2783,29 @@ function earnNews(){
   return (DB.news?.items || []).filter(newsOK).filter(n => Date.now() - new Date(n.t) < 48 * 36e5 && (n.cat === 'resultats' || EARN.test((n.orig || '') + ' ' + n.title)))
     .map(n => ({ ...n, ...newsSector(n), tone: tone(n) }));
 }
-let SZ = store.get('secZone', 'EU'), SP = store.get('secPer', 'd'), SSEL = null;
-function drawSectors(){
+let SZ = store.get('secZone2', 'all'), SP = store.get('secPer', 'd'), SSEL = null;
+const coSec = c => /lvmh|herm|kering/i.test(c.short) ? 'luxe' : /semicon/i.test(c.industry || '') ? 'semis' : /auto/i.test(c.industry || '') ? 'auto' : (YSEC[c.sector] || 'autre');
+async function coChange(c){
+  if(SP === 'd') return c.ch;
+  const r = await hist(c.s); if(r.length < 6) return null;
+  const k = SP === 'w' ? 5 : 21, last = c.price ?? r.at(-1)[4], base = r[Math.max(0, r.length - 1 - k)][4];
+  return (last / base - 1) * 100;
+}
+async function drawSectors(){
   if(!$('secGrid')) return;
-  $('secZone').innerHTML = [['EU','Europe'],['US','États-Unis']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===SZ?'on':''}">${l}</button>`).join('');
+  $('secZone').innerHTML = [['all','Tout'],['EU','Europe'],['US','États-Unis']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===SZ?'on':''}">${l}</button>`).join('');
   $('secPer').innerHTML = [['d','Aujourd\'hui'],['w','1 semaine'],['m','1 mois']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===SP?'on':''}">${l}</button>`).join('');
-  const Z = DB.sectors?.zones?.[SZ];
-  if(!Z){ $('secGrid').innerHTML = '<span class="load" style="padding:12px;display:block">Les secteurs arrivent au prochain passage du robot (quelques minutes).</span>'; drawEarn(); return }
-  const E = earnNews(), L = Z.slice().sort((a, b) => b[SP] - a[SP]), mx = Math.max(1, ...L.map(x => Math.abs(x[SP])));
-  $('secAt').textContent = `cours différés · ${ago(DB.sectors.updated)}`;
-  $('secGrid').innerHTML = L.map(x => { const v = x[SP], k = SKEY[x.s], R = E.filter(n => n.k === k), g = R.filter(n => n.tone > 0).length, b = R.filter(n => n.tone < 0).length, a = Math.min(1, Math.abs(v) / mx);
-    return `<button type="button" class="sec ${SSEL === k ? 'on' : ''}" data-k="${k}" style="background:${v >= 0 ? `rgba(34,211,143,${(.08 + a * .38).toFixed(2)})` : `rgba(255,90,106,${(.08 + a * .38).toFixed(2)})`}">
-      <span class="secn">${esc(x.n)}</span><b class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${fx(v, 2)} %</b>
-      <span class="secr">${R.length ? `${R.length} résultat${R.length > 1 ? 's' : ''}${g ? ` · <span class="up">${g} bon${g > 1 ? 's' : ''}</span>` : ''}${b ? ` · <span class="dn">${b} mauvais</span>` : ''}` : 'aucun résultat publié'}</span></button>` }).join('');
-  const best = L[0], worst = L.at(-1), per = { d: 'aujourd\'hui', w: 'sur une semaine', m: 'sur un mois' }[SP];
-  $('secSum').innerHTML = `${SZ === 'EU' ? 'En Europe' : 'Aux États-Unis'}, ${per}, le secteur qui va le mieux est <b class="up">${esc(best.n)}</b> (${best[SP] >= 0 ? '+' : ''}${fx(best[SP], 1)} %) et celui qui va le moins bien est <b class="dn">${esc(worst.n)}</b> (${worst[SP] >= 0 ? '+' : ''}${fx(worst[SP], 1)} %).`;
+  const C = (DB.companies?.items || []).filter(c => SZ === 'all' || (SZ === 'US' ? /Nasdaq|NYSE/.test(c.place) : !/Nasdaq|NYSE/.test(c.place)));
+  if(!C.length){ $('secGrid').innerHTML = '<span class="load" style="padding:12px;display:block">Chargement des actions…</span>'; drawEarn(); return }
+  const V = await Promise.all(C.map(async c => ({ c, v: await coChange(c), k: coSec(c) })));
+  const G = {}; V.filter(x => x.v != null).forEach(x => (G[x.k] ||= []).push(x));
+  const S = Object.entries(G).map(([k, L]) => ({ k, L: L.sort((a, b) => b.v - a.v), avg: L.reduce((s, x) => s + x.v, 0) / L.length })).sort((a, b) => b.avg - a.avg);
+  const mx = Math.max(2, ...V.map(x => Math.abs(x.v ?? 0)));
+  const col = v => v >= 0 ? `rgba(34,211,143,${(.1 + Math.min(1, Math.abs(v) / mx) * .55).toFixed(2)})` : `rgba(255,90,106,${(.1 + Math.min(1, Math.abs(v) / mx) * .55).toFixed(2)})`;
+  const per = { d: 'aujourd\'hui', w: 'sur une semaine', m: 'sur un mois' }[SP];
+  $('secAt').textContent = DB.companies ? `cours différés · ${ago(DB.companies.updated)}` : '';
+  if(S.length) $('secSum').innerHTML = `${per.charAt(0).toUpperCase() + per.slice(1)}, le secteur qui va le mieux est <b class="up">${esc(SNAME[S[0].k])}</b> (${S[0].avg >= 0 ? '+' : ''}${fx(S[0].avg, 1)} % en moyenne) et le moins bon est <b class="dn">${esc(SNAME[S.at(-1).k])}</b> (${S.at(-1).avg >= 0 ? '+' : ''}${fx(S.at(-1).avg, 1)} %).`;
+  $('secGrid').innerHTML = S.map(g => `<div class="sgp"><div class="sgh"><b>${esc(SNAME[g.k])}</b><span class="${g.avg >= 0 ? 'up' : 'dn'}">${g.avg >= 0 ? '+' : ''}${fx(g.avg, 2)} %</span></div><div class="sgt">${g.L.map(x => `<button type="button" class="stk" data-s="${esc(x.c.s)}" style="background:${col(x.v)}" title="${esc(x.c.name)}"><b>${esc(x.c.short)}</b><span>${x.v >= 0 ? '+' : ''}${fx(x.v, 2)} %</span></button>`).join('')}</div></div>`).join('');
   drawEarn();
 }
 function drawEarn(){
@@ -2809,9 +2823,9 @@ function drawEarn(){
   const N = (DB.companies?.items || []).filter(c => c.nextEarn && new Date(c.nextEarn) > Date.now() - 864e5).sort((a, b) => new Date(a.nextEarn) - new Date(b.nextEarn)).slice(0, 10);
   $('earnNext').innerHTML = N.map(c => `<button type="button" class="en" data-s="${esc(c.s)}"><span>${dateFr(c.nextEarn, { day: 'numeric', month: 'short' })}</span><b>${esc(c.short)}</b><small>${esc(SNAME[YSEC[c.sector]] || '')}</small></button>`).join('') || '<span class="load">Pas de date connue.</span>';
 }
-$('secZone').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SZ = b.dataset.k; store.set('secZone', SZ); drawSectors() } });
+$('secZone').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SZ = b.dataset.k; store.set('secZone2', SZ); drawSectors() } });
 $('secPer').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SP = b.dataset.k; store.set('secPer', SP); drawSectors() } });
-$('secGrid').addEventListener('click', e => { const b = e.target.closest('.sec'); if(b){ SSEL = SSEL === b.dataset.k ? null : b.dataset.k; drawSectors() } });
+$('secGrid').addEventListener('click', e => { const b = e.target.closest('.stk'); if(b){ fiche = b.dataset.s; store.set('fsym2', fiche); drawFiche(); $('coFiche').firstElementChild?.scrollIntoView({ behavior: 'smooth' }) } });
 $('earnClr').addEventListener('click', () => { SSEL = null; drawSectors() });
 $('earnNext').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b){ fiche = b.dataset.s; store.set('fsym2', fiche); drawFiche(); $('coFiche').firstElementChild?.scrollIntoView({ behavior: 'smooth' }) } });
 
