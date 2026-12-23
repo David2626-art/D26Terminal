@@ -307,6 +307,7 @@ tr.click{cursor:pointer}
 .gauge .gz.on{opacity:1;transform:scale(1.12);stroke-width:22;filter:drop-shadow(0 0 8px currentColor)}
 #gzPop{position:fixed;z-index:500;width:290px;pointer-events:none}
 #gzPop .gzb{background:var(--panel2);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mlx{font-size:13px;color:var(--mute);line-height:1.45;margin:0 0 8px}
 .gzb{margin-top:0;max-width:290px;border:1px solid;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.45;text-align:left;animation:gzin .3s ease}
 .gzb div{margin-top:4px;color:var(--ink)}
 @keyframes gzin{from{opacity:0;transform:translateY(-6px) scale(.96)}}
@@ -755,7 +756,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
     <div class="card" data-id="news"><h3><span class="t">En direct <button type="button" class="info" data-tip="Le fil de l'actualité minute par minute. « Actus » : les dernières nouvelles. « Chiffres » : les statistiques économiques qui viennent de sortir, en vert si meilleures que prévu. « Variations » : les actifs qui bougent le plus aujourd'hui." aria-label="Explication">?</button></span><span class="seg" id="sqTabs"></span></h3><div class="sq vin" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
     <div class="card" data-id="risk"><h3><span class="t">Humeur des marchés <button type="button" class="info" data-tip="Un indice de 0 à 100 calculé à partir des actions, de la peur (VIX), du cuivre face à l'or et de l'AUD/JPY. Bas = les investisseurs ont peur et se protègent. Haut = ils prennent des risques et achètent. La courbe montre son évolution sur 6 mois." aria-label="Explication">?</button></span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>0 = peur · 50 = neutre · 100 = appétit pour le risque</span></div></div></div></div>
     <div class="card" data-id="bias"><h3><span class="t">Biais par devise <button type="button" class="info" data-tip="Une note de −100 à +100 pour chaque devise, basée sur l'économie de son pays : taux de la banque centrale, inflation, croissance, emploi, chiffres meilleurs ou pires que prévu. Positif = l'économie soutient la devise. Clique sur une devise pour le détail." aria-label="Explication">?</button></span><a href="#heat">Heatmap</a></h3><div class="body" id="vBias"><span class="load">Calcul…</span></div></div>
-    <div class="card" data-id="ml"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="mlTitle">Force des devises</span> <button type="button" class="info" data-tip="Compare l'évolution de plusieurs actifs sur la période choisie. Les courbes qui montent ont gagné le plus. Passe la souris sur le graphique pour voir les valeurs à une date." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="seg" id="mlTabs"></span><span class="seg" id="mlPer"></span></span></h3><div class="body"><svg id="mlSvg" class="ml" viewBox="0 0 700 280"></svg></div></div>
+    <div class="card" data-id="ml"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="mlTitle">Force des devises</span> <button type="button" class="info" data-tip="Choisis un onglet : force des devises, taux d'intérêt des banques centrales, matières premières ou Bourses. La phrase sous les onglets explique comment lire le graphique. Passe la souris dessus pour voir les valeurs à une date." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="seg" id="mlTabs"></span><span class="seg" id="mlPer"></span></span></h3><div class="body"><div class="mlx" id="mlExp"></div><svg id="mlSvg" class="ml" viewBox="0 0 700 280"></svg></div></div>
     <div class="card" data-id="cot"><h3><span class="t">Positionnement COT <button type="button" class="info" data-tip="Chaque semaine, l'autorité américaine des marchés publie ce que les grands fonds spéculatifs ont acheté ou vendu sur les marchés à terme. Le chiffre de droite : leur position nette (en milliers de contrats). Au milieu : le changement sur la semaine. Barre : où se situe leur position par rapport à l'année écoulée." aria-label="Explication">?</button></span><a href="#pos">Détail</a></h3><div class="body" id="vCot"><span class="load">Chargement…</span></div></div>
     <div class="card" data-id="cb"><h3><span class="t">Banques centrales</span><a href="#banques">Détail</a></h3><div class="scroll"><table class="cbt" id="vCb"></table></div></div>
   </div>
@@ -2497,11 +2498,18 @@ $('sqList').addEventListener('click', e => { const r = e.target.closest('[data-s
 
 // ---------- graphique multi-courbes ----------
 let mlTab = 'fx', mlPer = 21;
-const ML = { fx:['Force des devises', '%'], rates:['Taux américains', 'niveau'], comm:['Matières premières', '%'], idx:['Indices boursiers', '%'] };
+const ML = { fx:['Force des devises', '%'], rates:['Taux d\'intérêt des banques centrales', 'niveau'], comm:['Matières premières', '%'], idx:['Bourses mondiales', '%'] };
+const MLEXP = {
+  fx: 'Quelle devise s\'est le plus renforcée face aux autres sur la période. La courbe la plus haute = la devise la plus forte, la plus basse = la plus faible.',
+  rates: 'Le taux d\'intérêt fixé par la banque centrale de chaque grande devise (Fed pour le dollar, BCE pour l\'euro, Banque d\'Angleterre pour la livre…). Plus il est haut, plus emprunter coûte cher dans cette monnaie, et plus elle attire en général les investisseurs.',
+  comm: 'De combien chaque matière première a monté ou baissé (en %) depuis le début de la période.',
+  idx: 'De combien chaque grande Bourse a monté ou baissé (en %) depuis le début de la période.'
+};
+const MLRATE = [[['CB_US','DFEDTARU'],'Dollar US','USD'],[['CB_XM','ECBDFR'],'Euro','EUR'],[['CB_GB'],'Livre','GBP'],[['CB_JP'],'Yen','JPY'],[['CB_CH'],'Franc suisse','CHF'],[['CB_CA'],'Dollar canadien','CAD'],[['CB_AU'],'Dollar australien','AUD'],[['CB_NZ'],'Dollar néo-zélandais','NZD']];
 const MLCOL = [SKIN.a,'#22d38f','#ff5a6a','#2b8cff','#c084fc','#36e0c2','#ff9a5a','#e8f0f6','#9be15d','#f472b6'];
-$('mlTabs').innerHTML = [['fx','Devises'],['rates','Taux'],['comm','Matières'],['idx','Indices']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
-$('mlPer').innerHTML = [[21,'1 M'],[63,'3 M'],[126,'6 M']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
-$('mlTabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ mlTab = b.dataset.k; drawML() } });
+$('mlTabs').innerHTML = [['fx','Devises'],['rates','Taux d\'intérêt'],['comm','Matières premières'],['idx','Bourses']].map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('');
+const mlPerBtns = () => { $('mlPer').innerHTML = (mlTab === 'rates' ? [[21,'1 an'],[63,'3 ans'],[126,'5 ans']] : [[21,'1 mois'],[63,'3 mois'],[126,'6 mois']]).map(([k,l]) => `<button data-k="${k}">${l}</button>`).join('') }; mlPerBtns();
+$('mlTabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ mlTab = b.dataset.k; mlPerBtns(); drawML() } });
 $('mlPer').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ mlPer = +b.dataset.k; drawML() } });
 async function mlSeries(){
   if(mlTab === 'fx'){
@@ -2510,14 +2518,24 @@ async function mlSeries(){
     const ch = CUR.map(c => FX.dates.slice(k0).map((d, i) => (FX.v[c][k0 + i] / FX.v[c][k0] - 1) * 100));
     return CUR.map((c, ci) => [c, FX.dates.slice(k0).map((d, i) => [d, ch[ci][i] - ch.reduce((s, a) => s + a[i], 0) / CUR.length])]);
   }
-  const L = { rates:[['^IRX','3 mois'],['^FVX','5 ans'],['^TNX','10 ans'],['^TYX','30 ans']], comm:[['GC=F','Or'],['SI=F','Argent'],['HG=F','Cuivre'],['CL=F','WTI'],['BZ=F','Brent'],['NG=F','Gaz']], idx:[['^GSPC','S&P 500'],['^IXIC','Nasdaq'],['^FCHI','CAC 40'],['^GDAXI','DAX'],['^STOXX50E','Stoxx 50'],['^FTSE','FTSE'],['^N225','Nikkei'],['^HSI','Hang Seng']] }[mlTab];
+  if(mlTab === 'rates'){
+    const yrs = { 21: 1, 63: 3, 126: 5 }[mlPer] || 1, t0 = Date.now() - yrs * 365.25 * 864e5, grid = [];
+    for(let t = t0; t <= Date.now(); t += 7 * 864e5) grid.push(new Date(t).toISOString().slice(0, 10));
+    grid.push(new Date().toISOString().slice(0, 10));
+    const cur = c => { const b = (DB.banks?.banks || []).find(x => x.cur === c); const m = b?.rate && String(b.rate).match(/-?[\d.]+(?!.*\d)/); return m ? +m[0] : null };
+    return MLRATE.map(([ids, n, c]) => { const id = ids.find(i => DB.recession?.series?.[i]?.rows?.length); const R = id ? DB.recession.series[id].rows.slice() : []; if(!R.length) return null;
+      const now = cur(c); if(now != null) R.push([new Date().toISOString().slice(0, 10), now]);
+      let k = 0, last = null; const pts = grid.map(d => { while(k < R.length && R[k][0] <= d){ last = R[k][1]; k++ } return [d, last] }).filter(p => p[1] != null);
+      return pts.length ? [n, pts] : null }).filter(Boolean);
+  }
+  const L = { rates:[], comm:[['GC=F','Or'],['SI=F','Argent'],['HG=F','Cuivre'],['CL=F','WTI'],['BZ=F','Brent'],['NG=F','Gaz']], idx:[['^GSPC','S&P 500'],['^IXIC','Nasdaq'],['^FCHI','CAC 40'],['^GDAXI','DAX'],['^STOXX50E','Stoxx 50'],['^FTSE','FTSE'],['^N225','Nikkei'],['^HSI','Hang Seng']] }[mlTab];
   const H = await Promise.all(L.map(([s]) => hist(s)));
   return L.map(([s, n], i) => { const r = H[i].slice(-mlPer - 1); if(!r.length) return null; return [n, r.map(x => [x[0], mlTab === 'rates' ? x[4] : (x[4] / r[0][4] - 1) * 100])] }).filter(Boolean);
 }
 async function drawML(){
   document.querySelectorAll('#mlTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === mlTab));
   document.querySelectorAll('#mlPer button').forEach(b => b.classList.toggle('on', +b.dataset.k === mlPer));
-  $('mlTitle').textContent = ML[mlTab][0];
+  $('mlTitle').textContent = ML[mlTab][0]; if($('mlExp')) $('mlExp').textContent = MLEXP[mlTab];
   const S = await mlSeries(); if(!S.length){ $('mlSvg').setAttribute('viewBox','0 0 700 280'); $('mlSvg').innerHTML = '<text x="350" y="140" fill="#7f93a6" text-anchor="middle" font-size="13">Données indisponibles pour l\'instant</text>'; return }
   const W = Math.max(360, $('mlSvg').clientWidth || 700), H = 280, PL = 40, PR = 122, PT = 10, PB = 22; $('mlSvg').setAttribute('viewBox', `0 0 ${W} ${H}`);
   const all = S.flatMap(s => s[1].map(p => p[1])), mn = Math.min(...all), mx = Math.max(...all), rg = (mx - mn) || 1;
