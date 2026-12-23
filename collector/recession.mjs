@@ -13,7 +13,15 @@ const SERIES = [
   ['FEDFUNDS', 'Taux directeur de la Fed', 'm'],
   ['DGS10', 'Taux US 10 ans', 'w'],
   ['ICSA', 'Inscriptions hebdomadaires au chômage', 'w'],
-  ['RECPROUSM156N', 'Probabilité de récession (modèle Chauvet-Piger)', 'm']
+  ['RECPROUSM156N', 'Probabilité de récession (modèle Chauvet-Piger)', 'm'],
+  ['DFEDTARU', 'Taux directeur Fed (haut de fourchette)', 'w'],
+  ['ECBDFR', 'Taux de dépôt BCE', 'w'],
+  ['IRSTCB01GBM156N', 'Taux directeur Banque d\'Angleterre', 'm'],
+  ['IRSTCB01JPM156N', 'Taux directeur Banque du Japon', 'm'],
+  ['IRSTCB01CHM156N', 'Taux directeur Banque nationale suisse', 'm'],
+  ['IRSTCB01CAM156N', 'Taux directeur Banque du Canada', 'm'],
+  ['IRSTCB01AUM156N', 'Taux directeur Banque de réserve d\'Australie', 'm'],
+  ['IRSTCB01NZM156N', 'Taux directeur Banque de réserve de Nouvelle-Zélande', 'm']
 ];
 
 async function fred(id) {
