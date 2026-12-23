@@ -15,13 +15,7 @@ const SERIES = [
   ['ICSA', 'Inscriptions hebdomadaires au chômage', 'w'],
   ['RECPROUSM156N', 'Probabilité de récession (modèle Chauvet-Piger)', 'm'],
   ['DFEDTARU', 'Taux directeur Fed (haut de fourchette)', 'w'],
-  ['ECBDFR', 'Taux de dépôt BCE', 'w'],
-  ['IRSTCB01GBM156N', 'Taux directeur Banque d\'Angleterre', 'm'],
-  ['IRSTCB01JPM156N', 'Taux directeur Banque du Japon', 'm'],
-  ['IRSTCB01CHM156N', 'Taux directeur Banque nationale suisse', 'm'],
-  ['IRSTCB01CAM156N', 'Taux directeur Banque du Canada', 'm'],
-  ['IRSTCB01AUM156N', 'Taux directeur Banque de réserve d\'Australie', 'm'],
-  ['IRSTCB01NZM156N', 'Taux directeur Banque de réserve de Nouvelle-Zélande', 'm']
+  ['ECBDFR', 'Taux de dépôt BCE', 'w']
 ];
 
 async function fred(id) {
@@ -37,6 +31,29 @@ function weekly(rows) {
   return out;
 }
 
+// Taux directeurs de toutes les grandes banques centrales : Banque des règlements internationaux (BRI), source officielle et gratuite
+async function bisPolicy(log) {
+  const areas = 'US+XM+GB+JP+CH+CA+AU+NZ', urls = [
+    `https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.${areas}?startPeriod=2010-01&format=csv`,
+    `https://stats.bis.org/api/v1/data/WS_CBPOL/M.${areas}?startPeriod=2010-01&format=csv`,
+    `https://stats.bis.org/api/v1/data/BIS,WS_CBPOL,1.0/M.${areas}/all?startPeriod=2010-01&format=csv`
+  ];
+  for (const u of urls) {
+    try {
+      const csv = await get(u, { timeout: 30000, headers: { 'User-Agent': 'Mozilla/5.0 D26Terminal', Accept: 'text/csv' } });
+      const lines = csv.trim().split(/\r?\n/), head = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+      const ia = head.findIndex(h => /REF_AREA/i.test(h)), it = head.findIndex(h => /TIME_PERIOD/i.test(h)), iv = head.findIndex(h => /OBS_VALUE/i.test(h));
+      if (ia < 0 || it < 0 || iv < 0) throw new Error('colonnes absentes');
+      const out = {};
+      lines.slice(1).forEach(l => { const c = l.split(',').map(x => x.replace(/"/g, '').trim()); const a = c[ia].split(':')[0], v = +c[iv]; if (!isFinite(v) || c[iv] === '') return; (out[a] ||= []).push([c[it].length === 7 ? c[it] + '-01' : c[it], v]); });
+      if (Object.keys(out).length < 4) throw new Error('trop peu de pays');
+      Object.values(out).forEach(r => r.sort((x, y) => x[0] < y[0] ? -1 : 1));
+      return out;
+    } catch (e) { log(`BRI : échec ${u.split('?')[0].slice(-40)} (${e.message})`); }
+  }
+  return null;
+}
+
 export async function recession(log) {
   const prev = await readJSON('recession.json', { series: {} });
   const series = { ...prev.series }, errs = [];
@@ -44,6 +61,9 @@ export async function recession(log) {
     try { let r = await fred(id); if (f === 'w') r = weekly(r); series[id] = { name, src: 'FRED', rows: r.map(([d, v]) => [d, +v.toFixed(3)]) }; }
     catch (e) { errs.push(id); }
   }
+  const bis = await bisPolicy(log);
+  if (bis) Object.entries(bis).forEach(([a, rows]) => { series['CB_' + a] = { name: 'Taux directeur ' + a, src: 'BRI', rows }; });
+  else errs.push('BRI');
   try {
     const c = await chart('^GSPC', 'max', '1mo'); const ts = c.timestamp || [], q = c.indicators?.quote?.[0] || {};
     const rows = ts.map((t, i) => [new Date(t * 1000).toISOString().slice(0, 10), q.close?.[i]]).filter(r => r[1] != null).map(r => [r[0], +r[1].toFixed(2)]);
