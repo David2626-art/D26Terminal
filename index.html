@@ -721,6 +721,11 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .vaddpop{position:fixed;z-index:300;right:24px;top:120px;width:280px;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .vaddpop button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}
 .vaddpop button:hover{background:rgba(var(--accRGB),.12)}
+.es{display:block;padding:10px 14px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;align-items:start}
+.es:hover{background:rgba(var(--accRGB),.05)}
+.est{display:inline-block;font:700 10px Inter;text-transform:uppercase;letter-spacing:.04em;border:1px solid;border-radius:5px;padding:2px 5px;margin:0 6px 4px 0;vertical-align:1px}
+.es b{font-weight:500;font-size:13.5px;line-height:1.4}.es small{display:block;color:var(--dim);font-size:11.5px;margin-top:3px}.esn{color:var(--acc)}
+.esnext{padding:9px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 .td{display:grid;grid-template-columns:46px 40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
 .td time{font:600 12px "JetBrains Mono",monospace}
 .td .nm b{font-weight:600}.td .nm small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
@@ -746,7 +751,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
   <div class="ph" style="margin-bottom:12px"><div><h1>Vue d'ensemble</h1><p style="margin:2px 0 0;font-size:12.5px;color:var(--dim)">Attrape un bloc par son titre pour le déplacer · tire son coin pour la taille · × pour le retirer</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
   <div class="vaddpop" id="vAddPop" hidden></div>
   <div class="vgrid" id="vGrid">
-    <div class="card" data-id="today"><h3><span class="t">À suivre aujourd'hui <button type="button" class="info" data-tip="Les annonces importantes du jour : chiffres économiques (inflation, emploi, croissance…), décisions et discours des banques centrales. Heures de Paris. Le résultat s'affiche dès sa publication, en vert s'il est meilleur que prévu pour la devise. Source : calendrier officiel Econoday, vérifié toutes les 15 minutes." aria-label="Explication">?</button></span><span id="todayAt"></span></h3><div class="vin" id="vToday"><span class="load" style="padding:12px;display:block">Chargement…</span></div></div>
+    <div class="card" data-id="today"><h3><span class="t">L'essentiel du jour <button type="button" class="info" data-tip="Les infos les plus importantes des dernières 24 h, tous sujets : économie, géopolitique, banques centrales, entreprises, marchés. Une info est jugée importante quand plusieurs médias sérieux en parlent en même temps, quand elle vient de Bloomberg, d'une banque centrale ou d'un grand média, et quand elle est récente. Les articles sur le même sujet sont regroupés. Clique pour lire." aria-label="Explication">?</button></span><span id="todayAt"></span></h3><div class="vin" id="vToday"><span class="load" style="padding:12px;display:block">Chargement…</span></div></div>
     <div class="card" data-id="news"><h3><span class="t">En direct <button type="button" class="info" data-tip="Le fil de l'actualité minute par minute. « Actus » : les dernières nouvelles. « Chiffres » : les statistiques économiques qui viennent de sortir, en vert si meilleures que prévu. « Variations » : les actifs qui bougent le plus aujourd'hui." aria-label="Explication">?</button></span><span class="seg" id="sqTabs"></span></h3><div class="sq vin" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
     <div class="card" data-id="risk"><h3><span class="t">Humeur des marchés <button type="button" class="info" data-tip="Un indice de 0 à 100 calculé à partir des actions, de la peur (VIX), du cuivre face à l'or et de l'AUD/JPY. Bas = les investisseurs ont peur et se protègent. Haut = ils prennent des risques et achètent. La courbe montre son évolution sur 6 mois." aria-label="Explication">?</button></span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>0 = peur · 50 = neutre · 100 = appétit pour le risque</span></div></div></div></div>
     <div class="card" data-id="bias"><h3><span class="t">Biais par devise <button type="button" class="info" data-tip="Une note de −100 à +100 pour chaque devise, basée sur l'économie de son pays : taux de la banque centrale, inflation, croissance, emploi, chiffres meilleurs ou pires que prévu. Positif = l'économie soutient la devise. Clique sur une devise pour le détail." aria-label="Explication">?</button></span><a href="#heat">Heatmap</a></h3><div class="body" id="vBias"><span class="load">Calcul…</span></div></div>
@@ -2616,27 +2621,50 @@ function drawVCb(){
   $('vCb').innerHTML = '<thead><tr><th>Banque</th><th>Taux</th><th>Dernière décision</th><th>Prochaine</th><th>Marché</th></tr></thead><tbody>' + L.map(b => `<tr><td><span class="flag">${esc(b.c)}</span>${esc(b.short || b.n)}</td><td>${esc(b.rate)}</td><td style="font-family:Inter"><span class="${b.last.t==='h'?'dn':b.last.t==='c'?'up':''}">${esc(b.last.x)}</span></td><td>${b.next ? dateFr(b.next) : '—'}</td><td style="font-family:Inter">${b.prob ? `<b style="color:${b.prob.parts[0][2]}">${b.prob.parts[0][1]} %</b> ${esc(b.prob.parts[0][0])}` : '<span style="color:var(--dim)">—</span>'}</td></tr>`).join('') + '</tbody>';
 }
 
-// ---------- Vue d'ensemble : « À suivre aujourd'hui » ----------
-function drawToday(){
-  const now = Date.now(), d0 = new Date(); d0.setHours(0,0,0,0); const d1 = +d0 + 864e5;
-  let L = EVENTS.filter(e => e.t && +new Date(e.t) >= +d0 && +new Date(e.t) < d1 && (e.imp >= 3 || e.kind === 'cb' && e.imp >= 2)).sort((a, b) => new Date(a.t) - new Date(b.t));
-  let title = '';
-  if(!L.length){ const nx = EVENTS.filter(e => e.t && +new Date(e.t) >= d1 && e.imp >= 3).sort((a, b) => new Date(a.t) - new Date(b.t)); if(nx.length){ const day = new Date(nx[0].t).toDateString(); L = nx.filter(e => new Date(e.t).toDateString() === day); title = `Rien d'important aujourd'hui. Prochaines annonces : ${new Date(nx[0].t).toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'})}` } }
-  const nextI = L.findIndex(e => +new Date(e.t) > now);
-  $('todayAt').textContent = DB.calendar ? 'vérifié ' + ago(DB.calendar.updated) : '';
-  $('vToday').innerHTML = (title ? `<div style="padding:10px 12px;font-size:12.5px;color:var(--mute)">${esc(title)}</div>` : '') + (L.map((e, i) => {
-    const t = new Date(e.t), r = e.rows[0], a = r ? (r.actual ?? actuals[r.k]) : null, s = r && a != null && r.fc != null ? (a - r.fc) * r.up : null;
-    const left = +t - now, when = left > 0 ? (left < 36e5 ? `dans ${Math.max(1, Math.round(left/6e4))} min` : `dans ${Math.floor(left/36e5)} h ${String(Math.round(left%36e5/6e4)).padStart(2,'0')}`) : '';
-    const res = !r ? (left <= 0 ? '<small style="color:var(--mute)">terminé</small>' : `<small style="color:var(--acc)">${when}</small>`)
-      : a != null ? `<b class="${s>0?'up':s<0?'dn':''}">${fmtN(a, r.u)}</b><br><small style="color:var(--mute)">prévu ${fmtN(r.fc, r.u)}</small>`
-      : left > 0 ? `<small style="color:var(--acc)">${when}</small><br><small style="color:var(--mute)">prévu ${fmtN(r.fc, r.u)}</small>` : '<small style="color:var(--warn)">en attente</small>';
-    return `<div class="td ${left <= 0 ? 'past' : ''} ${i === nextI ? 'next' : ''}"><time>${t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time><span class="flag">${esc(e.cur || e.cc || '')}</span><span class="nm"><b><i class="dot" style="background:${e.imp>=3?'var(--dn)':'var(--warn)'}"></i>${esc(e.name)}</b>${r && r.prev != null ? `<small>précédent ${fmtN(r.prev, r.u)}</small>` : ''}</span><span class="rs">${res}</span></div>`;
-  }).join('') || '<span class="load" style="padding:12px;display:block">Aucune annonce importante prévue.</span>');
+// ---------- Vue d'ensemble : « L'essentiel du jour » (les infos importantes, tous sujets) ----------
+const ETYPE = [
+  ['bc', 'Banque centrale', '#c084fc', /\bfed\b|r[ée]serve f[ée]d[ée]rale|federal reserve|powell|\bbce\b|\becb\b|lagarde|banque centrale|central bank|taux directeur|rate cut|rate hike|baisse des taux|hausse des taux|\bboj\b|\bboe\b|banque du japon|banque d'angleterre/i],
+  ['geo', 'Géopolitique', '#ff9a5a', /guerre|\bwar\b|ukraine|russie|russia|poutine|putin|chine|china|taïwan|taiwan|iran|isra[eë]l|gaza|liban|otan|nato|sanction|missile|attaque|attack|frappe|strike|troupes|cessez-le-feu|ceasefire|élection|election|trump|maison blanche|white house|droits de douane|tariff|tarif douanier|g[ée]opolit|coup d'état|diplomat|sommet|summit|corée du nord|venezuela|syrie|mer rouge|houthi/i],
+  ['macro', 'Économie', '#5b8cff', /inflation|\bcpi\b|\bpib\b|\bgdp\b|croissance|growth|r[ée]cession|recession|ch[ôo]mage|unemployment|emploi|jobs|payroll|consommation|consumer|d[ée]ficit|dette publique|debt|budget|pmi|industrial production|production industrielle|salaires|wages|prix [àa] la consommation|commerce ext[ée]rieur|trade balance|immobilier|housing/i],
+  ['co', 'Entreprise', '#22d38f', /r[ée]sultats|earnings|chiffre d'affaires|revenue|b[ée]n[ée]fice|profit|rachat|acquisition|acquire|merger|fusion|introduction en bourse|\bipo\b|licenci|layoff|pdg|\bceo\b|guidance|pr[ée]visions|plainte|amende|fine\b|antitrust/i],
+  ['mk', 'Marchés', '#d6ae4f', /.*/]
+];
+const ESTOP = new Set('les des une pour dans avec sur par aux est sont plus que qui ses son leur cette comme mais apr\u00e8s avant selon alors entre the and for with from that this into over after amid says said will have has its are was were been more than about what when could would their they new nouveau nouvelle face contre vers sous'.split(' '));
+const etoks = t => new Set(norm2s(t).split(' ').filter(w => w.length > 3 && !ESTOP.has(w)));
+const norm2s = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const ETOP = /bloomberg|reuters|banque|fed|bce|boe|financial times|le monde|les [ée]chos|bbc|cnbc/i;
+function essentials(n = 8){
+  const N = (DB.news?.items || []).filter(newsOK).filter(x => Date.now() - new Date(x.t) < 24 * 36e5);
+  const T = N.map(x => ({ x, k: new Set([...etoks(x.title), ...etoks(x.orig)]) }));
+  const C = [];
+  T.forEach(it => {
+    let best = null, bs = 0;
+    for(const c of C){ let sh = 0; it.k.forEach(w => { if(c.k.has(w)) sh++ }); const sc = sh / Math.min(it.k.size, c.k.size || 1); if(sh >= 3 && sc > bs){ bs = sc; best = c } }
+    if(best && bs >= .34){ best.items.push(it.x); it.k.forEach(w => best.k.add(w)) } else C.push({ items: [it.x], k: new Set(it.k) });
+  });
+  return C.map(c => {
+    const srcs = [...new Set(c.items.map(i => i.src.split(' ')[0]))];
+    const lead = c.items.slice().sort((a, b) => (ETOP.test(b.src) - ETOP.test(a.src)) || (new Date(b.t) - new Date(a.t)))[0];
+    const txt = c.items.map(i => (i.orig || '') + ' ' + i.title).join(' ');
+    const ty = ETYPE.find(t => t[3].test(txt));
+    const age = (Date.now() - Math.max(...c.items.map(i => +new Date(i.t)))) / 36e5;
+    const score = srcs.length * 3 + (c.items.some(i => i.hot) ? 2.5 : 0) + (c.items.some(i => ETOP.test(i.src)) ? 1.5 : 0) + (ty[0] === 'mk' ? 0 : 1) + (c.items.some(i => i.cat === 'bc') ? 1 : 0) - age * .12;
+    return { lead, srcs, ty, score, n: c.items.length, t: Math.max(...c.items.map(i => +new Date(i.t))) };
+  }).sort((a, b) => b.score - a.score).slice(0, n);
+}
+function drawToday(){ if(!$('vToday')) return;
+  const L = essentials(8);
+  $('todayAt').textContent = DB.news ? 'vérifié ' + ago(DB.news.updated) : '';
+  const nx = EVENTS.filter(e => e.t && +new Date(e.t) > Date.now() && e.imp >= 3).sort((a, b) => new Date(a.t) - new Date(b.t))[0];
+  $('vToday').innerHTML = (L.map(e => `<a class="es" href="${esc(/^https?:/.test(e.lead.link) ? e.lead.link : '#')}" target="_blank" rel="noopener">
+      <span><span class="est" style="color:${e.ty[2]};border-color:${e.ty[2]}55">${esc(e.ty[1])}</span><b>${esc(e.lead.title)}</b><small>${esc(e.lead.src)}${e.srcs.length > 1 ? ` <span class="esn">+ ${e.srcs.length - 1} autre${e.srcs.length > 2 ? 's' : ''} source${e.srcs.length > 2 ? 's' : ''}</span>` : ''} · ${ago(new Date(e.t).toISOString())}</small></span></a>`).join('')
+    || '<span class="load" style="padding:12px;display:block">Pas encore d\'info importante aujourd\'hui.</span>')
+    + (nx ? `<div class="esnext">Prochaine annonce importante : <b>${esc(nx.name)}</b> ${new Date(nx.t).toDateString() === new Date().toDateString() ? 'à' : 'le ' + dateFr(nx.t, { weekday: 'short', day: 'numeric' }) + ' à'} ${new Date(nx.t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>` : '');
 }
 setInterval(() => { if(built.vue && location.hash === '#vue') drawToday() }, 60000);
 
 // ---------- Vue d'ensemble : disposition libre avec GridStack (glisser, agrandir, retirer, annuler) ----------
-const VNAMES = { today:"À suivre aujourd'hui", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales' };
+const VNAMES = { today:"L'essentiel du jour", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales' };
 const VDEF = [{id:'today',x:0,y:0,w:4,h:2},{id:'risk',x:4,y:0,w:5,h:2},{id:'bias',x:9,y:0,w:3,h:3},{id:'news',x:0,y:2,w:4,h:4},{id:'ml',x:4,y:2,w:5,h:3},{id:'cot',x:9,y:3,w:3,h:4},{id:'cb',x:4,y:5,w:5,h:2}];
 let VHID = store.get('vhidden3', []);
 const VHIST = []; let GS = null; const VEL = {};
