@@ -51,7 +51,16 @@ async function bisPolicy(log) {
       return out;
     } catch (e) { log(`BRI : échec ${u.split('?')[0].slice(-40)} (${e.message})`); }
   }
-  return null;
+  // repli : la même base de la BRI via DBnomics (miroir gratuit)
+  const out = {};
+  for (const a of areas.split('+')) {
+    try {
+      const j = await get(`https://api.db.nomics.world/v22/series/BIS/WS_CBPOL/M.${a}?observations=1&format=json`, { type: 'json', timeout: 25000 });
+      const d = j?.series?.docs?.[0]; if (!d) continue;
+      out[a] = d.period.map((p, i) => [p.length === 7 ? p + '-01' : p, d.value[i]]).filter(r => typeof r[1] === 'number' && r[0] >= '2010');
+    } catch (e) { log(`DBnomics ${a} : ${e.message}`); }
+  }
+  return Object.keys(out).length >= 4 ? out : null;
 }
 
 export async function recession(log) {
