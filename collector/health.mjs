@@ -4,7 +4,7 @@ import { get, readJSON, writeJSON } from './util.mjs';
 const AREAS = ['USA', 'EA20', 'GBR', 'JPN', 'CAN', 'AUS', 'NZL', 'CHE', 'CHN', 'FRA', 'DEU'];
 const FLOW = 'OECD.SDD.STES,DSD_KEI@DF_KEI,4.0';
 // indicateurs gardés (repérés par leur libellé OCDE) : on ignore le reste pour garder un fichier léger
-const KEEP = /gross domestic product|consumer price|unemployment|industrial production|production in industry|retail trade|consumer confidence|business confidence|composite leading|long-term interest|short-term interest|exports|imports|current account|hourly earnings|employment/i;
+const KEEP = /gross domestic product|consumer price|unemployment|industrial production|production of total industry|total industry|production in industry|retail trade|consumer confidence|business confidence|composite leading|long-term interest|short-term interest|exports|imports|current account|hourly earnings|employment/i;
 
 function parseCSV(t) {
   const rows = []; let row = [], cur = '', q = false;
