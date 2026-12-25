@@ -637,6 +637,12 @@ tr.click{cursor:pointer}
 .cal2 tr.r{cursor:pointer}.cal2 tr.r:hover td{background:rgba(var(--accRGB),.05)}
 .cal2 tr.d td{font:700 12px Inter;color:var(--acc);text-align:left;background:rgba(var(--accRGB),.06);padding:8px 14px}
 .cal2 tr.x td{white-space:normal;text-align:left;font:13px/1.5 Inter;color:var(--mute);background:rgba(0,0,0,.18)}
+.calil{font-size:12.5px;color:var(--mute);padding:6px 4px}
+.calst{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--warn);font-size:13px;letter-spacing:1px}
+.calst.on{border-color:var(--acc);background:rgba(var(--accRGB),.1)}
+.calst input{accent-color:var(--acc);margin:0 4px 0 0}
+.cstar{font-size:11px;letter-spacing:1px;margin-right:8px;display:inline-block;min-width:34px}
+.cal2 td.cmin{color:var(--mute)}
 .cal2 .gd{color:var(--up)}.cal2 .bd{color:var(--dn)}.cal2 .w8{color:var(--warn)}
 .cal2 small{color:var(--dim);font:12px Inter}
 @media(max-width:760px){.cal2 .hm{display:none}}
@@ -1442,15 +1448,15 @@ function scenBlock(e){
     ${col('En dessous du min', `${r.lab} < ${fmtN(r.lo, r.u)}`, loG, 'b')}</div>
     <small class="note">Réaction habituelle des marchés, pas une garantie : le contexte peut changer la lecture.</small></div>`;
 }
-let calWeek = 'now', calImp = store.get('calImp2', 2);
+let calWeek = 'now', calImp = 0, CALST = store.get('calStars', [3, 2]);
 function weekOf(t){ const d = new Date(t), w = (d.getUTCDay() + 6) % 7; const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - w)); return m.getTime() }
 let calOpen = null;
 function drawCal(){
   const now = Date.now(), wNow = weekOf(now);
   $('calW').innerHTML = [['past','Passées'],['now','Cette semaine'],['next','Semaine prochaine']].map(([k,l])=>`<button data-w="${k}" class="${k===calWeek?'on':''}">${l}</button>`).join('');
-  $('calI').innerHTML = [[2,'Importants'],[0,'Tout']].map(([k,l])=>`<button data-i="${k}" class="${k===calImp?'on':''}">${l}</button>`).join('');
+  $('calI').innerHTML = '<span class="calil">Importance :</span>' + [3,2,1].map(k => `<label class="calst ${CALST.includes(k)?'on':''}"><input type="checkbox" data-i="${k}" ${CALST.includes(k)?'checked':''}>${'★'.repeat(k)}<span style="opacity:.25">${'★'.repeat(3-k)}</span></label>`).join('');
   const inW = e => { const w = weekOf(e.t); return calWeek === 'now' ? w === wNow : calWeek === 'next' ? w === wNow + 7*864e5 : new Date(e.t) < now - 36e5 && now - new Date(e.t) < 21*864e5 };
-  const list = EVENTS.filter(e => e.t && inW(e) && e.imp >= calImp);
+  const list = EVENTS.filter(e => e.t && inW(e) && CALST.includes(e.imp || 1));
   const curs = ['all', ...['USD','EUR','GBP','JPY','CAD','AUD','NZD','CHF','CNY'].filter(c => list.some(e => e.cur === c))];
   if(!curs.includes(calCur)) calCur = 'all';
   $('calF').innerHTML = curs.map(c=>`<button data-c="${esc(c)}" class="${c===calCur?'on':''}">${c==='all'?'Toutes devises':esc(c)}</button>`).join('');
@@ -1459,22 +1465,22 @@ function drawCal(){
   let day0 = '', h = '';
   L.forEach(e => {
     const d = new Date(e.t), day = d.toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Paris'});
-    if(day !== day0){ h += `<tr class="d"><td colspan="6">${day.charAt(0).toUpperCase()+day.slice(1)}</td></tr>`; day0 = day }
+    if(day !== day0){ h += `<tr class="d"><td colspan="8">${day.charAt(0).toUpperCase()+day.slice(1)}</td></tr>`; day0 = day }
     const r = e.rows[0], a = r ? (r.actual ?? actuals[r.k]) : null, s = r && a != null && r.fc != null ? (a - r.fc) * r.up : null;
     const res = !r ? (d < now ? '<small>publié</small>' : '') : a != null ? `<b class="${s>0?'gd':s<0?'bd':''}">${fmtN(a, r.u)}</b>` : d < now ? '<span class="w8">…</span>' : '';
-    const dot = e.imp >= 3 ? 'var(--dn)' : e.imp === 2 ? 'var(--warn)' : 'var(--dim)';
-    h += `<tr class="r" data-id="${esc(e.id)}"><td>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}</td><td><span class="flag">${esc(e.cur||e.cc||'')}</span></td><td class="n"><i style="background:${dot}"></i>${esc(e.name)}</td>
-      <td>${res}</td><td>${r ? fmtN(r.fc, r.u) : ''}</td><td class="hm">${r ? fmtN(r.prev, r.u) : ''}</td></tr>`;
+    const dot = e.imp >= 3 ? 'var(--dn)' : e.imp === 2 ? 'var(--warn)' : 'var(--dim)', stars = '★'.repeat(e.imp || 1);
+    h += `<tr class="r" data-id="${esc(e.id)}"><td>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}</td><td><span class="flag">${esc(e.cur||e.cc||'')}</span></td><td class="n"><span class="cstar" style="color:${dot}">${stars}</span>${esc(e.name)}</td>
+      <td>${res}</td><td>${r ? fmtN(r.fc, r.u) : ''}</td><td class="hm cmin">${r && r.lo != null ? fmtN(r.lo, r.u) : ''}</td><td class="hm cmin">${r && r.hi != null ? fmtN(r.hi, r.u) : ''}</td><td class="hm">${r ? fmtN(r.prev, r.u) : ''}</td></tr>`;
     if(calOpen === e.id){
       const rows = e.rows.map(x => { const ax = x.actual ?? actuals[x.k]; return `<div>${esc(x.lab)} : <b style="color:var(--ink)">${ax != null ? fmtN(ax, x.u) : '—'}</b> · prévision ${fmtN(x.fc, x.u)}${x.lo != null && x.hi != null ? ` (entre ${fmtN(x.lo, x.u)} et ${fmtN(x.hi, x.u)})` : ''} · précédent ${fmtN(x.prev, x.u)}</div>` }).join('');
-      h += `<tr class="x"><td colspan="6">${e.what ? `<div style="color:var(--ink)">${esc(e.what)}</div>` : ''}${e.why ? `<div>${esc(e.why)}</div>` : ''}${rows ? `<div style="margin-top:8px;font-size:12.5px">${rows}</div>` : ''}<div style="margin-top:6px"><small>${esc(e.org)}${e.src ? ` · <a href="${esc(e.src)}" target="_blank" rel="noopener" style="color:var(--dim)">source</a>` : ''}</small></div></td></tr>`;
+      h += `<tr class="x"><td colspan="8">${e.what ? `<div style="color:var(--ink)">${esc(e.what)}</div>` : ''}${e.why ? `<div>${esc(e.why)}</div>` : ''}${rows ? `<div style="margin-top:8px;font-size:12.5px">${rows}</div>` : ''}<div style="margin-top:6px"><small>${esc(e.org)}${e.src ? ` · <a href="${esc(e.src)}" target="_blank" rel="noopener" style="color:var(--dim)">source</a>` : ''}</small></div></td></tr>`;
     }
   });
-  $('evList').innerHTML = h ? `<div class="scroll"><table class="cal2"><thead><tr><th>Heure</th><th>Devise</th><th>Événement</th><th>Résultat</th><th>Prévision</th><th class="hm">Précédent</th></tr></thead><tbody>${h}</tbody></table></div><div style="padding:10px 14px;font-size:12px;color:var(--dim)"><span style="color:var(--dn)">●</span> fort impact · <span style="color:var(--warn)">●</span> moyen · résultat en <span class="up">vert</span> s'il est meilleur que prévu pour la devise, en <span class="dn">rouge</span> s'il est moins bon</div>` : '<div class="load" style="padding:16px">Rien pour ce filtre.</div>';
+  $('evList').innerHTML = h ? `<div class="scroll"><table class="cal2"><thead><tr><th>Heure</th><th>Devise</th><th>Événement</th><th>Résultat</th><th>Prévision</th><th class="hm">Min</th><th class="hm">Max</th><th class="hm">Précédent</th></tr></thead><tbody>${h}</tbody></table></div><div style="padding:10px 14px;font-size:12px;color:var(--dim)"><span style="color:var(--dn)">★★★</span> fort impact · <span style="color:var(--warn)">★★</span> moyen · ★ faible · Min / Max = la prévision la plus basse et la plus haute des économistes · résultat en <span class="up">vert</span> s'il est meilleur que prévu pour la devise, en <span class="dn">rouge</span> s'il est moins bon</div>` : '<div class="load" style="padding:16px">Rien pour ce filtre.</div>';
 }
 $('evList').addEventListener('click', e => { const r = e.target.closest('tr.r'); if(r){ calOpen = calOpen === r.dataset.id ? null : r.dataset.id; drawCal() } });
 $('calW').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ calWeek = b.dataset.w; drawCal() } });
-$('calI').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ calImp = +b.dataset.i; store.set('calImp2', calImp); drawCal() } });
+$('calI').addEventListener('change', e => { const c = e.target.closest('input[data-i]'); if(!c) return; const k = +c.dataset.i; CALST = c.checked ? [...new Set([...CALST, k])] : CALST.filter(x => x !== k); store.set('calStars', CALST); drawCal() });
 function calTable(L){
   const now = Date.now(); let day0 = '', h = '';
   L.forEach(e => {
