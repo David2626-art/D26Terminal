@@ -71,7 +71,6 @@ function parseWeek(html, monday) {
       if (SKIP.test(name)) return;
       const star = /\bstar\b/.test(div.getAttribute('class') || '') ? 3 : /djstar/.test(div.getAttribute('class') || '') ? 2 : 1;
       const cons = !!div.querySelector('.consensus-img');
-      if (star === 1 && !cons) return;
       const tm = (div.querySelector('.evnt_dt')?.text || '').trim();
       out.push({ cc, name, imp: star, cons, time: tm, day: day.toISOString().slice(0, 10), href: new URL(a.getAttribute('href'), BASE).href });
     });
@@ -128,29 +127,55 @@ export async function calendar(log) {
     await sleep(500);
   }
   let fetched = 0, errors = 0;
-  const events = [];
-  for (const e of found) {
+  const t0 = Date.now();
+  const one = async e => {
     const id = (e.href.match(/fid=(\d+)/) || [])[1] || (e.cc + e.name + e.day);
     const old = cache.get(id);
     const t = old?.t ? Date.parse(old.t) : Date.parse(e.day + 'T12:00:00Z');
     const near = now > t - 30 * 6e4 && now < t + 4 * 36e5;
-    const stale = !old || now - Date.parse(old.fetched || 0) > 6 * 36e5;
+    const stale = !old || now - Date.parse(old.fetched || 0) > (e.imp >= 2 ? 6 : 24) * 36e5;
     const missingActual = old && t < now && old.rows?.some(r => r.actual == null) && now < t + 48 * 36e5;
     let d = old;
-    if (stale || (near && old?.rows?.some(r => r.actual == null)) || missingActual) {
-      try { const p = parseEvent(await get(e.href)); d = { ...p, fetched: new Date().toISOString() }; fetched++; await sleep(350); }
+    if ((stale || (near && old?.rows?.some(r => r.actual == null)) || missingActual) && Date.now() - t0 < 4 * 6e4) {
+      try { const p = parseEvent(await get(e.href)); d = { ...p, fetched: new Date().toISOString() }; fetched++; }
       catch (err) { errors++; if (!old) d = { t: null, rows: [], fetched: null }; }
     }
     const [cur, country] = COUNTRY[e.cc] || ['', e.cc];
-    events.push({ id, cc: e.cc, cur, country, name: e.name, nameFr: frName(e.name), kind: kindOf(e.name), imp: e.imp, cons: e.cons,
-      t: d?.t || null, day: e.day, timeTxt: e.time, period: d?.period || '', rows: d?.rows || [], fetched: d?.fetched || null, src: e.href });
-  }
+    return { id, cc: e.cc, cur, country, name: e.name, nameFr: frName(e.name), kind: kindOf(e.name), imp: e.imp, cons: e.cons,
+      t: d?.t || null, day: e.day, timeTxt: e.time, period: d?.period || '', rows: d?.rows || [], fetched: d?.fetched || null, src: e.href };
+  };
+  // priorité : les plus importants et les plus proches d'abord
+  const order = found.slice().sort((a, b) => b.imp - a.imp || Math.abs(Date.parse(a.day) - now) - Math.abs(Date.parse(b.day) - now));
+  const events = [];
+  for (let i = 0; i < order.length; i += 5) { events.push(...await Promise.all(order.slice(i, i + 5).map(one))); await sleep(150); }
+  // Complément : les annonces que la page Econoday ne contient pas (calendrier ForexFactory, gratuit)
+  let ffAdded = 0;
+  try {
+    const CC = { USD:'US', EUR:'EZ', GBP:'UK', JPY:'JP', CAD:'CA', AUD:'AU', NZD:'NZ', CHF:'CH', CNY:'CN' };
+    const IMP = { High: 3, Medium: 2, Low: 1 };
+    const ff = [];
+    for (const w of ['thisweek', 'nextweek']) { try { const j = await get(`https://nfs.faireconomy.media/ff_calendar_${w}.json`, { type: 'json', timeout: 15000 }); if (Array.isArray(j)) ff.push(...j) } catch {} }
+    for (const f of ff) {
+      const imp = IMP[f.impact], cc = CC[f.country]; if (!imp || !cc) continue;
+      const t = Date.parse(f.date); if (!isFinite(t)) continue;
+      const [cur, country] = COUNTRY[cc] || [f.country, cc];
+      const dup = events.some(e => e.cur === cur && e.t && Math.abs(Date.parse(e.t) - t) <= 20 * 6e4);
+      if (dup) continue;
+      const fc = num(f.forecast || ''), pv = num(f.previous || ''), ac = num(f.actual || '');
+      const id = 'ff:' + cur + ':' + new Date(t).toISOString().slice(0, 16) + ':' + f.title;
+      events.push({ id, cc, cur, country, name: f.title, nameFr: frName(f.title), kind: kindOf(f.title), imp, cons: !!fc,
+        t: new Date(t).toISOString(), day: new Date(t).toISOString().slice(0, 10), timeTxt: '', period: '',
+        rows: (fc || pv || ac) ? [{ label: f.title, u: (fc || pv || ac || {}).u || '', pre: (fc || pv || {}).p || '', prev: pv?.v ?? null, fc: fc?.v ?? null, lo: null, hi: null, actual: ac?.v ?? null, up: upOf(f.title) }] : [],
+        fetched: new Date().toISOString(), src: 'https://www.forexfactory.com/calendar', ff: true });
+      ffAdded++;
+    }
+  } catch (e) { log('ForexFactory : ' + e.message); }
   // Archive : on garde les publications passées des 60 derniers jours (sans doublons)
   const keep = new Map(events.map(e => [e.id, e]));
   for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 75 * 864e5) keep.set(o.id, o);
   const all = [...keep.values()].sort((a, b) => (Date.parse(a.t || a.day) - Date.parse(b.t || b.day)));
-  await writeJSON('calendar.json', { updated: new Date().toISOString(), source: 'Econoday', events: all });
-  log(`calendrier : ${events.length} événements, ${fetched} pages lues, ${errors} erreurs`);
-  if (errors > 5) throw new Error(`${errors} fiches d'événement illisibles`);
+  await writeJSON('calendar.json', { updated: new Date().toISOString(), source: 'Econoday + ForexFactory', events: all });
+  log(`calendrier : ${events.length} événements (dont ${ffAdded} ForexFactory), ${fetched} pages lues, ${errors} erreurs`);
+  if (errors > 15) throw new Error(`${errors} fiches d'événement illisibles`);
   return { count: all.length, note: `${fetched} fiches mises à jour` };
 }
