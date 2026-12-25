@@ -741,6 +741,26 @@ tr.click{cursor:pointer}
 </section>
 <!-- ============ VUE D'ENSEMBLE ============ -->
 <style>
+
+.vhero{display:grid;grid-template-columns:1fr 440px;gap:18px;align-items:start;margin:0 0 14px}@media(max-width:1100px){.vhero{grid-template-columns:1fr}}
+.vlive{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}.vlive i{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up)}
+.vhl h2{font:800 34px/1.15 Inter;letter-spacing:-.02em;margin:8px 0 10px;color:var(--ink)}.vhl h2 .vhdim{color:var(--dim);font-weight:700}
+.vhl p{margin:0;color:var(--dim);font-size:14px;line-height:1.55;max-width:760px}
+.vses{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.vsh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.vsh b{white-space:nowrap;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+#vsNow{font-size:11.5px;color:var(--up);border:1px solid rgba(34,211,143,.35);border-radius:20px;padding:2px 9px;white-space:nowrap}
+.vsr{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;height:18px}.vsr>span{font-size:11.5px;color:var(--dim)}.vsr.on>span{color:var(--ink);font-weight:700}
+.vst{position:relative;height:8px;border-radius:4px;background:rgba(var(--wRGB),.05)}.vst i{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(var(--accRGB),.28)}.vsr.on .vst i{background:var(--acc)}
+.vsnow{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--acc2);border-radius:1px}
+.vsax{height:20px}.vsax .vst{background:none}.vsax em{position:absolute;transform:translateX(-50%);font:10px "JetBrains Mono",monospace;color:var(--dim);font-style:normal;top:0}.vsax .vsnow{display:none}
+.vkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 12px}@media(max-width:1000px){.vkpi{grid-template-columns:1fr 1fr}}
+.vk{display:flex;flex-direction:column;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;transition:border-color .2s}.vk:hover{border-color:rgba(var(--accRGB),.5)}
+.vkl{font-size:12px;color:var(--dim)}.vk b{font:700 22px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vk b i{font:500 13px Inter;color:var(--dim);font-style:normal}.vk small{font-size:12px;color:var(--dim);line-height:1.35}
+.ytiles{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.yt{background:var(--panel2);padding:8px 10px;display:flex;flex-direction:column;gap:1px}.yt>span{font-size:11.5px;color:var(--dim)}.yt b{font:700 17px "JetBrains Mono",monospace}.yt>small{font:11px "JetBrains Mono",monospace}
+.ysub{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.yspr,.ycb{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 12px}.yspr div,.ycb div{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px solid var(--line);padding:3px 0}.yspr b,.ycb b{font:600 12px "JetBrains Mono",monospace}
+.ynote{font-size:10.5px;color:var(--dim);margin-top:10px}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -796,7 +816,10 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .cbt td,.cbt th{padding:7px 10px}
 </style>
 <section class="page" id="p-vue">
-  <div class="ph" style="margin-bottom:12px"><div><h1>Vue d'ensemble</h1><p style="margin:2px 0 0;font-size:12.5px;color:var(--dim)">Attrape un bloc par son titre pour le déplacer · tire son coin pour la taille · × pour le retirer</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
+  <div class="ph" style="margin-bottom:6px"><div><p style="margin:0;font-size:12.5px;color:var(--dim)">Attrape un bloc par son titre pour le déplacer · tire son coin pour la taille · × pour le retirer</p></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
+  <div class="vhero"><div class="vhl"><div class="vlive"><i></i>En direct · résumé du marché · <span id="vhT"></span></div><h2 id="vhTitle">Résumé du marché</h2><p id="vhTxt"></p></div>
+    <div class="vses"><div class="vsh"><b>Sessions de marché</b><span id="vsNow"></span></div><div id="vsBars"></div></div></div>
+  <div class="vkpi" id="vKpi"></div>
   <div class="vaddpop" id="vAddPop" hidden></div>
   <div class="vgrid" id="vGrid">
     <div class="card" data-id="today"><h3><span class="t">L'essentiel du jour <button type="button" class="info" data-tip="Les infos les plus importantes des dernières 24 h, tous sujets : économie, géopolitique, banques centrales, entreprises, marchés. Une info est jugée importante quand plusieurs médias sérieux en parlent en même temps, quand elle vient de Bloomberg, d'une banque centrale ou d'un grand média, et quand elle est récente. Les articles sur le même sujet sont regroupés. Clique pour lire." aria-label="Explication">?</button></span><span id="todayAt"></span></h3><div class="vin" id="vToday"><span class="load" style="padding:12px;display:block">Chargement…</span></div></div>
@@ -805,6 +828,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
     <div class="card" data-id="bias"><h3><span class="t">Biais par devise <button type="button" class="info" data-tip="Une note de −100 à +100 pour chaque devise, basée sur l'économie de son pays : taux de la banque centrale, inflation, croissance, emploi, chiffres meilleurs ou pires que prévu. Positif = l'économie soutient la devise. Clique sur une devise pour le détail." aria-label="Explication">?</button></span><a href="#heat">Heatmap</a></h3><div class="body" id="vBias"><span class="load">Calcul…</span></div></div>
     <div class="card" data-id="ml"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="mlTitle">Force des devises</span> <button type="button" class="info" data-tip="Choisis un graphique tout prêt avec les onglets, ou compose le tien : tape dans la recherche ce que tu veux afficher (S&amp;P 500, rendement US 10 ans, taux de la BCE, chômage, or, une action…), et retire une courbe avec le ×. Le bouton « Récessions » ajoute les récessions américaines en gris. Passe la souris sur le graphique pour lire les valeurs." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><select class="inp mlsel" id="mlTabs" aria-label="Choisir un graphique"></select><span class="seg" id="mlPer"></span></span></h3><div class="body"><div class="mltools" id="mlTools"><div class="mlsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mlQ" autocomplete="off" placeholder="Ajouter une courbe : S&amp;P 500, rendement 10 ans, chômage, or, Nvidia…"></div><button type="button" class="vbtn" id="mlRec">Récessions</button></div><svg id="mlSvg" class="ml" viewBox="0 0 700 280"></svg></div><div class="crsug" id="mlSug" hidden style="position:fixed"></div></div>
     <div class="card" data-id="cot"><h3><span class="t">Positionnement COT <button type="button" class="info" data-tip="Chaque semaine, l'autorité américaine des marchés publie ce que les grands fonds spéculatifs ont acheté ou vendu sur les marchés à terme. Le chiffre de droite : leur position nette (en milliers de contrats). Au milieu : le changement sur la semaine. Barre : où se situe leur position par rapport à l'année écoulée." aria-label="Explication">?</button></span><a href="#pos">Détail</a></h3><div class="body" id="vCot"><span class="load">Chargement…</span></div></div>
+    <div class="card" data-id="yields"><h3><span class="t">Taux à 10 ans <button type="button" class="info" data-tip="Le taux auquel chaque État emprunte sur 10 ans, sa variation, l'écart avec les États-Unis et les taux des banques centrales. Des taux qui montent attirent les capitaux et soutiennent souvent la monnaie." aria-label="Explication">?</button></span></h3><div class="body" id="vY"></div></div>
     <div class="card" data-id="cb"><h3><span class="t">Banques centrales</span><a href="#banques">Détail</a></h3><div class="scroll"><table class="cbt" id="vCb"></table></div></div>
   </div>
 </section>
@@ -2178,7 +2202,7 @@ function applyData(){
   if(built.calc) fillCalc();
   if(built.correl && !CRRES.length) drawCorrel();
   if(built.charts) drawCharts();
-  if(built.graphs) drawGraphs();
+  if(built.graphs) drawGraphs(); if(built.vue){ drawVHero(); drawVYields() }
   if(built.fiche){ drawSectors(); drawFiche() }
 }
 
@@ -2863,9 +2887,79 @@ function drawToday(){ if(!$('vToday')) return;
 }
 setInterval(() => { if(built.vue && location.hash === '#vue') drawToday() }, 60000);
 
+// ---------- Vue d'ensemble : résumé du jour, 4 chiffres clés, sessions ----------
+const CURNAME = { USD:'le dollar', EUR:"l'euro", GBP:'la livre sterling', JPY:'le yen', CHF:'le franc suisse', CAD:'le dollar canadien', AUD:'le dollar australien', NZD:'le dollar néo-zélandais' };
+function dayStrength(){
+  const q = s => MK().find(i => i.s === s)?.ch;
+  const P = { EUR: q('EURUSD=X'), GBP: q('GBPUSD=X'), AUD: q('AUDUSD=X'), NZD: q('NZDUSD=X') };
+  [['JPY','USDJPY=X'],['CHF','USDCHF=X'],['CAD','USDCAD=X']].forEach(([c, s]) => { const v = q(s); P[c] = v == null ? null : -v });
+  P.USD = 0;
+  const L = Object.entries(P).filter(([, v]) => Number.isFinite(v)); if(L.length < 5) return null;
+  const m = L.reduce((a, [, v]) => a + v, 0) / L.length, R = L.map(([c, v]) => [c, v - m]);
+  const mn = Math.min(...R.map(r => r[1])), mx = Math.max(...R.map(r => r[1]));
+  return R.map(([c, r]) => ({ c, r, s: mx === mn ? 50 : Math.round((r - mn) / (mx - mn) * 100) })).sort((a, b) => b.s - a.s);
+}
+const untilTxt = ms => { const m = Math.max(0, Math.round(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return d ? `${d} j ${h} h` : h ? `${h} h ${String(mi).padStart(2, '0')}` : `${mi} min` };
+const tzOff = (tz, d = new Date()) => (Date.parse(d.toLocaleString('en-US', { timeZone: tz })) - Date.parse(d.toLocaleString('en-US', { timeZone: 'UTC' }))) / 36e5;
+const MSESS = [['Sydney','Australia/Sydney',7,16],['Tokyo','Asia/Tokyo',9,18],['Londres','Europe/London',8,17],['New York','America/New_York',8,17]];
+function drawSessions(){
+  if(!$('vsBars')) return;
+  const now = new Date(), here = Intl.DateTimeFormat().resolvedOptions().timeZone, oh = tzOff(here), nowH = (now.getUTCHours() + now.getUTCMinutes() / 60 + oh + 24) % 24;
+  const wd = now.getUTCDay(), uh = now.getUTCHours(), wkend = wd === 6 || (wd === 0 && uh < 22) || (wd === 5 && uh >= 22);
+  const S = MSESS.map(([n, tz, a, b]) => { const off = tzOff(tz), s = ((a - off + oh) % 24 + 24) % 24, e = ((b - off + oh) % 24 + 24) % 24;
+    const open = !wkend && (s < e ? nowH >= s && nowH < e : nowH >= s || nowH < e); let wait = ((s - nowH) % 24 + 24) % 24; return { n, s, e, open, wait } });
+  const seg = (a, b) => `<i style="left:${a / 24 * 100}%;width:${(b - a) / 24 * 100}%"></i>`;
+  $('vsBars').innerHTML = S.map(x => `<div class="vsr${x.open ? ' on' : ''}"><span>${x.n}</span><div class="vst">${x.s < x.e ? seg(x.s, x.e) : seg(x.s, 24) + seg(0, x.e)}</div></div>`).join('') +
+    `<div class="vsr vsax"><span></span><div class="vst">${[0, 6, 12, 18, 24].map(h => `<em style="left:${h / 24 * 100}%">${String(h).padStart(2, '0')}h</em>`).join('')}<b class="vsnow" style="left:${nowH / 24 * 100}%"></b></div></div>`;
+  $('vsBars').querySelectorAll('.vst').forEach((t, i) => { if(i < S.length) t.insertAdjacentHTML('beforeend', `<b class="vsnow" style="left:${nowH / 24 * 100}%"></b>`) });
+  const op = S.filter(x => x.open), nx = S.filter(x => !x.open).sort((a, b) => a.wait - b.wait)[0];
+  $('vsNow').textContent = wkend ? 'Marché des changes fermé (week-end)' : (op.length ? op.map(x => x.n).join(' + ') + ' ouvert' + (op.length > 1 ? 's' : '') : 'Tout est fermé') + (nx && op.length < 2 ? ` · ${nx.n} dans ${untilTxt(nx.wait * 36e5)}` : '');
+}
+async function drawVHero(){
+  if(!$('vhTitle')) return;
+  drawSessions();
+  const st = dayStrength(), mv = MK().filter(i => Number.isFinite(i.ch)).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch))[0];
+  const nx = EVENTS.filter(e => e.t && +new Date(e.t) > Date.now() && e.imp >= 3 && /^(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|CNY)$/.test(e.cur || '')).sort((a, b) => new Date(a.t) - new Date(b.t))[0];
+  const sg = v => (v >= 0 ? '+' : '') + fx(v, 2) + ' %';
+  const R = RISK || await riskIndex().catch(() => null);
+  const top = st?.[0], bot = st?.at(-1);
+  $('vhT').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  $('vhTitle').innerHTML = top ? `<span class="up">${top.c}</span> mène la danse, <span class="vhdim">${bot.c} est à la traîne.</span>` : 'Résumé du marché';
+  $('vhTxt').textContent = [top ? `Aujourd'hui, ${CURNAME[top.c]} est la devise la plus forte et ${CURNAME[bot.c]} la plus faible.` : '',
+    mv ? `Plus gros mouvement : ${mv.name} ${sg(mv.ch)}.` : '', R ? `Humeur des marchés : ${riskLbl(R.now).toLowerCase()} (${Math.round(R.now)}/100).` : '',
+    nx ? `Prochaine annonce importante dans ${untilTxt(new Date(nx.t) - Date.now())}.` : ''].filter(Boolean).join(' ');
+  const card = (href, lab, big, sub) => `<a class="vk" href="${href}"><span class="vkl">${lab}</span><b>${big}</b><small>${sub}</small></a>`;
+  $('vKpi').innerHTML = [
+    card('#heat', 'Plus forte vs plus faible', top ? `<span class="up">${top.c}</span> <i>vs</i> <span class="dn">${bot.c}</span>` : '–', top ? `Force ${top.s} contre ${bot.s} aujourd'hui (sur 100)` : ''),
+    card('#news', 'Plus gros mouvement', mv ? `${esc(mv.name)} <span class="${mv.ch >= 0 ? 'up' : 'dn'}">${sg(mv.ch)}</span>` : '–', mv ? `${fx(mv.price, mv.dp ?? 2)} ${esc(mv.cur || '')} · ${esc(mv.cat)}` : ''),
+    card('#pos', 'Humeur des marchés', R ? `<span style="color:${GCOL[GR.findIndex(([a, b]) => R.now >= a && R.now < b + (b === 100 ? 1 : 0))] || 'var(--ink)'}">${Math.round(R.now)}</span> <i>${esc(riskLbl(R.now))}</i>` : '–', '0 = peur · 100 = confiance'),
+    card('#macro', 'Prochaine annonce importante', nx ? `<span style="color:var(--acc)">${untilTxt(new Date(nx.t) - Date.now())}</span> <i>${esc(nx.cur || '')}</i>` : '–', nx ? esc(nx.nameFr || nx.name) + ' · ' + new Date(nx.t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Rien de prévu cette semaine')
+  ].join('');
+}
+setInterval(() => { if(built.vue && location.hash === '#vue') drawVHero() }, 60000);
+
+// ---------- bloc « Taux à 10 ans » ----------
+const Y10 = [['USD','USA','États-Unis'],['EUR','DEU','Allemagne'],['GBP','GBR','Royaume-Uni'],['JPY','JPN','Japon'],['CHF','CHE','Suisse'],['CAD','CAN','Canada'],['AUD','AUS','Australie'],['NZD','NZL','N.-Zélande']];
+function drawVYields(){
+  if(!$('vY')) return;
+  const ind = HI.find(x => x[0] === 'long');
+  const L = Y10.map(([cur, c, n]) => {
+    if(cur === 'USD'){ const m = MK().find(i => i.name === 'Taux US 10 ans'); if(m) return { cur, n, v: m.price, d: m.price - m.prev, per: 'sur la journée', live: true } }
+    const R = DB.health ? hSeries(c, ind)?.rows : null; if(!R?.length) return { cur, n, v: null };
+    return { cur, n, v: R.at(-1)[1], d: R.length > 1 ? R.at(-1)[1] - R.at(-2)[1] : null, per: 'sur 1 mois', m: R.at(-1)[0] };
+  });
+  const us = L[0].v, bp = v => (v >= 0 ? '+' : '') + fx(v * 100, 0) + ' pb';
+  $('vY').innerHTML = `<div class="ytiles">${L.map(x => `<div class="yt"><span>${esc(x.n)} <small>${x.cur}</small></span><b>${x.v == null ? '–' : fx(x.v, 2) + ' %'}</b>${x.d != null ? `<small class="${x.d >= 0 ? 'up' : 'dn'}">${bp(x.d)} ${x.per}</small>` : ''}</div>`).join('')}</div>
+    ${us != null ? `<div class="ysub">Écart avec les États-Unis <button type="button" class="info" data-tip="La différence de taux à 10 ans entre un pays et les États-Unis. Quand l'écart se réduit en faveur d'un pays, sa monnaie a tendance à monter face au dollar. pb = point de base (100 pb = 1 %)." aria-label="Explication">?</button></div>
+    <div class="yspr">${L.slice(1).filter(x => x.v != null).map(x => { const s = x.v - us; return `<div><span>${x.cur} / USD</span><b class="${s >= 0 ? 'up' : 'dn'}">${bp(s)}</b></div>` }).join('')}</div>` : ''}
+    <div class="ysub">Taux des banques centrales</div>
+    <div class="ycb">${BANKS.filter(b => b.c && b.rate).map(b => `<div><span>${esc(b.c)}</span><b>${esc(String(b.rate).replace(/\s/g, ''))}</b></div>`).join('')}</div>
+    <div class="ynote">États-Unis en direct · autres pays : moyenne du dernier mois (OCDE${L[1].m ? ', ' + new Date(L[1].m).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : ''})</div>`;
+}
+
 // ---------- Vue d'ensemble : disposition libre avec GridStack (glisser, agrandir, retirer, annuler) ----------
-const VNAMES = { today:"L'essentiel du jour", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales' };
-const VDEF = [{id:'today',x:0,y:0,w:4,h:2},{id:'risk',x:4,y:0,w:5,h:2},{id:'bias',x:9,y:0,w:3,h:3},{id:'news',x:0,y:2,w:4,h:4},{id:'ml',x:4,y:2,w:5,h:3},{id:'cot',x:9,y:3,w:3,h:4},{id:'cb',x:4,y:5,w:5,h:2}];
+const VNAMES = { today:"L'essentiel du jour", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales', yields:'Taux à 10 ans' };
+const VDEF = [{id:'today',x:0,y:0,w:4,h:2},{id:'risk',x:4,y:0,w:5,h:2},{id:'bias',x:9,y:0,w:3,h:3},{id:'news',x:0,y:2,w:4,h:4},{id:'ml',x:4,y:2,w:5,h:3},{id:'cot',x:9,y:3,w:3,h:4},{id:'cb',x:4,y:5,w:5,h:2},{id:'yields',x:0,y:6,w:4,h:4}];
 let VHID = store.get('vhidden3', []);
 const VHIST = []; let GS = null; const VEL = {};
 const vNow = () => GS ? GS.save(false).map(n => ({ id:n.id, x:n.x, y:n.y, w:n.w, h:n.h })) : [];
@@ -2935,7 +3029,7 @@ document.addEventListener('click', e => { if(!e.target.closest?.('#vAddPop,#vAdd
 function applyLayout(){ if(!initGrid()) setTimeout(applyLayout, 300) }
 applyLayout();
 
-function drawVue(){ applyLayout(); drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb(); drawML(); drawRisk() }
+function drawVue(){ applyLayout(); drawVHero(); drawVYields(); drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb(); drawML(); drawRisk() }
 
 // ---------- COT ----------
 function drawCot(){
