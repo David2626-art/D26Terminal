@@ -9,6 +9,7 @@ import { cot } from './cot.mjs';
 import { companies } from './companies.mjs';
 import { recession } from './recession.mjs';
 import { sectors } from './sectors.mjs';
+import { health } from './health.mjs';
 
 // every : minutes entre deux collectes ; publication : rythme de publication de la donnée à la source
 export const JOBS = [
@@ -36,6 +37,8 @@ export const JOBS = [
     sources: 'Yahoo Finance', publication: 'Quotidienne' },
   { id: 'sectors', label: 'Secteurs (USA et Europe)', cat: 'Marchés', every: 15, fn: sectors, official: false,
     sources: 'Yahoo Finance (fonds sectoriels SPDR et iShares STOXX Europe 600)', publication: 'En continu pendant les séances' },
+  { id: 'health', label: 'Santé des économies (11 pays)', cat: 'Macro', every: 720, fn: health, official: true,
+    sources: 'OCDE (Key Short-Term Economic Indicators)', publication: 'Mensuelle ou trimestrielle selon l\'indicateur' },
   { id: 'recession', label: 'Indicateurs de récession (courbe des taux, Sahm, crédit…)', cat: 'Macro', every: 720, fn: recession, official: true,
     sources: 'FRED (Réserve fédérale de Saint-Louis), NBER, Yahoo Finance', publication: 'Quotidienne à mensuelle selon la série' },
   { id: 'companies', label: 'Fiches entreprises (124 sociétés, 12 secteurs)', cat: 'Entreprises', every: 360, fn: companies, official: false,
@@ -48,7 +51,7 @@ const status = await readJSON('status.json', { jobs: {} });
 const log = m => console.log(new Date().toISOString().slice(11, 19), m);
 
 // Groupes indépendants lancés en parallèle ; dans un groupe, les collectes s'enchaînent (même fichier)
-const GROUPS = [['news'], ['quotes', 'history'], ['calendar'], ['cbtable', 'kalshi', 'polymarket', 'cbfeeds'], ['rates'], ['macro', 'cot', 'recession'], ['sectors'], ['companies']];
+const GROUPS = [['news'], ['quotes', 'history'], ['calendar'], ['cbtable', 'kalshi', 'polymarket', 'cbfeeds'], ['rates'], ['macro', 'cot', 'recession'], ['health'], ['sectors'], ['companies']];
 const LIMIT = 6 * 60e3;
 async function runJob(j) {
   const st = status.jobs[j.id] || {};
