@@ -593,6 +593,25 @@ tr.click{cursor:pointer}
 .chddb{height:7px;border-radius:9px;background:rgba(var(--wRGB),.07);overflow:hidden}.chddb i{display:block;height:100%;border-radius:9px;margin-left:auto}
 .chleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;margin-top:8px}.chleg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
 .gpbody{height:470px;display:flex;flex-direction:column}
+.lwbox{position:relative;width:100%}.lwbox[hidden]{display:none}
+.lwleg{position:absolute;left:6px;top:2px;z-index:3;display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;max-width:calc(100% - 90px);background:rgba(var(--bgRGB),.72);border-radius:8px;padding:4px 8px}
+.lwd{color:var(--ink);font-weight:700;margin-right:2px}
+.lwi{cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:var(--dim);user-select:none}
+.lwi i{width:9px;height:9px;border-radius:2px;flex:none}.lwi b{color:var(--ink);font:600 12px "JetBrains Mono",monospace}
+.lwi.off{opacity:.35}.lwi.off b{display:none}.lwi u{text-decoration:none;color:var(--dim);margin-left:2px;padding:0 3px;border-radius:4px}.lwi u:hover{background:rgba(var(--wRGB),.1);color:var(--ink)}
+.lwhint{position:absolute;left:52px;bottom:30px;font-size:10.5px;color:var(--dim);opacity:.55;pointer-events:none;z-index:3}
+.hsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--ink);margin:2px 0 10px}.hsub small{font-weight:400;color:var(--dim);font-size:11.5px}
+.hwrap{display:grid;grid-template-columns:1fr 240px;gap:12px}@media(max-width:900px){.hwrap{grid-template-columns:1fr}}
+.hrank{display:flex;flex-direction:column;gap:4px}
+.hrk{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:6px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);font:600 12.5px Inter;cursor:pointer}
+.hrk span{color:var(--dim);font-size:11px}.hrk em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrk small{color:var(--dim);font-weight:500;font-size:10.5px}.hrk b{font:700 13px "JetBrains Mono",monospace}
+.hrk.g b{color:var(--up)}.hrk.o b{color:#f5a524}.hrk.r b{color:var(--dn)}.hrk.on{border-color:var(--acc)}
+.hsum{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.hsum.g{border-color:rgba(34,211,143,.4)}.hsum.o{border-color:rgba(245,165,36,.4)}.hsum.r{border-color:rgba(255,90,106,.4)}
+.hsc{display:flex;align-items:baseline;gap:3px;flex:none;white-space:nowrap}.hsc b{font:800 28px "JetBrains Mono",monospace}.hsc small{color:var(--dim)}
+.hsum.g .hsc b{color:var(--up)}.hsum.o .hsc b{color:#f5a524}.hsum.r .hsc b{color:var(--dn)}
+.htags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.htags span{font-size:11.5px;padding:2px 8px;border-radius:20px;background:rgba(var(--wRGB),.05)}
+.htags .g{color:var(--up)}.htags .o{color:#f5a524}.htags .r{color:var(--dn)}
 .htabs{flex-wrap:wrap}.htabs small{color:var(--dim);font-size:10.5px;margin-left:3px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .hcd{background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--line2);border-radius:12px;padding:10px 12px 8px}
@@ -806,9 +825,12 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 <section class="page" id="p-graphs">
   <div class="ph"><div><h1>Graphiques</h1><p>Ton graphique à la carte, et la santé de l'économie de chaque grand pays.</p></div></div>
   <div class="grid">
-    <div class="card c12"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="gpTitle">Mon graphique</span> <button type="button" class="info" data-tip="Choisis un graphique tout prêt dans le menu, ou compose le tien : tape ce que tu veux afficher dans la recherche." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><select class="inp mlsel" id="gpTabs" aria-label="Choisir un graphique"></select><span class="seg" id="gpPer"></span></span></h3><div class="body gpbody"><div class="mltools" id="gpTools"><div class="mlsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="gpQ" autocomplete="off" placeholder="Ajouter une courbe : S&amp;P 500, rendement 10 ans, chômage, or, Nvidia…"></div><button type="button" class="vbtn" id="gpRec">Récessions</button></div><svg id="gpSvg" class="ml"></svg></div><div class="crsug" id="gpSug" hidden style="position:fixed"></div></div>
-    <div class="card c12"><h3 style="flex-wrap:wrap;gap:8px"><span class="t">La santé des économies <button type="button" class="info" data-tip="Pour chaque grand pays (et sa monnaie), les indicateurs qu'on utilise pour juger si une économie va bien : croissance, inflation, chômage, consommation, production, moral des ménages et des entreprises, indicateur avancé, salaires, taux d'intérêt et commerce extérieur. Chaque case est verte, orange ou rouge selon que l'indicateur est bon ou non. Données officielles de l'OCDE." aria-label="Explication">?</button></span><span style="display:flex;gap:8px;align-items:center"><span id="hAt" style="font-size:12px;color:var(--dim)"></span><span class="seg" id="hPer"></span></span></h3>
-      <div class="body"><div class="seg htabs" id="hTabs"></div><div id="hSum" style="margin:12px 0"></div><div class="hgrid" id="hGrid"></div></div></div>
+    <div class="card c12"><h3 style="flex-wrap:wrap;gap:8px"><span class="t"><span id="gpTitle">Mon graphique</span> <button type="button" class="info" data-tip="Choisis un graphique tout prêt dans le menu, ou compose le tien : tape ce que tu veux afficher dans la recherche." aria-label="Explication">?</button></span><span style="display:flex;gap:6px;flex-wrap:wrap"><select class="inp mlsel" id="gpTabs" aria-label="Choisir un graphique"></select><span class="seg" id="gpPer"></span></span></h3><div class="body gpbody"><div class="mltools" id="gpTools"><div class="mlsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="gpQ" autocomplete="off" placeholder="Ajouter une courbe : S&amp;P 500, rendement 10 ans, chômage, or, Nvidia…"></div><button type="button" class="vbtn" id="gpRec">Récessions</button></div><svg id="gpSvg" class="ml"></svg><div id="gpLw" class="lwbox" hidden></div></div><div class="crsug" id="gpSug" hidden style="position:fixed"></div></div>
+    <div class="card c12"><h3 style="flex-wrap:wrap;gap:8px"><span class="t">La santé des économies <button type="button" class="info" data-tip="Données officielles de l'OCDE, mises à jour par le robot. Graphique 1 : une note sur 100 pour chaque pays, calculée chaque mois à partir de tous ses indicateurs (croissance, inflation par rapport à l'objectif, évolution du chômage, ventes, production, moral des ménages et des entreprises, indicateur avancé, salaires par rapport aux prix, compte courant). Au-dessus de 60 : bonne santé. Sous 45 : fragile. Graphique 2 : tous les chiffres d'un pays sur un seul graphique. Clique sur un nom dans la légende pour l'afficher ou le cacher." aria-label="Explication">?</button></span><span style="display:flex;gap:8px;align-items:center"><span id="hAt" style="font-size:12px;color:var(--dim)"></span><span class="seg" id="hPer"></span></span></h3>
+      <div class="body"><div class="hsub">La note de santé de chaque pays, sur 100 <small>clique sur un pays dans la légende pour l'afficher ou le cacher</small></div>
+        <div class="hwrap"><div id="hLw1" class="lwbox" style="height:380px"></div><div class="hrank" id="hRank"></div></div>
+        <div class="hsub" style="margin-top:18px">Tous les chiffres de <select class="inp mlsel" id="hSel" aria-label="Choisir un pays"></select> <small>clique sur un chiffre dans la légende pour l'afficher ou le cacher</small></div>
+        <div id="hSum"></div><div id="hLw2" class="lwbox" style="height:400px"></div></div></div>
   </div>
 </section>
 
@@ -2626,6 +2648,7 @@ async function draw(){
   if(MLS.tab === 'fx'){
     el._tc = null; const tl = el.querySelector('.tcl'); if(tl) tl.innerHTML = '';
     mlTab = 'fx'; mlPer = { '1m':21, '3m':63, '6m':126 }[MLS.p] || 63;
+    if($(P+'Lw')){ $(P+'Lw').hidden = true; el.style.display = '' }
     return drawMLfx(P + 'Svg');
   }
   const ids = MLS.ids.length ? MLS.ids : (PZ?.ids || []);
@@ -2643,6 +2666,17 @@ async function draw(){
     return { step: /^fr:(CB_|DFEDTARU|ECBDFR|FEDFUNDS)/.test(d.id), rows, color: COLS[i % COLS.length], name: MLSHORT[d.id.slice(3)] || mlName(d.id), unit: d.rate ? ' %' : norm ? '' : '', dp: d.rate ? 2 : norm ? 1 : (rows.at(-1)?.[1] < 10 ? 4 : 0), axis: (!d.rate && rates.length) ? 'R' : 'L', log: !!(PZ?.log && !d.rate), id: d.id, norm };
   });
   const bands = MLS.rec ? recBandsNamed() : [];
+  const LWB = $(P+'Lw');
+  if(LWB && window.LightweightCharts){
+    el.style.display = 'none'; LWB.hidden = false; LWB.style.height = window.ML_H + 'px';
+    const days2 = (MLP.find(p => p[0] === MLS.p) || MLP[1])[2];
+    const tidy = R => { if(R.length < 3) return R; const gap = (tms(R[Math.min(40, R.length - 1)][0]) - tms(R[0][0])) / Math.min(40, R.length - 1) / 864e5, mixed = gap >= 20 && R.length > 300;
+      if(days2 <= 400) return R.filter(r => tms(r[0]) >= from - 730 * 864e5);
+      const m = new Map(); R.forEach(r => m.set(String(r[0]).slice(0, 7), r)); return [...m.values()] };
+    const full = D.map((d, i) => { const sr = series[i]; let rows = tidy(d.rows); if(sr.norm){ const base = (d.rows.filter(r => tms(r[0]) <= from).at(-1) || d.rows.find(r => tms(r[0]) >= from))?.[1]; if(base) rows = rows.map(r => [r[0], r[1] / base * 100]) } return { ...sr, rows } });
+    lwChart(LWB, { from, bands, series: full.map(sr => ({ ...sr, unit: sr.unit, fmt: v => fx(v, sr.dp) })), onRemove: id => { mlCustom(); MLS.ids = (MLS.ids.length ? MLS.ids : []).filter(x => x !== id); mlSave(); draw() } });
+    return;
+  }
   el._hv = null; tchart(el, { endLabels: true, h: window.ML_H, from, series, bands, lines: series.some(s => s.norm) && !rates.length ? [{ v: 100, t: 'départ' }] : [] });
 
 }
@@ -3041,11 +3075,6 @@ const HI = [
   ['long','Taux d\'intérêt à 10 ans',/^Long-term interest/i,'Not applicable','Le taux auquel l\'État emprunte sur 10 ans.'],
   ['ca','Compte courant (% du PIB)',/^Current account/i,'Not applicable','Ce que le pays gagne ou perd dans ses échanges avec le reste du monde. Positif : il vend plus qu\'il n\'achète, ce qui soutient sa monnaie.']
 ];
-let HSEL = store.get('hSel', 'USA'), HPER = store.get('hPer', 5);
-function hSeries(c, ind){
-  const S = Object.values(DB.health?.countries?.[c] || {}).filter(s => ind[2].test(s.label) && (s.trLabel || '').includes(ind[3]) && !/US dollar/i.test(s.unit));
-  return S.find(s => s.freq === 'M') || S.find(s => s.freq === 'Q') || null;
-}
 function hVerdict(k, R, target, c){
   if(!R?.length) return null;
   const v = R.at(-1)[1], yr = R.filter(r => tms(r[0]) <= tms(R.at(-1)[0]) - 330 * 864e5).at(-1)?.[1], hist = R.slice(-60).map(r => r[1]), avg = hist.reduce((a, b) => a + b, 0) / hist.length;
@@ -3062,30 +3091,136 @@ function hVerdict(k, R, target, c){
     default: return g(0, '');
   }
 }
-function drawHealth(){
-  if(!$('hGrid')) return;
-  $('hTabs').innerHTML = HC.map(([c, n, cur]) => `<button type="button" data-c="${c}" class="${c===HSEL?'on':''}">${esc(n)} <small>${cur}</small></button>`).join('');
-  $('hPer').innerHTML = [[2,'2 ans'],[5,'5 ans'],[9,'Max']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===HPER?'on':''}">${l}</button>`).join('');
-  if(!DB.health){ $('hGrid').innerHTML = '<span class="load" style="padding:14px;display:block">Les données arrivent au prochain passage du robot.</span>'; return }
-  const [c, n, cur, target] = HC.find(x => x[0] === HSEL), from = Date.now() - HPER * 365.25 * 864e5;
-  const items = HI.map(ind => { const S = hSeries(c, ind); return { ind, S, v: S ? hVerdict(ind[0], S.rows, target, c) : null } }).filter(x => x.S);
-  const sc = items.filter(x => x.v && x.ind[0] !== 'short' && x.ind[0] !== 'long'), tot = sc.reduce((a, x) => a + x.v.s, 0) / (sc.length || 1);
-  const good = sc.filter(x => x.v.s > 0).length, bad = sc.filter(x => x.v.s < 0).length;
-  const vd = tot >= .3 ? ['g', 'Économie en bonne santé'] : tot >= -.2 ? ['o', 'Économie correcte, avec des points faibles'] : ['r', 'Économie fragile'];
-  $('hSum').innerHTML = `<div class="chans ${vd[0]}"><span class="chico">${{ g: '✓', o: '!', r: '✕' }[vd[0]]}</span><div><b>${esc(n)} : ${vd[1]}</b><span>${good} indicateur${good > 1 ? 's' : ''} au vert, ${bad} au rouge, sur ${sc.length}. Monnaie : ${cur}.</span></div></div>`;
-  $('hGrid').innerHTML = items.map((x, i) => { const last = x.S.rows.at(-1), u = /Percent|Growth|Percentage/i.test(x.S.unit) ? ' %' : '';
-    return `<div class="hcd ${x.v ? ['r', 'o', 'g'][x.v.s + 1] : ''}"><div class="hct"><b>${esc(x.ind[1])}</b><button type="button" class="info" data-tip="${esc(x.ind[4])}" aria-label="Explication">?</button></div>
-      <div class="hcv"><span>${fx(last[1], Math.abs(last[1]) >= 100 ? 1 : 1)}${u}</span><small>${x.v ? esc(x.v.t) : ''}</small></div>
-      <svg id="hc${i}" class="hcs"></svg><div class="hcf">dernier chiffre : ${new Date(last[0]).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</div></div>` }).join('');
-  items.forEach((x, i) => {
-    const lines = x.ind[0] === 'cpi' ? [{ v: target, t: 'objectif', c: 'var(--acc)' }] : x.ind[0] === 'cli' ? [{ v: 100, t: '100' }] : ['gdp', 'retail', 'prod', 'wage', 'ca'].includes(x.ind[0]) ? [{ v: 0, t: '' }] : [];
-    tchart($('hc' + i), { from: Math.max(from, tms(x.S.rows[0][0])), series: [{ rows: x.S.rows, color: SKIN.a, name: x.ind[1], unit: /Percent|Growth|Percentage/i.test(x.S.unit) ? ' %' : '', dp: 1, w: 1.8, fillNeg: ['gdp', 'retail', 'prod'].includes(x.ind[0]) }], lines, bands: recBandsNamed().filter(() => c === 'USA'), h: 150 });
+// ---------- graphique qu'on peut bouger (lightweight-charts) ----------
+const lwDay = d => { d = String(d); return d.length === 4 ? d + '-01-01' : d.length === 7 ? d + '-01' : d.slice(0, 10) };
+function lwChart(box, o){
+  if(box._lw){ try{ box._lw.remove() }catch(e){} box._lw = null }
+  box.innerHTML = '';
+  if(!window.LightweightCharts){ box.innerHTML = '<span class="load" style="padding:14px;display:block">Bibliothèque de graphiques indisponible (connexion ?).</span>'; return null }
+  const light = document.documentElement.hasAttribute('data-light');
+  const txt = light ? '#5b6673' : '#8a96a3', grid = light ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.045)';
+  const fmt = o.fmt || (v => fx(v, Math.abs(v) < 20 ? 2 : Math.abs(v) < 1000 ? 1 : 0));
+  const hasL = o.series.some(s => s.axis === 'R');
+  const ch = LightweightCharts.createChart(box, { autoSize: true,
+    layout: { background: { color: 'transparent' }, textColor: txt, fontFamily: 'Inter', fontSize: 11 },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderVisible: false, mode: o.series.some(s => s.log && s.axis !== 'R') ? 1 : 0, scaleMargins: { top: .12, bottom: .08 } },
+    leftPriceScale: { visible: hasL, borderVisible: false, mode: o.series.some(s => s.log && s.axis === 'R') ? 1 : 0, scaleMargins: { top: .12, bottom: .08 } },
+    timeScale: { borderVisible: false, rightOffset: 3 }, crosshair: { mode: 0 },
+    localization: { locale: 'fr-FR', priceFormatter: fmt } });
+  box._lw = ch;
+  const out = [];
+  let dense = null;
+  o.series.forEach(s => {
+    const seen = new Map(); (s.rows || []).forEach(r => { if(Number.isFinite(r[1])) seen.set(lwDay(r[0]), r[1]) });
+    const data = [...seen.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([time, value]) => ({ time, value }));
+    if(!data.length) return;
+    const sc = s.scale || (s.axis === 'R' ? 'left' : 'right');
+    const ls = ch.addLineSeries({ color: s.color, lineWidth: s.w || 2, priceScaleId: sc, lineType: s.step ? 1 : 0, priceLineVisible: false, lastValueVisible: !s.hideLast, crosshairMarkerRadius: 3, visible: !s.hidden, priceFormat: { type: 'custom', formatter: s.fmt || fmt } });
+    if(!['left', 'right'].includes(sc)) ch.priceScale(sc).applyOptions({ visible: false, scaleMargins: { top: .12, bottom: .08 } });
+    ls.setData(data);
+    (s.lines || []).forEach(l => ls.createPriceLine({ price: l.v, color: l.c || 'rgba(140,150,160,.6)', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: l.t || '' }));
+    out.push({ s, ls, data });
+    if(!dense || data.length > dense.length) dense = data;
   });
+  if(o.bands?.length && dense){
+    const hs = ch.addHistogramSeries({ priceScaleId: 'rec', color: light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.07)', priceLineVisible: false, lastValueVisible: false });
+    ch.priceScale('rec').applyOptions({ visible: false, scaleMargins: { top: 0, bottom: 0 } });
+    hs.setData(dense.map(d => o.bands.some(([a, b]) => d.time >= a && d.time <= b) ? { time: d.time, value: 1 } : { time: d.time }));
+  }
+  // légende : date + valeur de chaque courbe, clic = cacher/afficher
+  const leg = document.createElement('div'); leg.className = 'lwleg'; box.append(leg);
+  const hint = document.createElement('div'); hint.className = 'lwhint'; hint.textContent = 'glisse pour te déplacer · molette pour zoomer · double-clic pour revenir'; box.append(hint);
+  const valAt = (x, t) => { if(t == null) return x.data.at(-1); let lo = 0, hi = x.data.length - 1, r = null; while(lo <= hi){ const m = (lo + hi) >> 1; if(x.data[m].time <= t){ r = x.data[m]; lo = m + 1 } else hi = m - 1 } return r };
+  const paint = t => {
+    const tt = typeof t === 'object' && t ? `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')}` : t;
+    const dt = tt || out.map(x => x.data.at(-1).time).sort().at(-1);
+    leg.innerHTML = `<span class="lwd">${dt ? new Date(dt + 'T00:00:00Z').toLocaleDateString('fr-FR', { day: o.monthly ? undefined : 'numeric', month: o.monthly ? 'long' : 'short', year: 'numeric', timeZone: 'UTC' }) : ''}</span>` +
+      out.map((x, i) => { const p = valAt(x, tt); const hid = x.ls.options().visible === false;
+        return `<span class="lwi${hid ? ' off' : ''}" data-i="${i}" ${x.s.tip ? `title="${esc(x.s.tip)}"` : ''}><i style="background:${x.s.color}"></i>${esc(x.s.name)} <b>${p ? (x.s.fmt || fmt)(p.value) + (x.s.unit || '') : '–'}</b>${o.onRemove && x.s.id ? `<u data-rm="${esc(x.s.id)}" title="Retirer">×</u>` : ''}</span>` }).join('');
+  };
+  paint(null);
+  ch.subscribeCrosshairMove(p => paint(p && p.time ? p.time : null));
+  leg.addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]'); if(rm){ o.onRemove(rm.dataset.rm); return }
+    const it = e.target.closest('[data-i]'); if(!it) return; const x = out[+it.dataset.i];
+    const vis = x.ls.options().visible === false; x.ls.applyOptions({ visible: vis }); o.onToggle && o.onToggle(x.s, vis); paint(null);
+  });
+  const reset = () => { const last = out.map(x => x.data.at(-1)?.time).sort().at(-1), first = out.map(x => x.data[0]?.time).sort()[0];
+    const f = o.from ? new Date(o.from).toISOString().slice(0, 10) : first;
+    if(f && last && f > first) ch.timeScale().setVisibleRange({ from: f, to: last }); else ch.timeScale().fitContent() };
+  reset(); box.ondblclick = reset;
+  return { ch, out };
+}
+
+// ---------- santé des économies : 2 graphiques ----------
+let HSEL = store.get('hSel', 'USA'), HPER = store.get('hPer', 5);
+let HOFF = new Set(store.get('hOff', ['CAN','AUS','NZL','CHE','CHN','FRA','DEU']));
+let HIOFF = new Set(store.get('hiOff', ['retail','prod','wage','short','cons','bus','ca']));
+const HCOL = ['#e9b949','#5b8cff','#ff5a6a','#22d38f','#c084fc','#ff9a5a','#f472b6','#2dd4bf','#f5d90a','#94a3b8','#a3e635'];
+function hSeries(c, ind){
+  const S = Object.values(DB.health?.countries?.[c] || {}).filter(s => ind[2].test(s.label) && (s.trLabel || '').includes(ind[3]) && !/US dollar/i.test(s.unit));
+  return S.find(s => s.freq === 'M') || S.find(s => s.freq === 'Q') || null;
+}
+function hAtT(R, t, maxAge = 200){ let v = null; for(const r of R){ const x = tms(lwDay(r[0])); if(x <= t) v = (t - x < maxAge * 864e5) ? r[1] : null; else break } return v }
+function hScoreAt(c, t, S, target){
+  const cl = x => Math.max(0, Math.min(100, x)), sub = [], g = k => S[k] ? hAtT(S[k].rows, t) : null; let v;
+  if((v = g('gdp')) != null){ const lo = c === 'CHN' ? 3 : -1, hi = c === 'CHN' ? 6 : 3; sub.push(cl((v - lo) / (hi - lo) * 100)) }
+  if((v = g('cpi')) != null) sub.push(cl(100 - Math.abs(v - target) * 33));
+  if((v = g('unemp')) != null){ const p = hAtT(S.unemp.rows, t - 365 * 864e5); if(p != null) sub.push(cl(50 - (v - p) * 60)) }
+  for(const k of ['retail', 'prod']) if((v = g(k)) != null) sub.push(cl((v + 3) / 6 * 100));
+  for(const k of ['cons', 'bus']) if((v = g(k)) != null){ const a = S[k].rows.map(r => r[1]); sub.push(a.filter(x => x < v).length / a.length * 100) }
+  if((v = g('cli')) != null) sub.push(cl((v - 98) / 4 * 100));
+  if((v = g('wage')) != null){ const i = g('cpi'); if(i != null) sub.push(cl((v - i + 2) / 4 * 100)) }
+  if((v = g('ca')) != null) sub.push(cl((v + 4) / 8 * 100));
+  return sub.length >= 3 ? sub.reduce((a, b) => a + b, 0) / sub.length : null;
+}
+let HSCORE = null;
+function hScores(){
+  if(HSCORE && HSCORE.u === DB.health?.updated) return HSCORE.v;
+  const v = {};
+  HC.forEach(([c, n, cur, target]) => {
+    const S = {}; HI.forEach(ind => { const s = hSeries(c, ind); if(s) S[ind[0]] = s });
+    const rows = []; const now = new Date(); let d = new Date(Date.UTC(2017, 0, 1));
+    const lastData = Math.max(0, ...Object.values(S).map(s => tms(lwDay(s.rows.at(-1)[0]))));
+    while(d.getTime() <= Math.min(lastData, now.getTime())){ const sc = hScoreAt(c, d.getTime(), S, target); if(sc != null) rows.push([d.toISOString().slice(0, 10), Math.round(sc)]); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)) }
+    v[c] = { S, rows };
+  });
+  HSCORE = { u: DB.health?.updated, v }; return v;
+}
+const hLabel = s => s >= 60 ? ['g', 'en bonne santé'] : s >= 45 ? ['o', 'correcte, avec des points faibles'] : ['r', 'fragile'];
+function drawHealth(){
+  if(!$('hLw1')) return;
+  $('hPer').innerHTML = [[2,'2 ans'],[5,'5 ans'],[10,'Tout']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k===HPER?'on':''}">${l}</button>`).join('');
+  $('hSel').innerHTML = HC.map(([c, n, cur]) => `<option value="${c}" ${c===HSEL?'selected':''}>${esc(n)} (${cur})</option>`).join('');
+  if(!DB.health){ $('hLw1').innerHTML = '<span class="load" style="padding:14px;display:block">Les données arrivent au prochain passage du robot.</span>'; return }
+  const V = hScores(), from = Date.now() - HPER * 365.25 * 864e5;
+  // 1) la note de chaque pays
+  lwChart($('hLw1'), { monthly: true, from, fmt: v => fx(v, 0),
+    series: HC.map(([c, n, cur], i) => ({ id: c, name: `${n} ${cur}`, color: HCOL[i], rows: V[c].rows, hidden: HOFF.has(c), lines: i === 0 ? [{ v: 50, t: 'moyenne' }] : [] })).filter(s => s.rows.length),
+    onToggle: (s, vis) => { vis ? HOFF.delete(s.id) : HOFF.add(s.id); store.set('hOff', [...HOFF]) } });
+  // classement du moment
+  const rank = HC.map(([c, n, cur]) => ({ c, n, cur, v: V[c].rows.at(-1)?.[1] })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+  $('hRank').innerHTML = rank.map((x, i) => { const L = hLabel(x.v); return `<button type="button" class="hrk ${L[0]}${x.c===HSEL?' on':''}" data-c="${x.c}"><span>${i + 1}</span><em>${esc(x.n)} <small>${x.cur}</small></em><b>${x.v}</b></button>` }).join('');
+  // 2) tous les chiffres du pays choisi
+  const [c, n, cur, target] = HC.find(x => x[0] === HSEL), S = V[c].S, score = V[c].rows.at(-1)?.[1];
+  const items = HI.map(ind => ({ ind, S: S[ind[0]], v: S[ind[0]] ? hVerdict(ind[0], S[ind[0]].rows, target, c) : null })).filter(x => x.S);
+  const L = score != null ? hLabel(score) : ['o', ''];
+  $('hSum').innerHTML = `<div class="hsum ${L[0]}"><div class="hsc"><b>${score ?? '–'}</b><small>/100</small></div><div><b>${esc(n)} : économie ${L[1]}</b><div class="htags">${items.filter(x => x.v && x.v.t).map(x => `<span class="${['r','o','g'][x.v.s + 1]}">${esc(HSHORT[x.ind[0]])} : ${esc(x.v.t.toLowerCase())}</span>`).join('')}</div></div></div>`;
+  const pct = ['gdp','cpi','unemp','retail','prod','wage','short','long','ca'];
+  lwChart($('hLw2'), { monthly: true, from,
+    series: items.map((x, i) => { const k = x.ind[0], isP = pct.includes(k);
+      return { id: k, name: HSHORT[k], tip: x.ind[4], color: HCOL[i % HCOL.length], rows: x.S.rows, unit: isP ? ' %' : '', scale: isP ? 'right' : 'ov_' + k, hidden: HIOFF.has(k), fmt: v => fx(v, 1),
+        lines: k === 'cpi' ? [{ v: target, t: 'objectif inflation', c: 'rgba(233,185,73,.55)' }] : [] } }),
+    onToggle: (s, vis) => { vis ? HIOFF.delete(s.id) : HIOFF.add(s.id); store.set('hiOff', [...HIOFF]) } });
   $('hAt').textContent = `OCDE · ${ago(DB.health.updated)}`;
 }
-$('hTabs').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(b){ HSEL = b.dataset.c; store.set('hSel', HSEL); drawHealth() } });
+const HSHORT = { gdp:'Croissance', cpi:'Inflation', unemp:'Chômage', retail:'Ventes', prod:'Production', cons:'Moral ménages', bus:'Moral entreprises', cli:'Indicateur avancé', wage:'Salaires', short:'Taux 3 mois', long:'Taux 10 ans', ca:'Compte courant' };
+$('hSel').addEventListener('change', e => { HSEL = e.target.value; store.set('hSel', HSEL); drawHealth() });
+$('hRank').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(b){ HSEL = b.dataset.c; store.set('hSel', HSEL); drawHealth() } });
 $('hPer').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ HPER = +b.dataset.k; store.set('hPer', HPER); drawHealth() } });
 function drawGraphs(){ ML2.draw(); drawHealth() }
+
 
 // ================= GRAPHIQUES : signaux de récession, chute depuis le sommet, course des marchés =================
 let CHR = store.get('chYears', 30), CHYC = store.get('chYc', 'T10Y3M'), CHSPX = store.get('chSpx', true), CHRACE = store.get('chRace', 'ytd');
