@@ -744,13 +744,22 @@ tr.click{cursor:pointer}
 <!-- ============ VUE D'ENSEMBLE ============ -->
 <style>
 
-.vhero{display:grid;grid-template-columns:1fr 440px;gap:18px;align-items:start;margin:0 0 14px}@media(max-width:1100px){.vhero{grid-template-columns:1fr}}
+.vhero{display:grid;grid-template-columns:1fr 520px;gap:18px;align-items:start;margin:0 0 14px}@media(max-width:1100px){.vhero{grid-template-columns:1fr}}
 .vlive{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}.vlive i{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up)}
-.vhl h2{font:800 34px/1.15 Inter;letter-spacing:-.02em;margin:8px 0 10px;color:var(--ink)}.vhl h2 .vhdim{color:var(--dim);font-weight:700}
+.vhl h2{font:800 30px/1.15 Inter;letter-spacing:-.02em;margin:8px 0 10px;color:var(--ink)}.vhl h2 .vhdim{color:var(--dim);font-weight:700}
 .vhl p{margin:0;color:var(--dim);font-size:14px;line-height:1.55;max-width:760px}
 .vses{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .vsh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.vsh b{white-space:nowrap;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
 #vsNow{font-size:11.5px;color:var(--up);border:1px solid rgba(34,211,143,.35);border-radius:20px;padding:2px 9px;white-space:nowrap}
+.vsc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vsk{background:rgba(var(--wRGB),.025);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;transition:border-color .3s}
+.vsk.on{border-color:rgba(var(--accRGB),.6)}
+.vsk>span{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;color:var(--dim)}.vsk.on>span{color:var(--ink);font-weight:600}
+.vsk em{font-style:normal;font-size:10.5px;display:flex;align-items:center;gap:4px;color:var(--dim);font-weight:500}.vsk em i{width:6px;height:6px;border-radius:50%;background:#666}
+.vsk.on em{color:var(--up)}.vsk.on em i{background:var(--up);box-shadow:0 0 6px var(--up);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.vsk small{white-space:nowrap;font-size:10.5px!important}.vsk>span{white-space:nowrap}.vsk b{font:700 18px "JetBrains Mono",monospace;margin:3px 0 1px}.vsk small{font-size:11px;color:var(--dim)}.vsk.on small{color:var(--up)}
+.vkp{height:3px;border-radius:2px;background:rgba(var(--wRGB),.08);margin-top:6px;overflow:hidden}.vkp i{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .6s}
 .vsr{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;height:18px}.vsr>span{font-size:11.5px;color:var(--dim)}.vsr.on>span{color:var(--ink);font-weight:700}
 .vst{position:relative;height:8px;border-radius:4px;background:rgba(var(--wRGB),.05)}.vst i{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(var(--accRGB),.28)}.vsr.on .vst i{background:var(--acc)}
 .vsnow{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--acc2);border-radius:1px}
@@ -2823,10 +2832,10 @@ async function drawMLfx(SV = 'mlSvg'){
   const ends = S.map((s, i) => ({ i, y: Y(s[1].at(-1)[1]), v: s[1].at(-1)[1], n: s[0] })).sort((a, b) => a.y - b.y);
   for(let k = 1; k < ends.length; k++) if(ends[k].y - ends[k-1].y < 13) ends[k].y = ends[k-1].y + 13;
   S.forEach((s, i) => { const off = n - s[1].length; g += `<polyline points="${s[1].map((p, j) => `${X(j+off).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="${MLCOL[i%MLCOL.length]}" stroke-width="1.8" opacity=".95"/>` });
-  ends.forEach(e => { g += `<rect x="${W-PR+4}" y="${e.y-7}" width="${PR-6}" height="14" rx="3" fill="${MLCOL[e.i%MLCOL.length]}" opacity=".16"/><text x="${W-PR+8}" y="${e.y+3.5}" fill="${MLCOL[e.i%MLCOL.length]}" font-size="10.5" font-weight="700">${esc(e.n)} ${mlTab==='rates'?fx(e.v,2)+' %':(e.v>=0?'+':'')+fx(e.v,2)+' %'}</text>` });
+  ends.forEach(e => { g += `<rect x="${W-PR+4}" y="${e.y-7}" width="${PR-6}" height="14" rx="3" fill="${MLCOL[e.i%MLCOL.length]}" opacity=".16"/><text class="mle" data-n="${esc(e.n)}" x="${W-PR+8}" y="${e.y+3.5}" fill="${MLCOL[e.i%MLCOL.length]}" font-size="10.5" font-weight="700">${esc(e.n)} ${mlTab==='rates'?fx(e.v,2)+' %':(e.v>=0?'+':'')+fx(e.v,2)+' %'}</text>` });
   $(SV).innerHTML = g;
   const F = mlTab === 'rates' ? v => fx(v,2) + ' %' : v => (v>=0?'+':'') + fx(v,2) + ' %';
-  svgHover($(SV), { n, X, Y, label: i => dateFr(S.find(s => s[1].length === n)?.[1][i]?.[0] || S[0][1][Math.min(i, S[0][1].length-1)][0]), series: S.map((s, i) => ({ name: s[0], color: MLCOL[i%MLCOL.length], pts: s[1], fmt: F })).sort((a, b) => b.pts.at(-1)[1] - a.pts.at(-1)[1]) });
+  svgHover($(SV), { n, X, Y, label: i => dateFr(S.find(s => s[1].length === n)?.[1][i]?.[0] || S[0][1][Math.min(i, S[0][1].length-1)][0]), margin: true, series: S.map((s, i) => ({ name: s[0], color: MLCOL[i%MLCOL.length], pts: s[1], fmt: F })).sort((a, b) => b.pts.at(-1)[1] - a.pts.at(-1)[1]) });
 }
 
 // ---------- heatmap fondamentale ----------
@@ -2979,11 +2988,9 @@ function drawSessions(){
   const wd = now.getUTCDay(), uh = now.getUTCHours(), wkend = wd === 6 || (wd === 0 && uh < 22) || (wd === 5 && uh >= 22);
   const S = MSESS.map(([n, tz, a, b]) => { const off = tzOff(tz), s = ((a - off + oh) % 24 + 24) % 24, e = ((b - off + oh) % 24 + 24) % 24;
     const open = !wkend && (s < e ? nowH >= s && nowH < e : nowH >= s || nowH < e); let wait = ((s - nowH) % 24 + 24) % 24; return { n, s, e, open, wait } });
-  const seg = (a, b) => `<i style="left:${a / 24 * 100}%;width:${(b - a) / 24 * 100}%"></i>`;
-  const hh = v => String(Math.floor(v)).padStart(2, '0') + ':' + String(Math.round(v % 1 * 60)).padStart(2, '0');
-  $('vsBars').innerHTML = S.map(x => `<div class="vsr${x.open ? ' on' : ''}"><span>${x.n}</span><div class="vst">${x.s < x.e ? seg(x.s, x.e) : seg(x.s, 24) + seg(0, x.e)}</div></div>`).join('') +
-    `<div class="vsr vsax"><span></span><div class="vst">${[0, 6, 12, 18, 24].map(h => `<em style="left:${h / 24 * 100}%">${String(h).padStart(2, '0')}h</em>`).join('')}<b class="vsnow" style="left:${nowH / 24 * 100}%"></b></div></div>`;
-  $('vsBars').querySelectorAll('.vst').forEach((t, i) => { if(i < S.length) t.insertAdjacentHTML('beforeend', `<b class="vsnow" style="left:${nowH / 24 * 100}%"></b>`) });
+  const dur = x => ((x.e - x.s) % 24 + 24) % 24;
+  $('vsBars').innerHTML = `<div class="vsc">${S.map(x => { const left = ((x.e - nowH) % 24 + 24) % 24, prog = x.open ? Math.round((1 - left / dur(x)) * 100) : 0, tz = MSESS.find(m => m[0] === x.n)[1];
+    return `<div class="vsk${x.open ? ' on' : ''}"><span>${x.n}<em title="${x.open ? 'Ouvert' : 'Fermé'}"><i></i></em></span><b>${now.toLocaleTimeString('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit' })}</b><small>${wkend ? 'week-end' : x.open ? `ferme dans ${untilTxt(left * 36e5)}` : `ouvre dans ${untilTxt(x.wait * 36e5)}`}</small><div class="vkp"><i style="width:${prog}%"></i></div></div>` }).join('')}</div>`;
   const op = S.filter(x => x.open), nx = S.filter(x => !x.open).sort((a, b) => a.wait - b.wait)[0];
   $('vsNow').textContent = wkend ? 'Marché des changes fermé (week-end)' : (op.length ? op.map(x => x.n).join(' + ') + ' ouvert' + (op.length > 1 ? 's' : '') : 'Tout est fermé') + (nx && op.length < 2 ? ` · ${nx.n} dans ${untilTxt(nx.wait * 36e5)}` : '');
 }
@@ -3402,7 +3409,7 @@ const tms = d => Date.parse(d + 'T00:00:00Z');
 const ymFr = d => new Date(d).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
 // graphique temporel générique (SVG) avec bandes de récession et survol
 function tchart(el, o){
-  const W = Math.max(360, el.clientWidth || 800), H = o.h || 300, PL = 46, PR = (o.series.some(x => x.axis === 'R') ? 56 : 0) + (o.endLabels ? 96 : 14), PT = 12, PB = 24;
+  const W = Math.max(360, el.clientWidth || 800), H = o.h || 300, PL = 46, PR = (o.series.some(x => x.axis === 'R') ? 56 : 0) + (o.endLabels ? 132 : 14), PT = 12, PB = 24;
   el.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const t0 = o.from, t1 = Date.now();
   const X = t => PL + (t - t0) / (t1 - t0) * (W - PL - PR);
@@ -3430,7 +3437,7 @@ function tchart(el, o){
     const E = o.series.map(s => { const v = vis(s).at(-1); return v ? { s, y: (s.axis === 'R' ? YR : YL)(v[1]) } : null }).filter(Boolean).sort((a, b) => a.y - b.y);
     for(let k = 1; k < E.length; k++) if(E[k].y - E[k-1].y < 14) E[k].y = E[k-1].y + 14;
     const lx = W - PR + (o.series.some(x => x.axis === 'R') ? 56 : 0) + 6;
-    E.forEach(e => g += `<g class="tlab" data-id="${esc(e.s.id || '')}"><rect x="${lx - 2}" y="${e.y - 7}" width="88" height="14" rx="3" fill="${e.s.color}" opacity=".14"/><text x="${lx + 2}" y="${e.y + 4}" fill="${e.s.color}" font-size="11" font-weight="700">${esc(e.s.name)}</text></g>`);
+    E.forEach(e => g += `<g class="tlab" data-id="${esc(e.s.id || '')}"><rect x="${lx - 2}" y="${e.y - 7}" width="126" height="14" rx="3" fill="${e.s.color}" opacity=".14"/><text x="${lx + 2}" y="${e.y + 4}" fill="${e.s.color}" font-size="11" font-weight="700">${esc(e.s.name)}<tspan class="tlv" fill="var(--ink)" font-weight="600"></tspan></text></g>`);
   }
   el.innerHTML = g + '<g class="tcl"></g>';
   el._tc = { X, YL, YR, o, t0, t1, PL, PR, W, H };
@@ -3439,13 +3446,20 @@ function tchart(el, o){
       const t = c.t0 + (x - c.PL) / (c.W - c.PL - c.PR) * (c.t1 - c.t0);
       const rows = c.o.series.map(s => { const R = s.rows; let lo = 0, hi = R.length - 1; while(lo < hi){ const m = (lo + hi) >> 1; if(tms(R[m][0]) < t) lo = m + 1; else hi = m } return [s, R[lo]] }).filter(x => x[1]);
       const inRec = (c.o.bands || []).some(([a, b]) => t >= tms(a) && t <= tms(b));
+      if(c.o.endLabels){
+        el.querySelectorAll('.tlab').forEach(g => { const r = rows.find(([s]) => (s.id || '') === g.dataset.id); const v = g.querySelector('.tlv'); if(v) v.textContent = r ? '  ' + fx(r[1][1], r[0].dp ?? 2) + (r[0].unit || '') : '' });
+        const dl = new Date(rows[0][1][0]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }), dw = dl.length * 6 + 14, dx = Math.min(c.W - c.PR - dw, Math.max(c.PL, x - dw / 2));
+        el.querySelector('.tcl').innerHTML = `<line x1="${x}" x2="${x}" y1="12" y2="${c.H - 24}" stroke="rgba(var(--accRGB),.6)" stroke-dasharray="3 3"/>` + rows.map(([s, p]) => `<circle cx="${s.step ? x : c.X(tms(p[0]))}" cy="${(s.axis === 'R' ? c.YR : c.YL)(p[1])}" r="3.5" fill="${s.color}" stroke="#000"/>`).join('')
+          + `<rect x="${dx}" y="${c.H - 22}" width="${dw}" height="17" rx="5" fill="var(--acc)"/><text x="${dx + dw / 2}" y="${c.H - 10}" fill="#000" font-size="10.5" font-weight="700" text-anchor="middle">${dl}${inRec ? ' · récession' : ''}</text>`;
+        return;
+      }
       const w = 210, h = 26 + rows.length * 16 + (inRec ? 14 : 0), tx = x + 12 + w > c.W ? x - w - 12 : x + 12;
       el.querySelector('.tcl').innerHTML = `<line x1="${x}" x2="${x}" y1="12" y2="${c.H - 24}" stroke="rgba(var(--wRGB),.35)" stroke-dasharray="3 3"/>` + rows.map(([s, p]) => `<circle cx="${c.X(tms(p[0]))}" cy="${(s.axis === 'R' ? c.YR : c.YL)(p[1])}" r="4" fill="${s.color}" stroke="#000"/>`).join('')
         + `<rect x="${tx}" y="14" width="${w}" height="${h}" rx="8" fill="rgba(0,0,0,.85)" stroke="rgba(var(--accRGB),.5)"/><text x="${tx + 10}" y="30" fill="#cfd8e3" font-size="11" font-weight="700">${ymFr(rows[0][1][0])}</text>`
         + rows.map(([s, p], k) => `<circle cx="${tx + 14}" cy="${42 + k * 16}" r="4" fill="${s.color}"/><text x="${tx + 24}" y="${46 + k * 16}" fill="#fff" font-size="11">${esc(s.name)}</text><text x="${tx + w - 10}" y="${46 + k * 16}" fill="#fff" font-size="11" text-anchor="end" font-weight="700">${fx(p[1], s.dp ?? 2)}${s.unit || ''}</text>`).join('')
         + (inRec ? `<text x="${tx + 10}" y="${42 + rows.length * 16 + 4}" fill="#ff9a9a" font-size="10.5">Période de récession</text>` : '');
     });
-    el.addEventListener('pointerleave', () => { const L = el.querySelector('.tcl'); if(L) L.innerHTML = '' });
+    el.addEventListener('pointerleave', () => { const L = el.querySelector('.tcl'); if(L) L.innerHTML = ''; el.querySelectorAll('.tlv').forEach(v => v.textContent = '') });
   }
 }
 // épisodes d'inversion et délai avant la récession
@@ -3913,12 +3927,19 @@ function svgHover(svg, data){
     const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - r.left) / r.width * vb.width;
     let best = 0, bd = 1e9; for(let i = 0; i < D.n; i++){ const d = Math.abs(D.X(i) - x); if(d < bd){ bd = d; best = i } }
     const X = D.X(best), L = layer(), rows = D.series.map(s => [s, s.pts[best - (D.n - s.pts.length)]]).filter(r => r[1]);
+    if(D.margin){
+      svg.querySelectorAll('.mle').forEach(t => { if(!t.dataset.o) t.dataset.o = t.textContent; const r = rows.find(([s]) => s.name === t.dataset.n); t.textContent = r ? `${r[0].name} ${r[0].fmt(r[1][1])}` : t.dataset.o });
+      const dl = String(D.label(best)), dw = dl.length * 6 + 14, dx = Math.min(vb.width - dw - 4, Math.max(4, X - dw / 2));
+      L.innerHTML = `<line class="cx" x1="${X}" x2="${X}" y1="0" y2="${vb.height - 18}"/>` + rows.map(([s, p]) => `<circle cx="${X}" cy="${D.Y(p[1])}" r="3.5" fill="${s.color}" stroke="#000" stroke-width="1.2"/>`).join('')
+        + `<rect x="${dx}" y="${vb.height - 18}" width="${dw}" height="16" rx="5" fill="var(--acc)"/><text x="${dx + dw / 2}" y="${vb.height - 6.5}" fill="#000" font-size="10.5" font-weight="700" text-anchor="middle">${esc(dl)}</text>`;
+      return;
+    }
     const w = Math.max(170, ...rows.map(([s, p]) => (s.name.length + s.fmt(p[1]).length) * 6.4 + 40)), h = 22 + rows.length * 16, tx = X + 12 + w > vb.width ? X - w - 12 : X + 12;
     L.innerHTML = `<line class="cx" x1="${X}" x2="${X}" y1="0" y2="${vb.height}"/>` + rows.map(([s, p]) => `<circle cx="${X}" cy="${D.Y(p[1])}" r="4.5" fill="${s.color}" stroke="#000" stroke-width="1.5"><animate attributeName="r" values="3;6;4.5" dur=".35s" fill="freeze"/></circle>`).join('')
       + `<rect class="tipb" x="${tx}" y="8" width="${w}" height="${h}" rx="8"/><text x="${tx+10}" y="24" fill="#cfd8e3" font-size="11" font-weight="700">${esc(D.label(best))}</text>`
       + rows.map(([s, p], k) => `<circle cx="${tx+14}" cy="${36 + k*16}" r="4" fill="${s.color}"/><text x="${tx+24}" y="${40 + k*16}" fill="#fff" font-size="11">${esc(s.name)}</text><text x="${tx+w-10}" y="${40 + k*16}" fill="#fff" font-size="11" text-anchor="end" font-weight="700">${s.fmt(p[1])}</text>`).join('');
   });
-  svg.addEventListener('pointerleave', () => { const L = svg.querySelector('g.hvl'); if(L) L.innerHTML = '' });
+  svg.addEventListener('pointerleave', () => { const L = svg.querySelector('g.hvl'); if(L) L.innerHTML = ''; svg.querySelectorAll('.mle').forEach(t => { if(t.dataset.o) t.textContent = t.dataset.o }) });
 }
 
 runIntro(false);
