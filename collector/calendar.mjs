@@ -107,6 +107,37 @@ function parseEvent(html) {
   return { t, period, title, rows };
 }
 
+
+// ---------- FXStreet : liste complète des annonces (mêmes données qu'Investing.com : prévision, précédent, résultat) ----------
+const FX_CUR = ['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD','CNY'];
+const FX_CC = { US:'US', EMU:'EZ', EU:'EZ', DE:'DE', FR:'FR', IT:'IT', ES:'ES', UK:'UK', GB:'UK', JP:'JP', CH:'CH', CA:'CA', AU:'AU', NZ:'NZ', CN:'CN' };
+const FX_IMP = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+async function fxstreet(from, to){
+  const q = ['LOW', 'MEDIUM', 'HIGH'].map(v => 'volatilities=' + v).join('&');
+  const url = `https://calendar-api.fxstreet.com/en/api/v1/eventDates/${from.toISOString().slice(0, 19)}Z/${to.toISOString().slice(0, 19)}Z?${q}`;
+  const j = await get(url, { type: 'json', timeout: 30000, headers: { Origin: 'https://www.fxstreet.com', Referer: 'https://www.fxstreet.com/' } });
+  if (!Array.isArray(j)) throw new Error('réponse FXStreet inattendue');
+  const out = [];
+  for (const f of j) {
+    if (!FX_CUR.includes(f.currencyCode)) continue;
+    const imp = FX_IMP[f.volatility]; if (!imp) continue;
+    const t = Date.parse(f.dateUtc); if (!isFinite(t)) continue;
+    const cc = FX_CC[f.countryCode] || ({ USD:'US', EUR:'EZ', GBP:'UK', JPY:'JP', CHF:'CH', CAD:'CA', AUD:'AU', NZD:'NZ', CNY:'CN' })[f.currencyCode];
+    const [, country] = COUNTRY[cc] || ['', f.countryCode];
+    let name = String(f.name || '').trim();
+    const nameFr0 = frName(name);
+    const nameFr = ['DE', 'FR', 'IT', 'ES'].includes(cc) ? `${country} : ${nameFr0}` : nameFr0;
+    const u = f.unit === '%' ? '%' : (f.unit || '').toUpperCase() === 'B' ? 'B' : (f.unit || '').toUpperCase() === 'M' ? 'M' : (f.unit || '').toUpperCase() === 'K' ? 'K' : '';
+    const pre = /^[$€£¥]$/.test(f.unit || '') ? f.unit : '';
+    const has = f.actual != null || f.consensus != null || f.previous != null;
+    out.push({ id: 'fx:' + f.id, cc, cur: f.currencyCode, country, name, nameFr, kind: f.isSpeech ? 'cb' : kindOf(name), imp, cons: f.consensus != null,
+      t: new Date(t).toISOString(), day: new Date(t).toISOString().slice(0, 10), timeTxt: f.isAllDay ? 'Toute la journée' : '', period: '', tentative: !!f.isTentative,
+      rows: has ? [{ label: name, u, pre, prev: f.revised ?? f.previous ?? null, fc: f.consensus ?? null, lo: null, hi: null, actual: f.actual ?? null, up: upOf(name), better: f.isBetterThanExpected }] : [],
+      fetched: new Date().toISOString(), src: 'https://www.fxstreet.com/economic-calendar', fx: true });
+  }
+  return out;
+}
+
 export async function calendar(log) {
   const prev = await readJSON('calendar.json', { events: [] });
   const cache = new Map(prev.events.map(e => [e.id, e]));
@@ -170,12 +201,28 @@ export async function calendar(log) {
       ffAdded++;
     }
   } catch (e) { log('ForexFactory : ' + e.message); }
-  // Archive : on garde les publications passées des 60 derniers jours (sans doublons)
-  const keep = new Map(events.map(e => [e.id, e]));
-  for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 75 * 864e5) keep.set(o.id, o);
+  // Liste des annonces : FXStreet (complète, comme Investing.com). Econoday ne sert plus qu'aux fourchettes min / max.
+  let final = events, fxN = 0, rng = 0;
+  try {
+    const fx = await fxstreet(new Date(mondayOf(new Date(now)).getTime() - 8 * 7 * 864e5), new Date(mondayOf(new Date(now)).getTime() + 14 * 864e5));
+    if (fx.length >= 50) {
+      for (const e of fx) {
+        const r = e.rows[0]; if (!r || r.fc == null) continue;
+        for (const o of events) {
+          if (o.ff || o.cur !== e.cur || !o.t || Math.abs(Date.parse(o.t) - Date.parse(e.t)) > 15 * 6e4) continue;
+          const x = o.rows.find(x => x.fc != null && Math.abs(x.fc - r.fc) < 1e-9 && (x.lo != null || x.hi != null));
+          if (x) { r.lo = x.lo; r.hi = x.hi; rng++; break }
+        }
+      }
+      final = fx; fxN = fx.length;
+    } else log('FXStreet : seulement ' + fx.length + ' annonces, on garde Econoday');
+  } catch (e) { log('FXStreet : ' + e.message) }
+  // Archive : on garde les publications passées des 75 derniers jours (sans doublons)
+  const keep = new Map(final.map(e => [e.id, e]));
+  for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 75 * 864e5 && (!fxN || o.fx)) keep.set(o.id, o);
   const all = [...keep.values()].sort((a, b) => (Date.parse(a.t || a.day) - Date.parse(b.t || b.day)));
-  await writeJSON('calendar.json', { updated: new Date().toISOString(), source: 'Econoday + ForexFactory', events: all });
-  log(`calendrier : ${events.length} événements (dont ${ffAdded} ForexFactory), ${fetched} pages lues, ${errors} erreurs`);
+  await writeJSON('calendar.json', { updated: new Date().toISOString(), source: fxN ? 'FXStreet (min / max : Econoday)' : 'Econoday + ForexFactory', events: all });
+  log(`calendrier : ${fxN} annonces FXStreet (${rng} avec min/max Econoday), ${events.length} Econoday/FF, ${fetched} pages lues, ${errors} erreurs`);
   if (errors > 15) throw new Error(`${errors} fiches d'événement illisibles`);
   return { count: all.length, note: `${fetched} fiches mises à jour` };
 }

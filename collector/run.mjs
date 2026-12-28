@@ -10,7 +10,6 @@ import { companies } from './companies.mjs';
 import { recession } from './recession.mjs';
 import { sectors } from './sectors.mjs';
 import { sentiment } from './sentiment.mjs';
-import { caltest } from './caltest.mjs';
 import { health } from './health.mjs';
 
 // every : minutes entre deux collectes ; publication : rythme de publication de la donnée à la source
@@ -37,7 +36,6 @@ export const JOBS = [
     sources: 'CFTC (Commodity Futures Trading Commission), rapport Commitments of Traders', publication: 'Hebdomadaire (vendredi, positions du mardi)' },
   { id: 'history', label: 'Historique quotidien des marchés (2 ans)', cat: 'Marchés', every: 720, fn: history, official: false,
     sources: 'Yahoo Finance', publication: 'Quotidienne' },
-  { id: 'caltest', label: 'Test sources calendrier', cat: 'Macro', every: 15, fn: caltest, official: false, sources: 'test', publication: 'test' },
   { id: 'sentiment', label: 'Sentiment des particuliers (forex)', cat: 'Marchés', every: 30, fn: sentiment, official: false, sources: 'Myfxbook (Community Outlook)', publication: 'En continu' },
   { id: 'sectors', label: 'Secteurs (USA et Europe)', cat: 'Marchés', every: 15, fn: sectors, official: false,
     sources: 'Yahoo Finance (fonds sectoriels SPDR et iShares STOXX Europe 600)', publication: 'En continu pendant les séances' },
@@ -55,7 +53,7 @@ const status = await readJSON('status.json', { jobs: {} });
 const log = m => console.log(new Date().toISOString().slice(11, 19), m);
 
 // Groupes indépendants lancés en parallèle ; dans un groupe, les collectes s'enchaînent (même fichier)
-const GROUPS = [['news'], ['quotes', 'history'], ['calendar'], ['cbtable', 'kalshi', 'polymarket', 'cbfeeds'], ['rates'], ['macro', 'cot', 'recession'], ['health'], ['sectors', 'sentiment', 'caltest'], ['companies']];
+const GROUPS = [['news'], ['quotes', 'history'], ['calendar'], ['cbtable', 'kalshi', 'polymarket', 'cbfeeds'], ['rates'], ['macro', 'cot', 'recession'], ['health'], ['sectors', 'sentiment'], ['companies']];
 const LIMIT = 6 * 60e3;
 async function runJob(j) {
   const st = status.jobs[j.id] || {};
