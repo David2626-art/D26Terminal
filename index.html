@@ -836,6 +836,9 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .mlfig{margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;max-width:720px}
 .mlfig img{display:block;width:100%;height:auto}.mlfig figcaption{background:var(--panel2);color:var(--dim);font-size:12px;padding:7px 10px}
 .mlfig.broken img{display:none}.mlfig.broken{background:var(--panel2)}.mlfig.broken figcaption:after{content:" (image indisponible, voir la newsletter)"}
+.mlmon{font:700 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 0 2px 12px}.mlmon:first-child{margin-top:0}
+.mldays .mlrc b{color:var(--acc)}.mldays .mlrc.y{border-color:rgba(var(--accRGB),.35);margin-bottom:4px}
+.mldays{max-height:75vh;overflow:auto}
 .mlhr{border:0;border-top:1px dashed var(--line2);margin:20px 0}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
@@ -3759,13 +3762,19 @@ async function drawMail(){
     return;
   }
   const I = await fetch(RAW + 'mail/index.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : { entries: [] }).catch(() => ({ entries: [] }));
-  const L = I.entries || [];
-  if(!L.length){ box.innerHTML = '<div class="snone" style="padding:20px">Pas encore de résumé. Le premier arrive demain matin vers 7 h 30.</div>'; return }
+  const L = I.entries || [], RC = I.recaps || [];
+  if(!L.length && !RC.length){ box.innerHTML = '<div class="snone" style="padding:20px">Pas encore de résumé. Le premier arrive demain matin vers 7 h 30.</div>'; return }
   const days = [...new Set(L.map(e => e.date))];
-  if(!MAILSEL || !days.includes(MAILSEL)) MAILSEL = days[0];
-  box.innerHTML = `<div class="mlwrap"><div class="mldays">${days.map(d => `<button type="button" data-d="${d}" class="${d === MAILSEL ? 'on' : ''}"><b>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long' })}</b><span>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></button>`).join('')}</div><div class="mltxt" id="mailTxt"><span class="load">Déchiffrement…</span></div></div>`;
+  if(!MAILSEL || !(days.includes(MAILSEL) || RC.some(r => r.id === MAILSEL))) MAILSEL = days[0] || RC[0].id;
+  const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const rlab = r => r.kind === 'year' ? `Récap de l'année ${r.period}` : `Récap de ${MOIS[+r.period.slice(5) - 1]} ${r.period.slice(0, 4)}`;
+  // jours regroupés par mois, avec le récap du mois en tête
+  const months = [...new Set([...days.map(d => d.slice(0, 7)), ...RC.filter(r => r.kind === 'month').map(r => r.period)])].sort().reverse();
+  box.innerHTML = `<div class="mlwrap"><div class="mldays">${RC.filter(r => r.kind === 'year').map(r => `<button type="button" data-d="${r.id}" class="mlrc y${r.id === MAILSEL ? ' on' : ''}"><b>★ ${rlab(r)}</b></button>`).join('')}${months.map(m => { const rc = RC.find(r => r.kind === 'month' && r.period === m), dd = days.filter(d => d.startsWith(m));
+    return `<div class="mlmon">${MOIS[+m.slice(5) - 1]} ${m.slice(0, 4)}</div>${rc ? `<button type="button" data-d="${rc.id}" class="mlrc${rc.id === MAILSEL ? ' on' : ''}"><b>Récap du mois</b></button>` : ''}${dd.map(d => `<button type="button" data-d="${d}" class="${d === MAILSEL ? 'on' : ''}"><b>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long' })}</b><span>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span></button>`).join('')}` }).join('')}</div><div class="mltxt" id="mailTxt"><span class="load">Déchiffrement…</span></div></div>`;
   try{
-    const parts = await Promise.all(L.filter(e => e.date === MAILSEL).reverse().map(e => mailOpen(e.id)));
+    const ids = RC.some(r => r.id === MAILSEL) ? [MAILSEL] : L.filter(e => e.date === MAILSEL).reverse().map(e => e.id);
+    const parts = await Promise.all(ids.map(id => mailOpen(id)));
     $('mailTxt').innerHTML = parts.map(mailMd).join('<hr class="mlhr">');
   }catch(e){ $('mailTxt').innerHTML = '<span class="load">Impossible de déchiffrer ce résumé.</span>' }
 }
