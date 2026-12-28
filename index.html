@@ -839,6 +839,29 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .mlmon{font:700 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 0 2px 12px}.mlmon:first-child{margin-top:0}
 .mldays .mlrc b{color:var(--acc)}.mldays .mlrc.y{border-color:rgba(var(--accRGB),.35);margin-bottom:4px}
 .mldays{max-height:75vh;overflow:auto}
+
+.mlbar{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+.mhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}.mhead h2{margin:0;font:800 24px Inter;text-transform:capitalize;color:var(--ink)}.mhead span{color:var(--dim);font-size:12.5px}
+.msec{font:700 11.5px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin:18px 0 10px;display:flex;align-items:center;gap:10px}.msec:after{content:"";flex:1;height:1px;background:var(--line)}
+.mcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.mcf{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
+.mcf:hover{transform:translateY(-3px);border-color:rgba(var(--accRGB),.55);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.mcimg{position:relative;background:#fff;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;overflow:hidden}.mcimg img{width:100%;height:100%;object-fit:contain;transition:transform .35s}.mcf:hover .mcimg img{transform:scale(1.03)}
+.mczoom{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 7px;font-size:13px;opacity:0;transition:opacity .2s}.mcf:hover .mczoom{opacity:1}
+.mcf figcaption{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}.mcf figcaption b{font-size:13.5px;line-height:1.3}.mcf figcaption span{font-size:12.5px;color:var(--dim);line-height:1.4}.mcf figcaption small{font-size:11px;color:var(--acc);opacity:.85}
+.mcf.broken img{display:none}.mcf.broken .mcimg{aspect-ratio:auto;padding:16px;background:var(--bg2)}.mcf.broken .mcimg:after{content:"Image indisponible — ouvre la newsletter";color:var(--dim);font-size:12px}
+.mthg{columns:2 380px;column-gap:14px}
+.mth{break-inside:avoid;margin:0 0 14px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--tc);border-radius:12px;padding:12px 14px}
+.mth h4{margin:0 0 8px;font:700 14px Inter;display:flex;align-items:center;gap:8px;color:var(--ink)}.mth h4 i{font-style:normal;width:24px;height:24px;display:grid;place-items:center;border-radius:7px;background:color-mix(in srgb,var(--tc) 18%,transparent);font-size:13px}
+.mth ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}.mth li{position:relative;padding-left:14px;font-size:13.5px;line-height:1.5}.mth li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--tc)}
+.mnum{font-weight:700;color:var(--ink);white-space:nowrap}
+.mimp{margin-top:10px;background:rgba(var(--accRGB),.08);border:1px solid rgba(var(--accRGB),.25);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;font-size:12.5px}.mimp b{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+#mlb{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}#mlb.on{opacity:1;pointer-events:auto}
+.mlbin{position:relative;max-width:min(1100px,92vw);max-height:92vh;background:var(--panel2);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transform:scale(.96);transition:transform .25s cubic-bezier(.2,.9,.3,1.2)}#mlb.on .mlbin{transform:none}
+.mlbin img{background:#fff;max-height:72vh;object-fit:contain;width:100%}.mlbt{padding:12px 16px;display:flex;flex-direction:column;gap:4px}.mlbt b{font-size:15px}.mlbt span{color:var(--dim);font-size:13px}.mlbt small{font-size:11.5px;color:var(--dim)}.mlbt a{color:var(--acc)}
+.mlbx{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:8px;width:30px;height:30px;font-size:18px;cursor:pointer}
+.mlbn{position:absolute;top:36%;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:54px;font-size:26px;cursor:pointer;border-radius:10px}.mlbn.p{left:8px}.mlbn.n{right:8px}
+.mltxt{max-width:none}
 .mlhr{border:0;border-top:1px dashed var(--line2);margin:20px 0}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
@@ -3750,6 +3773,57 @@ function mailMd(md){
   });
   close(); return h;
 }
+// lecture d'un résumé Markdown → structure (date, thèmes, graphiques)
+const MCACHE = {};
+async function mailGet(id){ return MCACHE[id] ??= await mailOpen(id) }
+function mailParse(md){
+  const out = { title: '', themes: [], charts: [] }; let th = null, lastChart = null;
+  const lines = md.split('\n').map(l => l.trim()).filter(Boolean);
+  lines.forEach(t => {
+    let m;
+    if((m = t.match(/^!\[([^\]]*)\]\((https?:[^)\s]+)\)$/))){ const c = lastChart && !lastChart.img ? lastChart : (out.charts.push({ title: m[1], desc: '', theme: th?.name || '' }), out.charts.at(-1)); c.img = m[2]; if(!c.title) c.title = m[1]; c.alt = m[1]; lastChart = null; return }
+    if((m = t.match(/^\*\*(.+)\*\*$/))){ if(!out.title) out.title = m[1]; else { th = { name: m[1], items: [], impacts: [] }; out.themes.push(th) } return }
+    if((m = t.match(/^\*([^*].*)\*$/)) || (m = t.match(/^#+\s*(.+)$/))){ th = { name: m[1], items: [], impacts: [] }; out.themes.push(th); return }
+    const x = (t.match(/^[-•]\s*(.+)$/) || [, t])[1];
+    if(x.startsWith('📊')){ const body = x.replace(/^📊\s*/, ''); const lk = body.match(/—\s*\[([^\]]+)\]\((https?:[^)\s]+)\)\s*$/);
+      const txt = lk ? body.slice(0, lk.index).trim() : body, ci = txt.indexOf(' : ');
+      const c = { title: ci > 0 ? txt.slice(0, ci).replace(/^\[|\]$/g, '') : txt, desc: ci > 0 ? txt.slice(ci + 3) : '', src: lk?.[1] || '', link: lk?.[2] || '', theme: th?.name || '' };
+      out.charts.push(c); lastChart = c; return }
+    if(!th){ th = { name: '', items: [], impacts: [] }; out.themes.push(th) }
+    if(x.startsWith('➜')) th.impacts.push(x.replace(/^➜\s*/, '')); else th.items.push(x);
+  });
+  out.themes = out.themes.filter(t => t.items.length || t.impacts.length);
+  return out;
+}
+const MTH = [[/banque|taux|fed|bce|inflation|prix|pce/i, '#c084fc', '🏦'], [/géopo|geopo|guerre|diplom|chine|europe|monde/i, '#ff9a5a', '🌍'], [/march|bourse|etf|indice|action/i, '#e9b949', '📈'], [/crypto|bitcoin/i, '#f7931a', '₿'], [/entreprise|secteur|consommation|médias|e-commerce|tech|ia\b|ia \/|bulle/i, '#5b8cff', '🏢'], [/france/i, '#22d38f', '🇫🇷'], [/états-unis|etats-unis|usa|emploi/i, '#ff5a6a', '🇺🇸'], [/énergie|pétrole|cyber/i, '#2dd4bf', '⚡']];
+const mth = n => MTH.find(([r]) => r.test(n)) || [null, '#94a3b8', '•'];
+const minl = t => /https?:/.test(t) ? esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`) : esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`)
+  .replace(/(^|[\s(])([+\-−]\s?\d[\d,.]*(?:\s?(?:%|pb|pts))?)/g, '$1<span class="mnum">$2</span>');
+function chartCard(c, i, showDate){
+  return `<figure class="mcf" data-ci="${i}"><div class="mcimg">${c.img ? `<img src="${esc(c.img)}" alt="${esc(c.alt || c.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('broken')">` : ''}<span class="mczoom">⤢</span></div><figcaption><b>${esc(c.title)}</b>${c.desc ? `<span>${minl(c.desc)}</span>` : ''}<small>${esc(c.src || '')}${showDate && c.date ? ' · ' + new Date(c.date + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}</small></figcaption></figure>`;
+}
+let MCH = [];
+function mailDay(parts, label){
+  const P = parts.map(mailParse), charts = P.flatMap(p => p.charts).filter(c => c.img), themes = P.flatMap(p => p.themes);
+  MCH = charts;
+  const src = [...new Set(charts.map(c => c.src).filter(Boolean))];
+  return `<div class="mhead"><h2>${esc(label)}</h2><span>${themes.length} thème${themes.length > 1 ? 's' : ''} · ${charts.length} graphique${charts.length > 1 ? 's' : ''}${src.length ? ' · ' + src.map(esc).join(', ') : ''}</span></div>`
+    + (charts.length ? `<div class="msec">Les graphiques</div><div class="mcg">${charts.map((c, i) => chartCard(c, i)).join('')}</div>` : '')
+    + (themes.length ? `<div class="msec">L'essentiel</div><div class="mthg">${themes.map(t => { const [, col, ic] = mth(t.name);
+      return `<section class="mth" style="--tc:${col}"><h4><i>${ic}</i>${esc(t.name || 'En bref')}</h4><ul>${t.items.map(x => `<li>${minl(x)}</li>`).join('')}</ul>${t.impacts.length ? `<div class="mimp"><b>Impact marché</b>${t.impacts.map(x => `<span>${minl(x)}</span>`).join('')}</div>` : ''}</section>` }).join('')}</div>` : '')
+    || '<div class="snone">Rien de marquant ce jour-là.</div>';
+}
+function mailLightbox(i){
+  const c = MCH[i]; if(!c) return;
+  let lb = $('mlb'); if(!lb){ lb = document.createElement('div'); lb.id = 'mlb'; document.body.append(lb);
+    lb.addEventListener('click', e => { if(e.target.closest('[data-nav]')){ mailLightbox(+e.target.closest('[data-nav]').dataset.nav); return } if(!e.target.closest('.mlbin') || e.target.closest('.mlbx')) lb.classList.remove('on') });
+    addEventListener('keydown', e => { if(!lb.classList.contains('on')) return; if(e.key === 'Escape') lb.classList.remove('on'); if(e.key === 'ArrowRight') mailLightbox((+lb.dataset.i + 1) % MCH.length); if(e.key === 'ArrowLeft') mailLightbox((+lb.dataset.i - 1 + MCH.length) % MCH.length) }) }
+  lb.dataset.i = i;
+  lb.innerHTML = `<div class="mlbin"><button type="button" class="mlbx" aria-label="Fermer">×</button><img src="${esc(c.img)}" referrerpolicy="no-referrer" alt=""><div class="mlbt"><b>${esc(c.title)}</b>${c.desc ? `<span>${minl(c.desc)}</span>` : ''}<small>${esc(c.src || '')}${c.date ? ' · ' + new Date(c.date + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">ouvrir la newsletter</a>` : ''}</small></div>${MCH.length > 1 ? `<button type="button" class="mlbn p" data-nav="${(i - 1 + MCH.length) % MCH.length}">‹</button><button type="button" class="mlbn n" data-nav="${(i + 1) % MCH.length}">›</button>` : ''}</div>`;
+  requestAnimationFrame(() => lb.classList.add('on'));
+}
+
+let MAILVIEW = 'day';
 async function drawMail(){
   const box = $('mailBody'); if(!box) return;
   let pk = await mailKey();
@@ -3770,16 +3844,30 @@ async function drawMail(){
   const rlab = r => r.kind === 'year' ? `Récap de l'année ${r.period}` : `Récap de ${MOIS[+r.period.slice(5) - 1]} ${r.period.slice(0, 4)}`;
   // jours regroupés par mois, avec le récap du mois en tête
   const months = [...new Set([...days.map(d => d.slice(0, 7)), ...RC.filter(r => r.kind === 'month').map(r => r.period)])].sort().reverse();
-  box.innerHTML = `<div class="mlwrap"><div class="mldays">${RC.filter(r => r.kind === 'year').map(r => `<button type="button" data-d="${r.id}" class="mlrc y${r.id === MAILSEL ? ' on' : ''}"><b>★ ${rlab(r)}</b></button>`).join('')}${months.map(m => { const rc = RC.find(r => r.kind === 'month' && r.period === m), dd = days.filter(d => d.startsWith(m));
+  const nav = `<div class="mlbar"><span class="seg" id="mlView"><button type="button" data-v="day" class="${MAILVIEW === 'day' ? 'on' : ''}">Par jour</button><button type="button" data-v="graph" class="${MAILVIEW === 'graph' ? 'on' : ''}">Tous les graphiques</button></span></div>`;
+  if(MAILVIEW === 'graph'){
+    box.innerHTML = nav + '<div id="mailTxt"><span class="load">Déchiffrement de tous les résumés…</span></div>';
+    try{
+      const all = []; for(const e of L){ const P = mailParse(await mailGet(e.id)); P.charts.filter(c => c.img).forEach(c => all.push({ ...c, date: e.date })) }
+      all.sort((a, b) => b.date.localeCompare(a.date)); MCH = all;
+      const ms = [...new Set(all.map(c => c.date.slice(0, 7)))];
+      $('mailTxt').innerHTML = all.length ? ms.map(m => `<div class="msec">${MOIS[+m.slice(5) - 1]} ${m.slice(0, 4)} · ${all.filter(c => c.date.startsWith(m)).length} graphiques</div><div class="mcg">${all.map((c, i) => c.date.startsWith(m) ? chartCard(c, i, true) : '').join('')}</div>`).join('') : '<div class="snone">Pas encore de graphique.</div>';
+    }catch(e){ $('mailTxt').innerHTML = '<span class="load">Impossible de déchiffrer les résumés.</span>' }
+    return;
+  }
+  box.innerHTML = nav + `<div class="mlwrap"><div class="mldays">${RC.filter(r => r.kind === 'year').map(r => `<button type="button" data-d="${r.id}" class="mlrc y${r.id === MAILSEL ? ' on' : ''}"><b>★ ${rlab(r)}</b></button>`).join('')}${months.map(m => { const rc = RC.find(r => r.kind === 'month' && r.period === m), dd = days.filter(d => d.startsWith(m));
     return `<div class="mlmon">${MOIS[+m.slice(5) - 1]} ${m.slice(0, 4)}</div>${rc ? `<button type="button" data-d="${rc.id}" class="mlrc${rc.id === MAILSEL ? ' on' : ''}"><b>Récap du mois</b></button>` : ''}${dd.map(d => `<button type="button" data-d="${d}" class="${d === MAILSEL ? 'on' : ''}"><b>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long' })}</b><span>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span></button>`).join('')}` }).join('')}</div><div class="mltxt" id="mailTxt"><span class="load">Déchiffrement…</span></div></div>`;
   try{
     const ids = RC.some(r => r.id === MAILSEL) ? [MAILSEL] : L.filter(e => e.date === MAILSEL).reverse().map(e => e.id);
-    const parts = await Promise.all(ids.map(id => mailOpen(id)));
-    $('mailTxt').innerHTML = parts.map(mailMd).join('<hr class="mlhr">');
+    const parts = await Promise.all(ids.map(id => mailGet(id)));
+    const rc = RC.find(r => r.id === MAILSEL);
+    $('mailTxt').innerHTML = mailDay(parts, rc ? rlab(rc) : new Date(MAILSEL + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   }catch(e){ $('mailTxt').innerHTML = '<span class="load">Impossible de déchiffrer ce résumé.</span>' }
 }
 document.addEventListener('click', e => {
   const d = e.target.closest('.mldays [data-d]'); if(d){ MAILSEL = d.dataset.d; drawMail(); return }
+  const v = e.target.closest('#mlView [data-v]'); if(v){ MAILVIEW = v.dataset.v; drawMail(); return }
+  const f = e.target.closest('.mcf[data-ci]'); if(f){ mailLightbox(+f.dataset.ci); return }
   if(e.target.id === 'mailOut'){ store.set(MAILK, null); MAILPK = null; drawMail() }
 });
 
