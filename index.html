@@ -121,6 +121,7 @@ aside{grid-row:span 2;background:rgba(var(--bgRGB),.85);border-right:1px solid v
   <a class="nav" href="#vue" data-p="vue"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Vue d'ensemble<kbd>1</kbd></a>
   <a class="nav" href="#correl" data-p="correl"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 7.6l7.3-1.2M7.2 9.2l3.6 6.6M16.8 8.2l-3.6 7.6"/></svg>Corrélations<kbd>2</kbd></a>
   <a class="nav" href="#graphs" data-p="graphs"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Graphiques<kbd>3</kbd></a>
+  <a class="nav" href="#pro" data-p="pro"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v6h2M12 2v20M12 6h-2v8h2M18 6v14M18 10h-2v5h2"/></svg>Graphique pro</a>
   <a class="nav" href="#fiche" data-p="fiche"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>Entreprises<kbd>4</kbd></a>
   <div class="navsec">Économie</div>
   <a class="nav" href="#macro" data-p="macro"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier<kbd>5</kbd></a>
@@ -872,6 +873,24 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .cal2 tbody tr.i3:hover td:first-child{box-shadow:inset 3px 0 0 var(--dn)}.cal2 tbody tr.i2:hover td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 .cres{display:inline-block;padding:3px 8px;border-radius:6px;background:rgba(var(--wRGB),.06)}.cres.gd{background:rgba(34,211,143,.16);color:var(--up)}.cres.bd{background:rgba(255,90,106,.16);color:var(--dn)}
 .cal2 td.cprev{opacity:.6}
+.probar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.prowrap{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}@media(max-width:1100px){.prowrap{grid-template-columns:1fr}}
+.promain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.protv{padding:0;overflow:hidden;height:560px}#proTV{height:100%;width:100%}
+.proside{position:sticky;top:10px;max-height:calc(100vh - 120px);display:flex;flex-direction:column}.proside .pnl{overflow:auto;flex:1}
+.pni{display:block;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background .2s}.pni:hover{background:rgba(var(--accRGB),.06)}
+.pns{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-bottom:3px}.pns time{margin-left:auto}.pns .ccur{font-size:9.5px;padding:1px 5px;font-style:normal}.pni b{font-size:13px;font-weight:600;line-height:1.35}
+.pbh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pbh>b{font-size:16px}.pbh b.up{color:var(--up)}.pbh b.dn{color:var(--dn)}
+.pbh span{display:flex;gap:6px;flex-wrap:wrap}.pbh i{font:600 11.5px Inter;font-style:normal;padding:3px 8px;border-radius:20px;background:rgba(var(--wRGB),.06);color:var(--dim)}.pbh i.up{color:var(--up);background:rgba(34,211,143,.12)}.pbh i.dn{color:var(--dn);background:rgba(255,90,106,.12)}
+.pbar{position:relative;height:10px;border-radius:6px;margin:14px 0 4px;display:flex;overflow:visible}.pbar .pbn{flex:1;background:linear-gradient(90deg,var(--dn),rgba(255,90,106,.15));border-radius:6px 0 0 6px}.pbar .pbp{flex:1;background:linear-gradient(90deg,rgba(34,211,143,.15),var(--up));border-radius:0 6px 6px 0}
+.pbar b{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6);transform:translateX(-50%);transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.pbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)}
+.pbd{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--dim)}.pbd b{color:var(--ink);font-weight:600;margin-right:4px}
+.pcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;background:rgba(var(--wRGB),.02);transition:transform .2s,border-color .2s}.pc:hover{transform:translateY(-2px)}
+.pc small{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}.pc b{font-size:14px}.pc span{font-size:12px;color:var(--dim)}
+.pc.up{background:rgba(34,211,143,.08);border-color:rgba(34,211,143,.35)}.pc.up b{color:var(--up)}.pc.dn{background:rgba(255,90,106,.08);border-color:rgba(255,90,106,.35)}.pc.dn b{color:var(--dn)}.pc.hot{border-color:rgba(var(--accRGB),.5)}.pc.hot b{color:var(--acc)}
+.pcnote{font-size:11px;color:var(--dim);margin-top:8px}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -957,6 +976,18 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 </section>
 
 <!-- ============ GRAPHIQUES (perso + santé des économies) ============ -->
+<section class="page" id="p-pro">
+  <div class="ph"><div><h1>Graphique pro</h1><p>Le graphique en direct de TradingView, le biais de la paire, l'analyse du prix et les actus qui la concernent.</p></div></div>
+  <div class="probar"><span class="seg" id="proPair"></span><span class="seg" id="proTf"></span></div>
+  <div class="prowrap">
+    <div class="promain">
+      <div class="card protv"><div id="proTV" class="tradingview-widget-container"></div></div>
+      <div class="card"><div class="body" id="proBias"></div></div>
+      <div class="card"><h3><span class="t">Analyse du prix <button type="button" class="info" data-tip="Calculée chaque jour sur les cours de clôture : tendance (le prix par rapport à ses moyennes 20 et 50 jours), élan (RSI sur 14 jours et variation sur 5 jours), activité (mouvement du jour par rapport à la moyenne du mois) et position dans la fourchette du mois." aria-label="Explication">?</button></span></h3><div class="body" id="proCards"></div></div>
+    </div>
+    <div class="card proside"><h3><span class="t">Actus de la paire</span><span class="seg" id="proNT"></span></h3><div class="body pnl" id="proNews"></div></div>
+  </div>
+</section>
 <section class="page" id="p-graphs">
   <div class="ph"><div><h1>Graphiques</h1><p>Ton graphique à la carte, et la santé de l'économie de chaque grand pays.</p></div></div>
   <div class="grid">
@@ -1180,7 +1211,7 @@ let newsTab = 'all';
 const built = {};
 
 // ---------------- routage ----------------
-const PAGES = ['vue','correl','graphs','fiche','macro','news','banques','heat','pos','senti','mail','dashboard','calc','sources','eco','forex','crypto','marches'];
+const PAGES = ['vue','correl','graphs','pro','fiche','macro','news','banques','heat','pos','senti','mail','dashboard','calc','sources','eco','forex','crypto','marches'];
 function route(){
   let p = location.hash.slice(1); if(!PAGES.includes(p)) p = 'vue';
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-'+p));
@@ -2339,7 +2370,7 @@ function applyData(){
   if(built.calc) fillCalc();
   if(built.correl && !CRRES.length) drawCorrel();
   if(built.charts) drawCharts();
-  if(built.graphs) drawGraphs(); if(built.vue){ drawVHero(); drawVYields() }
+  if(built.graphs) drawGraphs(); if(built.pro) drawPro(); if(built.vue){ drawVHero(); drawVYields() }
   if(built.fiche){ drawSectors(); drawFiche() }
 }
 
@@ -2630,6 +2661,7 @@ function drawSources(){
 
 // ---------------- construction des pages ----------------
 const BUILD = {
+  pro: drawPro,
   mail: drawMail,
   senti: drawSenti,
   dashboard: dash,
@@ -3935,6 +3967,96 @@ function drawSenti(){
 }
 $('sF').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SF = b.dataset.k; store.set('sentF', SF); drawSenti() } });
 ['sT', 'sTop'].forEach(id => $(id).addEventListener('click', e => { const r = e.target.closest('[data-s]'); if(r) r.dataset.s === 'XAUUSD' ? window.open('https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD', '_blank', 'noopener') : openTV(r.dataset.s + '=X') }));
+
+// ---------- Graphique pro : bougies TradingView + biais de la paire + analyse du prix + actus ----------
+const PROP = ['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','EURJPY','GBPJPY','EURGBP','EURCHF','AUDJPY','XAUUSD'];
+let PROS = store.get('proPair', 'EURUSD'), PRONEWS = 'all';
+const proName = p => p === 'XAUUSD' ? 'Or (XAU/USD)' : p.slice(0, 3) + '/' + p.slice(3);
+const PROKW = { USD: /\b(dollar|Fed|FOMC|Powell|Treasur|Trump|Wall Street|US|U\.S\.|États-Unis|américain)/i, EUR: /\b(euro|BCE|ECB|Lagarde|zone euro|eurozone)/i, GBP: /\b(sterling|livre|pound|BoE|Bank of England|Bailey|Royaume-Uni|UK)\b/i,
+  JPY: /\b(yen|BoJ|Bank of Japan|Ueda|Japon|Japan)/i, CHF: /\b(franc suisse|Swiss|SNB|BNS|Suisse)/i, CAD: /\b(Canada|canadien|loonie|BoC|Bank of Canada)/i, AUD: /\b(Australi|aussie|RBA)/i, NZD: /\b(Zealand|Zélande|kiwi|RBNZ)/i, XAU: /\b(or|gold|métaux précieux|bullion)\b/i };
+// cours journaliers d'une paire (reconstruits à partir des paires contre le dollar si besoin)
+async function proHist(p){
+  if(p === 'XAUUSD') return (await hist('GC=F')).map(r => ({ d: r[0], o: r[1], h: r[2], l: r[3], c: r[4] }));
+  const direct = await hist(p + '=X'); if(direct.length > 30) return direct.map(r => ({ d: r[0], o: r[1], h: r[2], l: r[3], c: r[4] }));
+  const usd = async c => { if(c === 'USD') return null; const a = await hist(c + 'USD=X'); if(a.length > 30) return new Map(a.map(r => [r[0], r[4]])); const b = await hist('USD' + c + '=X'); return new Map(b.map(r => [r[0], 1 / r[4]])) };
+  const B = await usd(p.slice(0, 3)), Q = await usd(p.slice(3));
+  const ds = [...(B || Q).keys()].filter(d => (!B || B.has(d)) && (!Q || Q.has(d))).sort();
+  return ds.map(d => { const c = (B ? B.get(d) : 1) / (Q ? Q.get(d) : 1); return { d, o: c, h: c, l: c, c } });
+}
+const sma = (a, n) => a.length >= n ? a.slice(-n).reduce((s, x) => s + x, 0) / n : null;
+function rsi(c, n = 14){ if(c.length <= n) return null; let g = 0, l = 0; for(let i = c.length - n; i < c.length; i++){ const d = c[i] - c[i - 1]; if(d > 0) g += d; else l -= d } return l === 0 ? 100 : 100 - 100 / (1 + g / l) }
+function proCards(H){
+  if(H.length < 60) return [];
+  const c = H.map(x => x.c), last = c.at(-1), s20 = sma(c, 20), s50 = sma(c, 50), s20p = sma(c.slice(0, -5), 20);
+  const pct = (a, b) => (a / b - 1) * 100, sg = v => (v >= 0 ? '+' : '') + fx(v, 2) + ' %';
+  const out = [];
+  // tendance courte
+  const up20 = last > s20 && s20 > s20p, dn20 = last < s20 && s20 < s20p;
+  out.push({ g: 'Tendance', t: up20 ? '↑ En hausse (1 mois)' : dn20 ? '↓ En baisse (1 mois)' : '– Pas de tendance claire (1 mois)', s: `${last > s20 ? 'Au-dessus' : 'En dessous'} de sa moyenne 20 jours (${sg(pct(last, s20))})`, k: up20 ? 1 : dn20 ? -1 : 0 });
+  // tendance de fond
+  const up50 = last > s50 && s20 > s50, dn50 = last < s50 && s20 < s50;
+  out.push({ g: 'Tendance', t: up50 ? '↑ Tendance de fond haussière' : dn50 ? '↓ Tendance de fond baissière' : '– Tendance de fond hésitante', s: `${last > s50 ? 'Au-dessus' : 'En dessous'} de sa moyenne 50 jours (${sg(pct(last, s50))})`, k: up50 ? 1 : dn50 ? -1 : 0 });
+  // élan
+  const r = rsi(c), ch5 = pct(last, c.at(-6));
+  out.push({ g: 'Élan', t: r > 65 ? '↑ Pousse fort à la hausse' : r > 55 ? '↑ Plutôt acheteur' : r < 35 ? '↓ Pousse fort à la baisse' : r < 45 ? '↓ Plutôt vendeur' : '– Élan neutre', s: `RSI 14 jours : ${fx(r, 0)}${r > 70 ? ' (surachat)' : r < 30 ? ' (survente)' : ''} · 5 jours : ${sg(ch5)}`, k: r > 55 ? 1 : r < 45 ? -1 : 0 });
+  // activité
+  const mv = c.slice(-21).map((x, i, a) => i ? Math.abs(x / a[i - 1] - 1) : null).filter(x => x != null), today = mv.at(-1), avg = mv.slice(0, -1).reduce((s, x) => s + x, 0) / (mv.length - 1);
+  const ratio = today / avg;
+  out.push({ g: 'Activité', t: ratio > 1.4 ? '⚡ Plus agité que d\'habitude' : ratio < 0.6 ? '· Plus calme que d\'habitude' : '· Activité normale', s: `Mouvement du jour ${fx(today * 100, 2)} % · moyenne 1 mois ${fx(avg * 100, 2)} %`, k: 0, hot: ratio > 1.4 });
+  // position dans le mois
+  const hi = Math.max(...c.slice(-21)), lo = Math.min(...c.slice(-21)), pos = hi > lo ? (last - lo) / (hi - lo) * 100 : 50;
+  out.push({ g: 'Activité', t: pos > 80 ? '↑ Près du plus haut du mois' : pos < 20 ? '↓ Près du plus bas du mois' : '– Au milieu de sa fourchette du mois', s: `Plus bas ${fx(lo, last > 20 ? 2 : 4)} · plus haut ${fx(hi, last > 20 ? 2 : 4)}`, k: pos > 80 ? 1 : pos < 20 ? -1 : 0 });
+  return out;
+}
+function proBias(p){
+  const b = p.slice(0, 3), q = p.slice(3), parts = [];
+  if(HEAT){ const hb = b === 'XAU' ? null : HEAT.find(r => r.cur === b), hq = HEAT.find(r => r.cur === q);
+    if((hb || b === 'XAU') && hq){ const v = Math.max(-100, Math.min(100, ((hb ? hb.score : 0) - hq.score) / 2)); parts.push({ n: 'Fondamentaux', v, w: .5, t: `${hb ? b + ' ' + BIAS[hb.bias].toLowerCase() : ''}${hb ? ', ' : ''}${q} ${BIAS[hq.bias].toLowerCase()}` }) } }
+  const C = DB.cot?.items || [], cb = C.find(i => i.name === SCOT[b]), cq = C.find(i => i.name === SCOT[q]);
+  if(cb && cq){ const v = Math.max(-100, Math.min(100, ((cb.pctLong - 50) - (cq.pctLong - 50)) * 2)); parts.push({ n: 'Gros spéculateurs (COT)', v, w: .3, t: `${fx(cb.pctLong, 0)} % d'acheteurs sur ${b === 'XAU' ? "l'or" : b}, ${fx(cq.pctLong, 0)} % sur ${q}` }) }
+  const S = DB.sentiment?.pairs?.[p];
+  if(S){ const v = S.short - S.long; parts.push({ n: 'Particuliers (à l\'inverse)', v, w: .2, t: `${S.long} % achètent, ${S.short} % vendent` }) }
+  const W = parts.reduce((s, x) => s + x.w, 0), tot = W ? parts.reduce((s, x) => s + x.v * x.w, 0) / W : 0;
+  return { tot, parts };
+}
+function proTV(p){
+  const box = $('proTV'); if(!box || box.dataset.p === p) return;
+  box.dataset.p = p; box.innerHTML = '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
+  const sc = document.createElement('script'); sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; sc.async = true;
+  const light = document.documentElement.hasAttribute('data-light');
+  sc.textContent = JSON.stringify({ autosize: true, symbol: p === 'XAUUSD' ? 'OANDA:XAUUSD' : 'FX:' + p, interval: store.get('proTf', '30'), timezone: 'Europe/Paris', theme: light ? 'light' : 'dark', style: '1', locale: 'fr',
+    backgroundColor: light ? 'rgba(255,255,255,1)' : 'rgba(5,5,5,1)', gridColor: light ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.05)', allow_symbol_change: false, hide_side_toolbar: false, withdateranges: true, save_image: false, calendar: false, support_host: 'https://www.tradingview.com' });
+  box.append(sc);
+}
+async function drawPro(){
+  if(!$('proPair')) return;
+  $('proPair').innerHTML = PROP.map(p => `<button type="button" data-p="${p}" class="${p === PROS ? 'on' : ''}">${proName(p).replace(/^Or \(XAU\/USD\)$/, 'Or')}</button>`).join('');
+  $('proTf').innerHTML = [['5','M5'],['15','M15'],['30','M30'],['60','H1'],['240','H4'],['D','Jour'],['W','Semaine']].map(([k, l]) => `<button type="button" data-tf="${k}" class="${k === store.get('proTf', '30') ? 'on' : ''}">${l}</button>`).join('');
+  proTV(PROS);
+  if(!HEAT) try{ computeHeat() }catch(e){}
+  // biais
+  const B = proBias(PROS), v = B.tot, lab = v > 15 ? ['up', `Plutôt haussier pour ${proName(PROS)}`] : v < -15 ? ['dn', `Plutôt baissier pour ${proName(PROS)}`] : ['', `Neutre pour ${proName(PROS)}`];
+  $('proBias').innerHTML = `<div class="pbh"><b class="${lab[0]}">${lab[1]}</b><span>${B.parts.map(x => `<i class="${x.v > 10 ? 'up' : x.v < -10 ? 'dn' : ''}">${esc(x.n)} ${x.v > 0 ? '+' : ''}${fx(x.v, 0)}</i>`).join('')}</span></div>
+    <div class="pbar"><i class="pbn"></i><i class="pbp"></i><b style="left:${50 + v / 2}%"></b></div>
+    <div class="pbl"><span>Baissier</span><span>Neutre</span><span>Haussier</span></div>
+    <div class="pbd">${B.parts.map(x => `<span><b>${esc(x.n)}</b> ${esc(x.t)}</span>`).join('')}</div>`;
+  // analyse du prix
+  const H = await proHist(PROS), C = proCards(H);
+  $('proCards').innerHTML = C.length ? `<div class="pcg">${C.map(x => `<div class="pc ${x.k > 0 ? 'up' : x.k < 0 ? 'dn' : ''}${x.hot ? ' hot' : ''}"><small>${esc(x.g)}</small><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`).join('')}</div><div class="pcnote">Calculé sur les cours de clôture journaliers (dernier : ${H.length ? new Date(H.at(-1).d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '–'}).</div>`
+    : '<span class="load">Pas assez d\'historique pour cette paire.</span>';
+  drawProNews();
+}
+function drawProNews(){
+  if(!$('proNews')) return;
+  const b = PROS.slice(0, 3), q = PROS.slice(3);
+  $('proNT').innerHTML = [['all', 'Toutes'], [b, b === 'XAU' ? 'Or' : b], [q, q]].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === PRONEWS ? 'on' : ''}">${l}</button>`).join('');
+  const hit = (n, c) => (n.tags || []).includes(c === 'XAU' ? 'OR' : c) || PROKW[c]?.test(n.title);
+  const L = (DB.news?.items || []).filter(n => PRONEWS === 'all' ? hit(n, b) || hit(n, q) : hit(n, PRONEWS)).sort((x, y) => new Date(y.t) - new Date(x.t)).slice(0, 40);
+  $('proNews').innerHTML = L.length ? L.map(n => `<a class="pni" href="${esc(n.link)}" target="_blank" rel="noopener"><span class="pns">${[b, q].filter(c => hit(n, c)).map(c => `<em class="ccur c-${c}">${c === 'XAU' ? 'OR' : c}</em>`).join('')}${esc(n.src || '')}<time>${ago(n.t)}</time></span><b>${esc(n.title)}</b></a>`).join('') : '<span class="load">Pas d\'actualité récente sur cette paire.</span>';
+}
+$('proPair').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if(b){ PROS = b.dataset.p; store.set('proPair', PROS); PRONEWS = 'all'; drawPro() } });
+$('proTf').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if(b){ store.set('proTf', b.dataset.tf); $('proTV').dataset.p = ''; drawPro() } });
+$('proNT').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ PRONEWS = b.dataset.k; drawProNews() } });
 
 function openTV(s){
   let t = TVMAP[s];
