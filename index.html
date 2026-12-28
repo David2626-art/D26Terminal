@@ -865,7 +865,6 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
     <div class="crsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="crQ" autocomplete="off" placeholder="Chercher un actif…"><div class="crsug" id="crSug" hidden></div></div>
     <div class="crquick" id="crQuick"></div>
   </div>
-  <div class="card crtopc"><h3><span class="t">Les plus fortes corrélations du moment <button type="button" class="info" data-tip="Les paires d'actifs les plus liées en ce moment, tous marchés confondus. « Entre marchés différents » écarte les évidences (deux indices, deux pétroles, une action et son indice…) pour montrer les liens plus surprenants, comme une action avec une matière première ou une crypto. Un même actif n'apparaît que 2 fois maximum. Clique sur une ligne pour l'ouvrir." aria-label="Explication">?</button></span><span class="seg" id="crTopM"></span></h3><div class="crtop" id="crTop"><span class="load" style="padding:14px;display:block">Calcul en cours…</span></div></div>
   <div class="crgrid">
     <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Seuls les liens au-dessus de 30 sont affichés : en dessous, c'est trop faible pour être utile. Plus la période est courte, plus c'est réactif, mais moins c'est fiable (2 semaines = seulement 10 séances). Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="0 0 600 600"></svg></div>
     <div class="crlist"><div class="crbar2"><span class="seg" id="crF"></span><span id="crCount"></span></div><div class="seg crmk" id="crMk"></div><div class="crcards" id="crCards"></div></div>
@@ -3510,7 +3509,7 @@ async function drawCorrel(){
   const SC = await crSeries(C.s);
   const res = await Promise.all(U.filter(u => u.s !== C.s).map(async u => { const S = await crSeries(u.s); const r = crCorr(SC, S, C.rate, u.rate, CRP); return r ? { ...u, v: r.v, d: r.d } : null }));
   CRRES = res.filter(Boolean).sort((a, b) => b.v - a.v);
-  crOrbit(C); crCards(C); crTop();
+  crOrbit(C); crCards(C);
 }
 let CRTM = store.get('crTopM', 'cross'); const CRALL = {};
 function crTop(){
@@ -3579,8 +3578,6 @@ function crCards(C){
 }
 function crSet(s){ CRC = s; store.set('crCenter', s); CRF = 'all'; CROPEN = null; $('crQ').value = ''; $('crSug').hidden = true; drawCorrel(); $('main').scrollTo({ top: 0, behavior: 'smooth' }) }
 $('crPer').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ CRP = +b.dataset.k; store.set('crPer2', CRP); drawCorrel() } });
-$('crTopM').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ CRTM = b.dataset.k; store.set('crTopM', CRTM); crTop() } });
-$('crTop').addEventListener('click', e => { const b = e.target.closest('.crtr'); if(b) crSet(b.dataset.s) });
 $('crQuick').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b) crSet(b.dataset.s) });
 $('crMk').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(b){ CRM = b.dataset.m; crCards(crUniverse().find(x => x.s === CRC)) } });
 $('crF').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if(b){ CRF = b.dataset.f; crCards(crUniverse().find(x => x.s === CRC)) } });
