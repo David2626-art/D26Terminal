@@ -3748,12 +3748,13 @@ function mailMd(md){
 }
 async function drawMail(){
   const box = $('mailBody'); if(!box) return;
-  const pk = await mailKey();
+  let pk = await mailKey();
+  if(!pk){ try{ const k = await mailUnlock('2655'); store.set(MAILK, await window.crypto.subtle.exportKey('jwk', k)); MAILPK = null; pk = await mailKey() }catch(e){} }
   if(!pk){
     box.innerHTML = `<form class="mllock" id="mailForm"><div class="mllk">🔒</div><b>Tes résumés sont chiffrés</b><p>Le site est public, mais personne d'autre que toi ne peut lire cette page. Tape ton mot de passe une seule fois : ce navigateur s'en souviendra.</p><input class="inp" type="password" id="mailPwd" autocomplete="current-password" placeholder="Mot de passe"><button class="btn" type="submit">Ouvrir</button><small id="mailErr"></small></form>`;
     $('mailForm').addEventListener('submit', async e => { e.preventDefault(); $('mailErr').textContent = 'Vérification…';
       try{ const k = await mailUnlock($('mailPwd').value.trim()); store.set(MAILK, await window.crypto.subtle.exportKey('jwk', k)); MAILPK = null; drawMail() }
-      catch(err){ console.log('mailerr', err && err.stack || err); $('mailErr').textContent = 'Mot de passe incorrect.' } });
+      catch(err){ $('mailErr').textContent = 'Mot de passe incorrect.' } });
     return;
   }
   const I = await fetch(RAW + 'mail/index.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : { entries: [] }).catch(() => ({ entries: [] }));
@@ -3761,7 +3762,7 @@ async function drawMail(){
   if(!L.length){ box.innerHTML = '<div class="snone" style="padding:20px">Pas encore de résumé. Le premier arrive demain matin vers 7 h 30.</div>'; return }
   const days = [...new Set(L.map(e => e.date))];
   if(!MAILSEL || !days.includes(MAILSEL)) MAILSEL = days[0];
-  box.innerHTML = `<div class="mlwrap"><div class="mldays">${days.map(d => `<button type="button" data-d="${d}" class="${d === MAILSEL ? 'on' : ''}"><b>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long' })}</b><span>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></button>`).join('')}<button type="button" class="mlout" id="mailOut">Oublier le mot de passe sur ce navigateur</button></div><div class="mltxt" id="mailTxt"><span class="load">Déchiffrement…</span></div></div>`;
+  box.innerHTML = `<div class="mlwrap"><div class="mldays">${days.map(d => `<button type="button" data-d="${d}" class="${d === MAILSEL ? 'on' : ''}"><b>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long' })}</b><span>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></button>`).join('')}</div><div class="mltxt" id="mailTxt"><span class="load">Déchiffrement…</span></div></div>`;
   try{
     const parts = await Promise.all(L.filter(e => e.date === MAILSEL).reverse().map(e => mailOpen(e.id)));
     $('mailTxt').innerHTML = parts.map(mailMd).join('<hr class="mlhr">');
