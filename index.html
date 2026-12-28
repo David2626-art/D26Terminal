@@ -128,6 +128,7 @@ aside{grid-row:span 2;background:rgba(var(--bgRGB),.85);border-right:1px solid v
   <a class="nav" href="#heat" data-p="heat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5"/><rect x="10" y="3" width="5" height="5"/><rect x="17" y="3" width="4" height="5"/><rect x="3" y="10" width="5" height="5"/><rect x="10" y="10" width="5" height="5"/><rect x="17" y="10" width="4" height="5"/></svg>Force des devises<kbd>8</kbd></a>
   <a class="nav" href="#pos" data-p="pos"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>Positionnement<kbd>9</kbd></a>
   <a class="nav" href="#senti" data-p="senti"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M11 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5"/></svg>Sentiment forex<kbd>0</kbd></a>
+  <a class="nav" href="#mail" data-p="mail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Mes newsletters</a>
   <div class="navsec">Plus</div>
   <a class="nav" href="#dashboard" data-p="dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>Globe 3D</a>
   <a class="nav" href="#calc" data-p="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>Calculateur de risque</a>
@@ -818,6 +819,23 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .es{transition:background .2s}.es:hover b{color:var(--acc)}
 .nav{transition:background .2s,color .2s,padding .2s}.nav[draggable=true]{cursor:pointer}.nav.dragging{opacity:.45;border-color:var(--acc);border-style:dashed}
 .navreset{margin:8px 6px 0;background:none;border:1px dashed var(--line2);border-radius:8px;color:var(--dim);font:12px Inter;padding:6px 8px;cursor:pointer;text-align:left}.navreset:hover{color:var(--acc);border-color:var(--acc)}.nav:hover:not(.on){padding-left:16px}
+
+.mllock{max-width:420px;margin:30px auto;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}.mllk{font-size:34px}.mllock p{color:var(--dim);font-size:13px;margin:0}.mllock input{width:100%}.mllock small{color:var(--dn);min-height:16px}
+.mlwrap{display:grid;grid-template-columns:220px 1fr;gap:20px}@media(max-width:900px){.mlwrap{grid-template-columns:1fr}}
+.mldays{display:flex;flex-direction:column;gap:4px}
+.mldays button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:none;border:1px solid transparent;border-radius:10px;padding:8px 12px;color:var(--dim);font:inherit;cursor:pointer;text-align:left;transition:background .2s,border-color .2s,transform .15s}
+.mldays button b{text-transform:capitalize;color:var(--ink);font-size:13.5px}.mldays button span{font-size:11.5px}
+.mldays button:hover{background:rgba(var(--wRGB),.04);transform:translateX(3px)}.mldays button.on{border-color:rgba(var(--accRGB),.6);background:rgba(var(--accRGB),.07)}
+.mldays .mlout{margin-top:14px;font-size:11px;color:var(--dim);border:1px dashed var(--line2);align-items:center}
+.mltxt{max-width:860px;font-size:14px;line-height:1.55}
+.mld{font:800 20px Inter;margin:0 0 10px;color:var(--acc)}
+.mlth{font:700 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:18px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.mlul{margin:0;padding-left:18px}.mlul li{margin:3px 0}.mlul li.imp{list-style:none;margin-left:-18px;color:var(--acc)}.mlul li.chart{list-style:none;margin-left:-18px}
+.mltxt a{color:var(--acc)}.mlarr{color:var(--acc);font-weight:700}
+.mlfig{margin:10px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;max-width:720px}
+.mlfig img{display:block;width:100%;height:auto}.mlfig figcaption{background:var(--panel2);color:var(--dim);font-size:12px;padding:7px 10px}
+.mlfig.broken img{display:none}.mlfig.broken{background:var(--panel2)}.mlfig.broken figcaption:after{content:" (image indisponible, voir la newsletter)"}
+.mlhr{border:0;border-top:1px dashed var(--line2);margin:20px 0}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -958,6 +976,10 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 </section>
 
 <!-- ============ POSITIONNEMENT & SENTIMENT ============ -->
+<section class="page" id="p-mail">
+  <div class="ph"><div><h1>Mes newsletters</h1><p>Le résumé de tes newsletters (John Authers, Eliott Hewitt, The Big Short, Parlons Finance, Aktionnaire), fait chaque matin vers 7 h 30, avec les graphiques intéressants.</p></div></div>
+  <div class="card"><div class="body" id="mailBody"><span class="load">Chargement…</span></div></div>
+</section>
 <section class="page" id="p-senti">
   <div class="ph"><div><h1>Sentiment forex</h1><p>Ce que font les particuliers comparé à ce que font les gros spéculateurs (rapport COT). Quand les deux pointent dans la même direction, c'est une <b>confluence</b>.</p></div><span id="sAt" style="font-size:12px;color:var(--dim)"></span></div>
   <div class="card" style="margin-bottom:14px"><h3><span class="t">Confluences du moment <button type="button" class="info" data-tip="Les particuliers se trompent souvent : quand la plupart achètent une paire, elle a plutôt tendance à baisser, donc on lit leur position à l'inverse (60 % ou plus du même côté = signal). Les gros spéculateurs du rapport COT (fonds, banques) sont plutôt du bon côté, donc on les suit : on compare le % d'acheteurs sur la devise de base et sur l'autre devise (écart de 10 points ou plus = signal). Confluence = les deux signaux vont dans le même sens. Forte = les deux signaux sont nets. Ce n'est pas un conseil d'investissement." aria-label="Explication">?</button></span></h3><div class="body scfs" id="sTop"></div></div>
@@ -1122,7 +1144,7 @@ let newsTab = 'all';
 const built = {};
 
 // ---------------- routage ----------------
-const PAGES = ['vue','correl','graphs','fiche','macro','news','banques','heat','pos','senti','dashboard','calc','sources','eco','forex','crypto','marches'];
+const PAGES = ['vue','correl','graphs','fiche','macro','news','banques','heat','pos','senti','mail','dashboard','calc','sources','eco','forex','crypto','marches'];
 function route(){
   let p = location.hash.slice(1); if(!PAGES.includes(p)) p = 'vue';
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-'+p));
@@ -2569,6 +2591,7 @@ function drawSources(){
 
 // ---------------- construction des pages ----------------
 const BUILD = {
+  mail: drawMail,
   senti: drawSenti,
   dashboard: dash,
   graphiques(){ drawWl(); drawChart() },
@@ -3685,6 +3708,70 @@ $('crQ').addEventListener('blur', () => setTimeout(() => $('crSug').hidden = tru
 const TVMAP = {'^GSPC':'SP:SPX','^IXIC':'NASDAQ:IXIC','^DJI':'DJ:DJI','^RUT':'TVC:RUT','^FCHI':'EURONEXT:PX1','^GDAXI':'XETR:DAX','^STOXX50E':'TVC:SX5E','^FTSE':'TVC:UKX','^N225':'TVC:NI225','^HSI':'TVC:HSI','000001.SS':'SSE:000001','^VIX':'TVC:VIX',
   'GC=F':'TVC:GOLD','SI=F':'TVC:SILVER','PL=F':'TVC:PLATINUM','HG=F':'COMEX:HG1!','CL=F':'TVC:USOIL','BZ=F':'TVC:UKOIL','NG=F':'NYMEX:NG1!','ZW=F':'CBOT:ZW1!','ZC=F':'CBOT:ZC1!','KC=F':'ICEUS:KC1!','CC=F':'ICEUS:CC1!',
   'DX-Y.NYB':'TVC:DXY','^IRX':'TVC:US03MY','^FVX':'TVC:US05Y','^TNX':'TVC:US10Y','^TYX':'TVC:US30Y','BTC-USD':'BITSTAMP:BTCUSD','ETH-USD':'BITSTAMP:ETHUSD'};
+// ---------- Mes newsletters : résumé quotidien chiffré (seul l'utilisateur a le mot de passe) ----------
+const MAILK = 'mailKey';
+let MAILPK = null, MAILSEL = null;
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function mailUnlock(pwd){
+  const K = await fetch(RAW + 'mail/key.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+  const S = window.crypto.subtle, w = K.wrapped;
+  const base = await S.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveKey']);
+  const k = await S.deriveKey({ name: 'PBKDF2', salt: ub64(w.salt), iterations: w.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pk = await S.decrypt({ name: 'AES-GCM', iv: ub64(w.iv) }, k, ub64(w.ct)); // échoue si mauvais mot de passe
+  return S.importKey('pkcs8', pk, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['decrypt']);
+}
+async function mailKey(){
+  if(MAILPK) return MAILPK;
+  const j = store.get(MAILK, null); if(!j) return null;
+  try{ MAILPK = await window.crypto.subtle.importKey('jwk', j, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['decrypt']); return MAILPK }catch(e){ return null }
+}
+async function mailOpen(id){
+  const E = await fetch(RAW + 'mail/' + id + '.json', { cache: 'force-cache' }).then(r => r.json());
+  const S = window.crypto.subtle, pk = await mailKey();
+  const raw = await S.decrypt({ name: 'RSA-OAEP' }, pk, ub64(E.key));
+  const aes = await S.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: ub64(E.iv) }, aes, ub64(E.ct)));
+}
+function mailMd(md){
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`).replace(/➜/g, '<span class="mlarr">➜</span>');
+  let h = '', ul = false;
+  const close = () => { if(ul){ h += '</ul>'; ul = false } };
+  md.split('\n').forEach(l => { const t = l.trim(); if(!t){ close(); return }
+    let m;
+    if((m = t.match(/^!\[([^\]]*)\]\((https?:[^)\s]+)\)$/))){ close(); h += `<figure class="mlfig"><img src="${esc(m[2])}" alt="${esc(m[1])}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('broken')"><figcaption>${inl(m[1])}</figcaption></figure>`; return }
+    if((m = t.match(/^\*\*(.+)\*\*$/))){ close(); h += `<h4 class="mld">${inl(m[1])}</h4>`; return }
+    if((m = t.match(/^\*([^*].*)\*$/)) || (m = t.match(/^#+\s*(.+)$/))){ close(); h += `<div class="mlth">${inl(m[1])}</div>`; return }
+    if((m = t.match(/^[-•]\s*(.+)$/))){ if(!ul){ h += '<ul class="mlul">'; ul = true } const x = m[1]; h += `<li class="${x.startsWith('📊') ? 'chart' : x.startsWith('➜') ? 'imp' : ''}">${inl(x)}</li>`; return }
+    close(); h += `<p>${inl(t)}</p>`;
+  });
+  close(); return h;
+}
+async function drawMail(){
+  const box = $('mailBody'); if(!box) return;
+  const pk = await mailKey();
+  if(!pk){
+    box.innerHTML = `<form class="mllock" id="mailForm"><div class="mllk">🔒</div><b>Tes résumés sont chiffrés</b><p>Le site est public, mais personne d'autre que toi ne peut lire cette page. Tape ton mot de passe une seule fois : ce navigateur s'en souviendra.</p><input class="inp" type="password" id="mailPwd" autocomplete="current-password" placeholder="Mot de passe"><button class="btn" type="submit">Ouvrir</button><small id="mailErr"></small></form>`;
+    $('mailForm').addEventListener('submit', async e => { e.preventDefault(); $('mailErr').textContent = 'Vérification…';
+      try{ const k = await mailUnlock($('mailPwd').value.trim()); store.set(MAILK, await window.crypto.subtle.exportKey('jwk', k)); MAILPK = null; drawMail() }
+      catch(err){ console.log('mailerr', err && err.stack || err); $('mailErr').textContent = 'Mot de passe incorrect.' } });
+    return;
+  }
+  const I = await fetch(RAW + 'mail/index.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : { entries: [] }).catch(() => ({ entries: [] }));
+  const L = I.entries || [];
+  if(!L.length){ box.innerHTML = '<div class="snone" style="padding:20px">Pas encore de résumé. Le premier arrive demain matin vers 7 h 30.</div>'; return }
+  const days = [...new Set(L.map(e => e.date))];
+  if(!MAILSEL || !days.includes(MAILSEL)) MAILSEL = days[0];
+  box.innerHTML = `<div class="mlwrap"><div class="mldays">${days.map(d => `<button type="button" data-d="${d}" class="${d === MAILSEL ? 'on' : ''}"><b>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long' })}</b><span>${new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></button>`).join('')}<button type="button" class="mlout" id="mailOut">Oublier le mot de passe sur ce navigateur</button></div><div class="mltxt" id="mailTxt"><span class="load">Déchiffrement…</span></div></div>`;
+  try{
+    const parts = await Promise.all(L.filter(e => e.date === MAILSEL).reverse().map(e => mailOpen(e.id)));
+    $('mailTxt').innerHTML = parts.map(mailMd).join('<hr class="mlhr">');
+  }catch(e){ $('mailTxt').innerHTML = '<span class="load">Impossible de déchiffrer ce résumé.</span>' }
+}
+document.addEventListener('click', e => {
+  const d = e.target.closest('.mldays [data-d]'); if(d){ MAILSEL = d.dataset.d; drawMail(); return }
+  if(e.target.id === 'mailOut'){ store.set(MAILK, null); MAILPK = null; drawMail() }
+});
+
 // ---------- Sentiment forex + COT : y a-t-il confluence ? ----------
 const SPAIRS = ['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','EURJPY','GBPJPY','EURGBP','AUDJPY','EURCHF','EURAUD','GBPCHF','CADJPY','NZDJPY','CHFJPY','EURCAD','GBPAUD','AUDNZD','XAUUSD'];
 const SCOT = { EUR:'Euro (EUR)', GBP:'Livre sterling (GBP)', JPY:'Yen (JPY)', CHF:'Franc suisse (CHF)', CAD:'Dollar canadien (CAD)', AUD:'Dollar australien (AUD)', NZD:'Dollar néo-zélandais (NZD)', USD:'Dollar index (DXY)', XAU:'Or' };
