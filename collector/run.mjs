@@ -75,4 +75,9 @@ status.updated = new Date().toISOString();
 status.meta = JOBS.map(({ fn, ...m }) => m);
 await writeJSON('status.json', status);
 log('terminé');
+// index des résumés de newsletters : reconstruit à partir des fichiers (au cas où deux passages se sont croisés)
+try { const fs = await import('node:fs'); const d = new URL('../data/mail/', import.meta.url);
+  if (fs.existsSync(d)) { const entries = fs.readdirSync(d).filter(f => /^\d{4}-\d{2}-\d{2}-\d{4}\.json$/.test(f)).map(f => ({ id: f.slice(0, -5), date: f.slice(0, 10) })).sort((a, b) => b.id.localeCompare(a.id));
+    const f = new URL('index.json', d), old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)).entries : [];
+    if (JSON.stringify(old) !== JSON.stringify(entries)) fs.writeFileSync(f, JSON.stringify({ entries, updated: new Date().toISOString() }, null, 1)); } } catch (e) { log('index newsletters : ' + e.message) }
 process.exit(0); // ferme les connexions restées ouvertes (sinon le robot attend 6 minutes pour rien)
