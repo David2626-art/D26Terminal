@@ -107,49 +107,6 @@ function parseEvent(html) {
   return { t, period, title, rows };
 }
 
-
-// ---------- Investing.com (widget public officiel) : semaine en cours ----------
-const INV_URL = 'https://sslecal2.investing.com/?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&importance=1,2,3&countries=5,72,4,35,12,6,25,43,37,22,17,10,26&calType=week&timeZone=55&lang=5';
-const INV_CC = { 'United States':'US', 'Euro Zone':'EZ', 'Euro_Zone':'EZ', Germany:'DE', France:'FR', Italy:'IT', Spain:'ES', 'United Kingdom':'UK', United_Kingdom:'UK', Japan:'JP', Switzerland:'CH', Canada:'CA', Australia:'AU', 'New Zealand':'NZ', New_Zealand:'NZ', China:'CN' };
-const CUR_CC = { USD:'US', EUR:'EZ', GBP:'UK', JPY:'JP', CHF:'CH', CAD:'CA', AUD:'AU', NZD:'NZ', CNY:'CN' };
-function numFr(s){ let t = String(s || '').replace(/&nbsp;|\s/g, '').trim(); if(!t) return null; if(t.includes(',') && t.includes('.')) t = t.replace(/\./g, ''); return num(t.replace(/,/g, '.')) }
-function kindFr(n){
-  if (/taux d'intérêt|taux directeur|décision|procès-verbal|minutes|discours|conférence de presse|témoigne|rapport sur la politique/i.test(n)) return 'cb';
-  if (/ipc|prix|inflation|pce|salaire|rémunération|revenu moyen/i.test(n)) return 'infl';
-  if (/chômage|emploi|inscriptions|nfp|adp|jolts|licenciement|embauche/i.test(n)) return 'jobs';
-  if (/confiance|sentiment|zew|ifo|tankan|climat des affaires|moral/i.test(n)) return 'sent';
-  if (/logement|immobili|construction|permis de bâtir|hypothéc/i.test(n)) return 'housing';
-  if (/pétrole|brut|gaz|essence|baker hughes/i.test(n)) return 'energy';
-  return 'growth';
-}
-const upFr = n => /chômage|inscriptions|déficit|stocks|licenciement/i.test(n) ? -1 : 1;
-const strip = h => h.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
-async function investingWeek(){
-  const html = await get(INV_URL, { timeout: 25000 });
-  const rows = html.split(/<tr\b/).slice(1).filter(r => /id="eventRowId_\d+"/.test(r));
-  const out = [];
-  for (const r of rows) {
-    const id = r.match(/id="eventRowId_(\d+)"/)[1];
-    const ts = (r.match(/event_timestamp="([^"]+)"/) || [])[1]; if (!ts) continue;
-    const t = Date.parse(ts.replace(' ', 'T') + 'Z'); if (!isFinite(t)) continue;
-    const td = cls => { const m = r.match(new RegExp('<td[^>]*class="[^"]*\\b' + cls + '\\b[^"]*"[^>]*>([\\s\\S]*?)</td>')); return m ? m[1] : '' };
-    const cur = strip(td('flagCur')); if (!CUR_CC[cur]) continue;
-    const flag = (td('flagCur').match(/ceFlags\s+([A-Za-z_ ]+?)"/) || [])[1] || '';
-    const sent = td('sentiment'); if (/férié|Holiday/i.test(strip(sent))) continue;
-    const imp = (sent.match(/grayFullBullishIcon/g) || []).length || 1;
-    const cc = INV_CC[flag.trim()] || CUR_CC[cur];
-    let name = strip(td('event'));
-    if (['DE', 'FR', 'IT', 'ES'].includes(cc)) name = COUNTRY[cc][1] + ' : ' + name;
-    const ac = numFr(strip(td('act'))), fc = numFr(strip(td('fore'))), pv = numFr(strip(td('prev')));
-    const [, country] = COUNTRY[cc] || ['', cc];
-    out.push({ id: 'inv:' + id, cc, cur, country, name, nameFr: name, kind: kindFr(name), imp, cons: !!fc,
-      t: new Date(t).toISOString(), day: new Date(t).toISOString().slice(0, 10), timeTxt: '', period: '',
-      rows: (fc || pv || ac) ? [{ label: name, u: (fc || pv || ac || {}).u || '', pre: (fc || pv || ac || {}).p || '', prev: pv?.v ?? null, fc: fc?.v ?? null, lo: null, hi: null, actual: ac?.v ?? null, up: upFr(name) }] : [],
-      fetched: new Date().toISOString(), src: 'https://fr.investing.com/economic-calendar/', inv: true });
-  }
-  return out;
-}
-
 export async function calendar(log) {
   const prev = await readJSON('calendar.json', { events: [] });
   const cache = new Map(prev.events.map(e => [e.id, e]));
@@ -213,31 +170,12 @@ export async function calendar(log) {
       ffAdded++;
     }
   } catch (e) { log('ForexFactory : ' + e.message); }
-  // Semaine en cours : données Investing.com (elles remplacent Econoday + ForexFactory sur cette semaine)
-  let invN = 0;
-  const wk0 = mondayOf(new Date(now)).getTime(), wk1 = wk0 + 7 * 864e5;
-  const inWeek = e => { const x = Date.parse(e.t || (e.day + 'T12:00:00Z')); return x >= wk0 && x < wk1 };
-  let final = events;
-  try {
-    const inv = await investingWeek();
-    if (inv.length >= 20) {
-      // on garde la fourchette min/max d'Econoday quand le même chiffre est retrouvé (même devise, même heure, même prévision)
-      for (const e of inv) {
-        const r = e.rows[0]; if (!r) continue;
-        const m = events.find(o => !o.ff && !o.inv && o.cur === e.cur && o.t && Math.abs(Date.parse(o.t) - Date.parse(e.t)) <= 10 * 6e4 && o.rows.some(x => x.fc != null && r.fc != null && Math.abs(x.fc - r.fc) < 1e-9 && (x.lo != null || x.hi != null)));
-        if (m) { const x = m.rows.find(x => x.fc != null && Math.abs(x.fc - r.fc) < 1e-9); r.lo = x.lo; r.hi = x.hi }
-      }
-      final = [...events.filter(e => !inWeek(e)), ...inv]; invN = inv.length;
-      const smp = inv.filter(e => e.rows[0]?.prev != null).slice(0, 3).map(e => `${e.cur} ${e.name} → act ${e.rows[0].actual} / prév ${e.rows[0].fc} / préc ${e.rows[0].prev}${e.rows[0].lo != null ? ' / min ' + e.rows[0].lo : ''}`);
-      log('Investing exemples : ' + smp.join(' | '));
-    } else log('Investing : seulement ' + inv.length + ' événements lus, on garde Econoday');
-  } catch (e) { log('Investing : ' + e.message) }
   // Archive : on garde les publications passées des 60 derniers jours (sans doublons)
-  const keep = new Map(final.map(e => [e.id, e]));
-  for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 75 * 864e5 && !(invN && inWeek(o) && !o.inv)) keep.set(o.id, o);
+  const keep = new Map(events.map(e => [e.id, e]));
+  for (const o of prev.events) if (!keep.has(o.id) && o.t && now - Date.parse(o.t) < 75 * 864e5) keep.set(o.id, o);
   const all = [...keep.values()].sort((a, b) => (Date.parse(a.t || a.day) - Date.parse(b.t || b.day)));
-  await writeJSON('calendar.json', { updated: new Date().toISOString(), source: invN ? 'Investing.com (semaine en cours) + Econoday' : 'Econoday + ForexFactory', events: all });
-  log(`calendrier : ${invN} événements Investing.com cette semaine, ${events.length} Econoday/ForexFactory, ${fetched} pages lues, ${errors} erreurs`);
+  await writeJSON('calendar.json', { updated: new Date().toISOString(), source: 'Econoday + ForexFactory', events: all });
+  log(`calendrier : ${events.length} événements (dont ${ffAdded} ForexFactory), ${fetched} pages lues, ${errors} erreurs`);
   if (errors > 15) throw new Error(`${errors} fiches d'événement illisibles`);
   return { count: all.length, note: `${fetched} fiches mises à jour` };
 }
