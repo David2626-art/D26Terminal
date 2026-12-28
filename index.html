@@ -127,6 +127,7 @@ aside{grid-row:span 2;background:rgba(var(--bgRGB),.85);border-right:1px solid v
   <a class="nav" href="#banques" data-p="banques"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>Banques centrales<kbd>7</kbd></a>
   <a class="nav" href="#heat" data-p="heat"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5"/><rect x="10" y="3" width="5" height="5"/><rect x="17" y="3" width="4" height="5"/><rect x="3" y="10" width="5" height="5"/><rect x="10" y="10" width="5" height="5"/><rect x="17" y="10" width="4" height="5"/></svg>Force des devises<kbd>8</kbd></a>
   <a class="nav" href="#pos" data-p="pos"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>Positionnement<kbd>9</kbd></a>
+  <a class="nav" href="#senti" data-p="senti"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M11 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5"/></svg>Sentiment forex<kbd>0</kbd></a>
   <div class="navsec">Plus</div>
   <a class="nav" href="#dashboard" data-p="dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>Globe 3D</a>
   <a class="nav" href="#calc" data-p="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>Calculateur de risque</a>
@@ -761,6 +762,20 @@ tr.click{cursor:pointer}
 .ysub{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:12px 0 6px;display:flex;align-items:center;gap:6px}
 .yspr,.ycb{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 12px}.yspr div,.ycb div{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px solid var(--line);padding:3px 0}.yspr b,.ycb b{font:600 12px "JetBrains Mono",monospace}
 .ynote{font-size:10.5px;color:var(--dim);margin-top:10px}
+
+.scfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.scf{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.scf span{font:700 15px "JetBrains Mono",monospace}.scf b{font-size:14px}.scf small{color:var(--dim);font-size:11.5px;line-height:1.35}
+.scf.up{border-color:rgba(34,211,143,.45)}.scf.up b{color:var(--up)}.scf.dn{border-color:rgba(255,90,106,.45)}.scf.dn b{color:var(--dn)}
+.snone{color:var(--dim);font-size:13px}
+.stab td,.stab th{text-align:left}.stab td{vertical-align:middle;font-family:Inter}.stab tbody tr{cursor:pointer}.stab tbody tr:hover td{background:rgba(var(--wRGB),.03)}
+.spn{font:700 13.5px "JetBrains Mono",monospace;white-space:nowrap}
+.sbar{display:flex;width:150px;height:8px;border-radius:4px;overflow:hidden;background:rgba(var(--wRGB),.06);margin-bottom:4px}.sbar .s{background:var(--dn)}.sbar .l{background:var(--up)}
+.sdim{display:block;color:var(--dim);font-size:11px;white-space:nowrap}.sdim b{color:var(--ink);font-weight:600}
+.stg{display:inline-block;font:700 10.5px Inter;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:rgba(var(--wRGB),.06);color:var(--dim)}
+.stg.up{background:rgba(34,211,143,.14);color:var(--up)}.stg.dn{background:rgba(255,90,106,.14);color:var(--dn)}
+.scot{display:flex;gap:10px;font:600 12.5px "JetBrains Mono",monospace;white-space:nowrap}
+.scl{font-weight:700;font-size:12.5px;white-space:nowrap}.scl.up{color:var(--up)}.scl.dn{color:var(--dn)}.scl.opp{color:#f5a524}.scl.weak{color:var(--dim);font-weight:500}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -898,6 +913,11 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 </section>
 
 <!-- ============ POSITIONNEMENT & SENTIMENT ============ -->
+<section class="page" id="p-senti">
+  <div class="ph"><div><h1>Sentiment forex</h1><p>Ce que font les particuliers comparé à ce que font les gros spéculateurs (rapport COT). Quand les deux pointent dans la même direction, c'est une <b>confluence</b>.</p></div><span id="sAt" style="font-size:12px;color:var(--dim)"></span></div>
+  <div class="card" style="margin-bottom:14px"><h3><span class="t">Confluences du moment <button type="button" class="info" data-tip="Les particuliers se trompent souvent : quand la plupart achètent une paire, elle a plutôt tendance à baisser, donc on lit leur position à l'inverse (60 % ou plus du même côté = signal). Les gros spéculateurs du rapport COT (fonds, banques) sont plutôt du bon côté, donc on les suit : on compare le % d'acheteurs sur la devise de base et sur l'autre devise (écart de 10 points ou plus = signal). Confluence = les deux signaux vont dans le même sens. Forte = les deux signaux sont nets. Ce n'est pas un conseil d'investissement." aria-label="Explication">?</button></span></h3><div class="body scfs" id="sTop"></div></div>
+  <div class="card"><h3><span class="t">Toutes les paires</span><span class="seg" id="sF"></span></h3><div class="scroll"><table class="stab" id="sT"></table></div></div>
+</section>
 <section class="page" id="p-pos">
   <div class="ph"><div><h1>COT & sentiment du risque</h1><p>Positionnement des spéculateurs (grands fonds) sur les marchés à terme américains, publié chaque vendredi par la CFTC pour les positions du mardi, et indice maison du sentiment du risque.</p></div><span class="chip s" id="cotAt"></span></div>
   <div class="grid">
@@ -1046,7 +1066,7 @@ let newsTab = 'all';
 const built = {};
 
 // ---------------- routage ----------------
-const PAGES = ['vue','correl','graphs','fiche','macro','news','banques','heat','pos','dashboard','calc','sources','eco','forex','crypto','marches'];
+const PAGES = ['vue','correl','graphs','fiche','macro','news','banques','heat','pos','senti','dashboard','calc','sources','eco','forex','crypto','marches'];
 function route(){
   let p = location.hash.slice(1); if(!PAGES.includes(p)) p = 'vue';
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-'+p));
@@ -1058,7 +1078,7 @@ addEventListener('hashchange', route);
 addEventListener('keydown', e => {
   if(e.target.matches('input,select,textarea')) return;
   if(e.key === '/'){ e.preventDefault(); $('cmdIn').focus(); return }
-  const n = +e.key; if(n >= 1 && n <= 9) location.hash = PAGES[n-1];
+  const n = e.key === '0' ? 10 : +e.key; if(n >= 1 && n <= 10) location.hash = PAGES[n-1];
 });
 
 // ---------------- recherche ----------------
@@ -2111,7 +2131,7 @@ async function load(name){
   }catch(e){}
   return DB[name];
 }
-async function loadAll(){ await Promise.all(['calendar','banks','markets','news','status','rates','macro','cot','companies','recession','sectors','health'].map(load)); applyData() }
+async function loadAll(){ await Promise.all(['calendar','banks','markets','news','status','rates','macro','cot','companies','recession','sectors','health','sentiment'].map(load)); applyData() }
 setInterval(async () => { await Promise.all(['markets','news','calendar','status'].map(load)); applyData() }, 5*60000);
 setInterval(async () => { await Promise.all(['banks','rates','macro'].map(load)); applyData() }, 30*60000);
 
@@ -2198,6 +2218,7 @@ function applyData(){
   if(built.vue){ drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb() }
   if(built.heat) drawHeat();
   if(built.pos) drawCot();
+  if(built.senti) drawSenti();
   if(built.calc) fillCalc();
   if(built.correl && !CRRES.length) drawCorrel();
   if(built.charts) drawCharts();
@@ -2492,6 +2513,7 @@ function drawSources(){
 
 // ---------------- construction des pages ----------------
 const BUILD = {
+  senti: drawSenti,
   dashboard: dash,
   graphiques(){ drawWl(); drawChart() },
   correl: drawCorrel,
@@ -3597,6 +3619,51 @@ $('crQ').addEventListener('blur', () => setTimeout(() => $('crSug').hidden = tru
 const TVMAP = {'^GSPC':'SP:SPX','^IXIC':'NASDAQ:IXIC','^DJI':'DJ:DJI','^RUT':'TVC:RUT','^FCHI':'EURONEXT:PX1','^GDAXI':'XETR:DAX','^STOXX50E':'TVC:SX5E','^FTSE':'TVC:UKX','^N225':'TVC:NI225','^HSI':'TVC:HSI','000001.SS':'SSE:000001','^VIX':'TVC:VIX',
   'GC=F':'TVC:GOLD','SI=F':'TVC:SILVER','PL=F':'TVC:PLATINUM','HG=F':'COMEX:HG1!','CL=F':'TVC:USOIL','BZ=F':'TVC:UKOIL','NG=F':'NYMEX:NG1!','ZW=F':'CBOT:ZW1!','ZC=F':'CBOT:ZC1!','KC=F':'ICEUS:KC1!','CC=F':'ICEUS:CC1!',
   'DX-Y.NYB':'TVC:DXY','^IRX':'TVC:US03MY','^FVX':'TVC:US05Y','^TNX':'TVC:US10Y','^TYX':'TVC:US30Y','BTC-USD':'BITSTAMP:BTCUSD','ETH-USD':'BITSTAMP:ETHUSD'};
+// ---------- Sentiment forex + COT : y a-t-il confluence ? ----------
+const SPAIRS = ['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','EURJPY','GBPJPY','EURGBP','AUDJPY','EURCHF','EURAUD','GBPCHF','CADJPY','NZDJPY','CHFJPY','EURCAD','GBPAUD','AUDNZD','XAUUSD'];
+const SCOT = { EUR:'Euro (EUR)', GBP:'Livre sterling (GBP)', JPY:'Yen (JPY)', CHF:'Franc suisse (CHF)', CAD:'Dollar canadien (CAD)', AUD:'Dollar australien (AUD)', NZD:'Dollar néo-zélandais (NZD)', USD:'Dollar index (DXY)', XAU:'Or' };
+let SF = store.get('sentF', 'all');
+const sDir = v => v > 0 ? 1 : v < 0 ? -1 : 0;
+function sentRows(){
+  const P = DB.sentiment?.pairs || {}, C = DB.cot?.items || [];
+  const cot = k => C.find(i => i.name === SCOT[k]);
+  return SPAIRS.filter(p => P[p]).map(p => {
+    const b = p.slice(0, 3), q = p.slice(3), r = P[p];
+    // particuliers : on lit à l'inverse (60 % ou plus du même côté = signal)
+    const rs = r.long >= 60 ? -1 : r.short >= 60 ? 1 : 0, rStrong = Math.max(r.long, r.short) >= 70;
+    // gros spéculateurs (COT) : % de positions acheteuses sur la devise de base moins sur la devise de cotation
+    const cb = cot(b), cq = cot(q);
+    const sc = cb && cq ? (cb.pctLong - 50) - (cq.pctLong - 50) : null;
+    const cs = sc == null ? null : sc >= 10 ? 1 : sc <= -10 ? -1 : 0, cStrong = sc != null && Math.abs(sc) >= 25;
+    let conf = 'none';
+    if(cs == null) conf = 'nocot'; else if(rs && cs && rs === cs) conf = rs > 0 ? 'up' : 'dn'; else if(rs && cs && rs !== cs) conf = 'opp'; else conf = 'weak';
+    return { p, b, q, r, rs, rStrong, cb, cq, sc, cs, cStrong, conf, force: conf === 'up' || conf === 'dn' ? (rStrong ? 1 : 0) + (cStrong ? 1 : 0) : -1 };
+  });
+}
+const SLAB = { up: ['Confluence haussière', 'up'], dn: ['Confluence baissière', 'dn'], opp: ['Pas de confluence', 'opp'], weak: ['Signal faible', 'weak'], nocot: ['COT indisponible', 'weak'] };
+const sTag = d => d > 0 ? '<span class="stg up">Haussier</span>' : d < 0 ? '<span class="stg dn">Baissier</span>' : '<span class="stg">Neutre</span>';
+const sName = p => p === 'XAUUSD' ? 'Or (XAU/USD)' : p.slice(0, 3) + '/' + p.slice(3);
+function drawSenti(){
+  if(!$('sT')) return;
+  $('sAt').textContent = DB.sentiment ? `Particuliers : Myfxbook, ${ago(DB.sentiment.updated)} · COT : rapport du ${DB.cot ? dateFr(DB.cot.report, { day: 'numeric', month: 'long' }) : '–'}` : '';
+  $('sF').innerHTML = [['all', 'Toutes les paires'], ['conf', 'Confluences seulement']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === SF ? 'on' : ''}">${l}</button>`).join('');
+  if(!DB.sentiment){ $('sTop').innerHTML = ''; $('sT').innerHTML = '<tbody><tr><td style="font-family:Inter;color:var(--dim);padding:16px">Les données arrivent au prochain passage du robot (toutes les 30 minutes).</td></tr></tbody>'; return }
+  const R = sentRows(), hits = R.filter(x => x.conf === 'up' || x.conf === 'dn').sort((a, b) => b.force - a.force || Math.abs(b.sc) - Math.abs(a.sc));
+  $('sTop').innerHTML = hits.length ? hits.map(x => `<button type="button" class="scf ${x.conf}" data-s="${x.p}"><span>${sName(x.p)}</span><b>${x.conf === 'up' ? '▲ Haussière' : '▼ Baissière'}</b><small>${x.force === 2 ? 'Forte' : x.force === 1 ? 'Moyenne' : 'Légère'} · ${x.r.long} % des particuliers acheteurs · COT ${x.sc > 0 ? '+' : ''}${fx(x.sc, 0)}</small></button>`).join('')
+    : '<div class="snone">Aucune confluence en ce moment : les particuliers et les gros spéculateurs ne vont dans le même sens sur aucune paire.</div>';
+  const L = SF === 'conf' ? hits : R;
+  $('sT').innerHTML = `<thead><tr><th>Paire</th><th>Particuliers</th><th>Lecture <small>(à l'inverse)</small></th><th>Gros spéculateurs (COT)</th><th>Lecture</th><th>Confluence</th></tr></thead><tbody>` + L.map(x => {
+    const cotTxt = x.sc == null ? '<span style="color:var(--dim)">–</span>' : `<span class="scot"><span>${x.b === 'XAU' ? 'Or' : x.b} ${fx(x.cb.pctLong, 0)} %</span><span>${x.q} ${fx(x.cq.pctLong, 0)} %</span></span><small class="sdim">d'acheteurs · écart ${x.sc > 0 ? '+' : ''}${fx(x.sc, 0)}</small>`;
+    const [lab, cls] = SLAB[x.conf];
+    return `<tr data-s="${x.p}"><td><b class="spn">${sName(x.p)}</b></td>
+      <td><div class="sbar"><i class="s" style="width:${x.r.short}%"></i><i class="l" style="width:${x.r.long}%"></i></div><small class="sdim">${x.r.short} % vendeurs · <b>${x.r.long} % acheteurs</b></small></td>
+      <td>${sTag(x.rs)}${x.rs && x.rStrong ? '<small class="sdim">fort</small>' : ''}</td><td>${cotTxt}</td><td>${x.cs == null ? '–' : sTag(x.cs)}${x.cs && x.cStrong ? '<small class="sdim">fort</small>' : ''}</td>
+      <td><span class="scl ${cls}">${x.conf === 'up' ? '✓ ' : x.conf === 'dn' ? '✓ ' : ''}${lab}</span></td></tr>`;
+  }).join('') + '</tbody>';
+}
+$('sF').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SF = b.dataset.k; store.set('sentF', SF); drawSenti() } });
+['sT', 'sTop'].forEach(id => $(id).addEventListener('click', e => { const r = e.target.closest('[data-s]'); if(r) r.dataset.s === 'XAUUSD' ? window.open('https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD', '_blank', 'noopener') : openTV(r.dataset.s + '=X') }));
+
 function openTV(s){
   let t = TVMAP[s];
   if(!t && /^[A-Z]{6}=X$/.test(s)) t = 'FX:' + s.slice(0, 6);
