@@ -776,6 +776,37 @@ tr.click{cursor:pointer}
 .stg.up{background:rgba(34,211,143,.14);color:var(--up)}.stg.dn{background:rgba(255,90,106,.14);color:var(--dn)}
 .scot{display:flex;gap:10px;font:600 12.5px "JetBrains Mono",monospace;white-space:nowrap}
 .scl{font-weight:700;font-size:12.5px;white-space:nowrap}.scl.up{color:var(--up)}.scl.dn{color:var(--dn)}.scl.opp{color:#f5a524}.scl.weak{color:var(--dim);font-weight:500}
+
+/* --- survols : petite bulle + petites animations --- */
+.hbub{position:fixed;left:0;top:0;z-index:600;max-width:300px;background:rgba(var(--bgRGB),.94);backdrop-filter:blur(10px);border:1px solid rgba(var(--accRGB),.35);border-radius:12px;padding:10px 12px;font:400 12.5px/1.5 Inter;color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.45);pointer-events:none;opacity:0;scale:.94;transition:opacity .16s,scale .2s cubic-bezier(.2,.9,.3,1.3);transform-origin:top left}
+.hbub.on{opacity:1;scale:1}
+.hbub>b{display:block;font-size:13px;margin-bottom:3px;color:var(--acc)}.hbub>span{display:block;color:var(--ink);opacity:.9}.hbub>em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:var(--dim)}
+.hbub .hu{color:var(--up);font-style:normal;font-weight:700}.hbub .hd{color:var(--dn);font-style:normal;font-weight:700}.hbub .hv{display:block;margin-top:4px}.hbub .hm{font-style:normal;color:var(--dim);font-size:11px}
+.tipbox.pop{animation:tipPop .2s cubic-bezier(.2,.9,.3,1.3)}@keyframes tipPop{from{opacity:0;transform:translateY(-4px) scale(.96)}}
+[data-h]{cursor:help}a[data-h],button[data-h],tr[data-s][data-h],[data-s][data-h],[data-c][data-h]{cursor:pointer}
+/* lignes : barre dorée qui glisse à gauche + fond qui s'allume */
+tbody tr td{transition:background .2s}
+tbody tr td:first-child{box-shadow:inset 0 0 0 var(--acc);transition:box-shadow .22s,background .2s}
+tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.bias,.it,.yt,.yspr div,.ycb div,.vsr{transition:background .2s,transform .2s;border-radius:6px}
+.bias:hover,.it:hover{background:rgba(var(--accRGB),.07);transform:translateX(3px)}
+.yt:hover{background:rgba(var(--accRGB),.08)}.yt b{transition:color .2s}.yt:hover b{color:var(--acc)}
+.vsr:hover>span{color:var(--acc)}.vsr:hover .vst i{filter:brightness(1.25)}
+/* barres qui se remplissent à l'apparition et grossissent au survol */
+.sbar i,.bias .bar i,.vst i{animation:barIn .8s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes barIn{from{clip-path:inset(0 100% 0 0)}}
+.sbar{transition:height .2s}tr:hover .sbar{height:11px}
+.bias .bar{transition:height .2s}.bias:hover .bar{height:9px}
+/* étiquettes et boutons */
+.stg,.chipB,.est,.scl{transition:transform .18s}tr:hover .stg,.bias:hover .chipB{transform:scale(1.07)}
+.seg button,.btn,.hrk,.scf,.vk{transition:transform .15s,border-color .2s,background .2s}
+.seg button:active,.btn:active,.hrk:active,.scf:active,.vk:active{transform:scale(.96)}
+.hrk:hover{border-color:rgba(var(--accRGB),.5);transform:translateX(3px)}
+.scf:hover{border-width:1px;background:rgba(var(--wRGB),.03)}.scf:hover span{color:var(--acc)}
+.vk{position:relative}.vkgo{position:absolute;right:14px;top:12px;color:var(--acc);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}.vk:hover .vkgo{opacity:1;transform:none}
+.lwi{transition:opacity .2s}.lwi:hover{text-decoration:underline;text-underline-offset:3px}
+.es{transition:background .2s}.es:hover b{color:var(--acc)}
+.nav{transition:background .2s,color .2s,padding .2s}.nav:hover:not(.on){padding-left:16px}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -1030,6 +1061,31 @@ const $ = id => document.getElementById(id);
 const RAW = 'https://raw.githubusercontent.com/David2626-art/D26Terminal/main/data/';
 const DB = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- bulles au survol (data-h) : petite info qui apparaît en douceur ----------
+const HB = document.createElement('div'); HB.className = 'hbub'; document.body.append(HB);
+let hbT = null, hbEl = null;
+function hbPlace(e){ const w = HB.offsetWidth, h = HB.offsetHeight; let x = e.clientX + 16, y = e.clientY + 18;
+  if(x + w > innerWidth - 10) x = e.clientX - w - 14; if(y + h > innerHeight - 10) y = e.clientY - h - 14; HB.style.transform = `translate(${Math.max(8, x)}px,${Math.max(8, y)}px)` }
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest?.('[data-h]'); if(el === hbEl) return;
+  hbEl = el; clearTimeout(hbT); HB.classList.remove('on');
+  if(!el) return;
+  hbT = setTimeout(() => { HB.innerHTML = el.dataset.h; hbPlace(e); requestAnimationFrame(() => HB.classList.add('on')) }, 140);
+});
+document.addEventListener('mousemove', e => { if(hbEl && HB.classList.contains('on')) hbPlace(e) }, { passive: true });
+document.addEventListener('scroll', () => { HB.classList.remove('on'); hbEl = null }, true);
+const H = (t, txt, foot) => `<b>${t}</b>${txt ? `<span>${txt}</span>` : ''}${foot ? `<em>${foot}</em>` : ''}`;
+
+// chiffres qui défilent jusqu'à leur valeur à l'apparition
+function countUp(root){
+  root.querySelectorAll('[data-cu]').forEach(el => {
+    const end = +el.dataset.cu, dp = +(el.dataset.dp || 0), suf = el.dataset.suf || '', pre = el.dataset.pre || ''; if(!Number.isFinite(end)) return;
+    const t0 = performance.now(), D = 700;
+    const step = t => { const k = Math.min(1, (t - t0) / D), v = end * (1 - Math.pow(1 - k, 3)); el.textContent = pre + (end >= 0 && pre === '+' ? '' : '') + fx(v, dp) + suf; if(k < 1) requestAnimationFrame(step) };
+    requestAnimationFrame(step); el.removeAttribute('data-cu');
+  });
+}
+
 const JUNK = /moneyist|\bmy (wife|husband|friend|sister|brother|dad|mom|mother|father|son|daughter|partner|boyfriend|girlfriend|family|kids)\b|\bi'm \d+|\bshould i\b|\bi (want|need|have|was)\b|horoscope|recipe|recette|people|célébrit|celebrity|best (deals|gifts)|gift guide|promo code|black friday deals/i;
 const newsOK = n => !JUNK.test(n.orig || n.title);
 const store = {
@@ -2597,8 +2653,8 @@ function drawSquawk(){
   let h = '';
   if(sqTab === 'news') h = (DB.news?.items || []).filter(newsOK).filter(n => Date.now() - new Date(n.t) < 864e5).slice(0, 80).map(n => `<a class="it" href="${esc(/^https?:/.test(n.link)?n.link:'#')}" target="_blank" rel="noopener"><time>${T(n.t)}</time><span>${n.hot?'<b style="color:var(--warn)">● </b>':''}${esc(n.title)}<small>${esc(n.src)}</small></span></a>`).join('');
   if(sqTab === 'data') h = (DB.calendar?.events || []).filter(e => e.t && e.rows?.some(r => r.actual != null)).sort((a,b) => new Date(b.t) - new Date(a.t)).slice(0, 60).map(e => { const r = e.rows.find(r => r.actual != null); const s = r.fc != null ? (r.actual - r.fc) * r.up : null;
-    return `<div class="it"><time>${T(e.t)}</time><span><span class="flag">${esc(e.cur||e.cc)}</span>${esc(e.nameFr||e.name)} · ${esc(labFr(r.label))}<small><b class="${s==null?'':s>0?'up':s<0?'dn':''}">${fmtN(r.actual, r.u)}</b> · prév. ${fmtN(r.fc, r.u)} · préc. ${fmtN(r.prev, r.u)}</small></span></div>` }).join('');
-  if(sqTab === 'movers') h = MK().filter(i => i.ch != null && !isRate(i)).sort((a,b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 25).map(i => `<div class="it" data-s="${esc(i.s)}" style="cursor:pointer"><time>${esc(i.cat.slice(0,6))}</time><span>${esc(i.name)} <b class="${i.ch>=0?'up':'dn'}">${i.ch>=0?'+':''}${fx(i.ch,2)} %</b><small>${pxTxt(i)}</small></span></div>`).join('');
+    return `<div class="it" data-h="${esc(H(e.nameFr || e.name, `Résultat <b>${fmtN(r.actual, r.u)}</b> pour une prévision de ${fmtN(r.fc, r.u)}.<br>${s == null ? '' : s > 0 ? `<b class=hu>Meilleur que prévu</b> : plutôt bon pour ${esc(e.cur || e.cc)}.` : s < 0 ? `<b class=hd>Moins bon que prévu</b> : plutôt mauvais pour ${esc(e.cur || e.cc)}.` : 'Conforme aux attentes.'}`))}"><time>${T(e.t)}</time><span><span class="flag">${esc(e.cur||e.cc)}</span>${esc(e.nameFr||e.name)} · ${esc(labFr(r.label))}<small><b class="${s==null?'':s>0?'up':s<0?'dn':''}">${fmtN(r.actual, r.u)}</b> · prév. ${fmtN(r.fc, r.u)} · préc. ${fmtN(r.prev, r.u)}</small></span></div>` }).join('');
+  if(sqTab === 'movers') h = MK().filter(i => i.ch != null && !isRate(i)).sort((a,b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 25).map(i => `<div class="it" data-s="${esc(i.s)}" style="cursor:pointer" data-h="${esc(H(i.name, `${i.ch >= 0 ? 'Monte' : 'Baisse'} de <b class=${i.ch >= 0 ? 'hu' : 'hd'}>${fx(Math.abs(i.ch), 2)} %</b> depuis hier soir.`, 'Clic : ouvrir dans TradingView'))}"><time>${esc(i.cat.slice(0,6))}</time><span>${esc(i.name)} <b class="${i.ch>=0?'up':'dn'}">${i.ch>=0?'+':''}${fx(i.ch,2)} %</b><small>${pxTxt(i)}</small></span></div>`).join('');
   $('sqList').innerHTML = h || '<span class="load" style="padding:12px;display:block">En attente des données du robot.</span>';
 }
 $('sqList').addEventListener('click', e => { const r = e.target.closest('[data-s]'); if(r){ openTV(r.dataset.s) } });
@@ -2853,17 +2909,17 @@ function drawHeat(){
 // ---------- vue d'ensemble ----------
 function drawVBias(){
   computeHeat();
-  $('vBias').innerHTML = HEAT.map(r => `<div class="bias" data-c="${r.cur}" style="cursor:pointer"><b class="mono">${r.cur}</b><div class="bar"><i style="${r.score>=0?`left:50%;width:${Math.abs(r.score)/2}%;background:var(--up)`:`right:50%;width:${Math.abs(r.score)/2}%;background:var(--dn)`}"></i></div><span class="mono" style="text-align:right">${r.score>0?'+':''}${r.score}</span><span class="chipB ${r.bias}">${BIAS[r.bias]}</span></div>`).join('');
+  $('vBias').innerHTML = HEAT.map(r => `<div class="bias" data-c="${r.cur}" style="cursor:pointer" data-h="${esc(H(`${r.cur} : ${BIAS[r.bias].toLowerCase()} (${r.score > 0 ? '+' : ''}${r.score})`, 'Note de −100 à +100 qui mélange la banque centrale, l\'inflation, la croissance, l\'emploi, les dernières surprises économiques et le positionnement COT.', 'Clic : le détail de la devise'))}"><b class="mono">${r.cur}</b><div class="bar"><i style="${r.score>=0?`left:50%;width:${Math.abs(r.score)/2}%;background:var(--up)`:`right:50%;width:${Math.abs(r.score)/2}%;background:var(--dn)`}"></i></div><span class="mono" style="text-align:right">${r.score>0?'+':''}${r.score}</span><span class="chipB ${r.bias}">${BIAS[r.bias]}</span></div>`).join('');
 }
 $('vBias').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if(c){ heatSel = c.dataset.c; location.hash = 'heat' } });
 function drawVCot(){
   const C = (DB.cot?.items || []).filter(c => c.cat === 'Devises' || ['Or','Pétrole WTI','S&P 500 (E-mini)'].includes(c.name)).slice(0, 12);
   if(!C.length){ $('vCot').innerHTML = '<span class="load">Le COT arrive au prochain passage du robot.</span>'; return }
-  $('vCot').innerHTML = C.map(c => `<div class="bias"><b style="font-size:12px">${esc((c.name.match(/\((\w+)\)/)||[])[1] || c.name.replace(/\s*\(.*\)/,''))}</b><div class="bar" title="Position dans la plage d'un an"><i style="left:0;width:${c.range}%;background:${c.net>=0?'var(--up)':'var(--dn)'}"></i></div><span class="mono" style="text-align:right;font-size:11px">${c.chg>=0?'+':''}${fx(c.chg/1000,1)}k</span><span class="mono ${c.net>=0?'up':'dn'}" style="text-align:right;font-size:12px">${c.net>=0?'+':''}${fx(c.net/1000,1)}k</span></div>`).join('') + `<div style="font-size:11px;color:var(--dim);margin-top:6px">Net spéculatif en milliers de contrats · variation sur la semaine · rapport du ${dateFr(DB.cot.report)}</div>`;
+  $('vCot').innerHTML = C.map(c => `<div class="bias" data-h="${esc(H(c.name, `Les gros spéculateurs sont <b class=${c.net >= 0 ? 'hu' : 'hd'}>${c.net >= 0 ? 'acheteurs' : 'vendeurs'}</b> (${fx(c.pctLong, 0)} % d'acheteurs).<br>Sur la semaine : ${c.chg >= 0 ? '+' : ''}${fx(c.chg, 0)} contrats.<br>La barre : où on se situe sur 1 an (${c.range} % = ${c.range >= 80 ? 'proche du plus haut' : c.range <= 20 ? 'proche du plus bas' : 'au milieu'}).`, 'Rapport CFTC du ' + dateFr(c.date)))}"><b style="font-size:12px">${esc((c.name.match(/\((\w+)\)/)||[])[1] || c.name.replace(/\s*\(.*\)/,''))}</b><div class="bar" title="Position dans la plage d'un an"><i style="left:0;width:${c.range}%;background:${c.net>=0?'var(--up)':'var(--dn)'}"></i></div><span class="mono" style="text-align:right;font-size:11px">${c.chg>=0?'+':''}${fx(c.chg/1000,1)}k</span><span class="mono ${c.net>=0?'up':'dn'}" style="text-align:right;font-size:12px">${c.net>=0?'+':''}${fx(c.net/1000,1)}k</span></div>`).join('') + `<div style="font-size:11px;color:var(--dim);margin-top:6px">Net spéculatif en milliers de contrats · variation sur la semaine · rapport du ${dateFr(DB.cot.report)}</div>`;
 }
 function drawVCb(){
   const L = BANKS.filter(b => b.c).slice().sort((a, b) => new Date(a.next || 8.64e15) - new Date(b.next || 8.64e15));
-  $('vCb').innerHTML = '<thead><tr><th>Banque</th><th>Taux</th><th>Dernière décision</th><th>Prochaine</th><th>Marché</th></tr></thead><tbody>' + L.map(b => `<tr><td><span class="flag">${esc(b.c)}</span>${esc(b.short || b.n)}</td><td>${esc(b.rate)}</td><td style="font-family:Inter"><span class="${b.last.t==='h'?'dn':b.last.t==='c'?'up':''}">${esc(b.last.x)}</span></td><td>${b.next ? dateFr(b.next) : '—'}</td><td style="font-family:Inter">${b.prob ? `<b style="color:${b.prob.parts[0][2]}">${b.prob.parts[0][1]} %</b> ${esc(b.prob.parts[0][0])}` : '<span style="color:var(--dim)">—</span>'}</td></tr>`).join('') + '</tbody>';
+  $('vCb').innerHTML = '<thead><tr><th>Banque</th><th>Taux</th><th>Dernière décision</th><th>Prochaine</th><th>Marché</th></tr></thead><tbody>' + L.map(b => `<tr data-h="${esc(H(b.n, `Taux actuel : <b>${esc(b.rate)}</b><br>Dernière décision : ${esc(b.last.x)}${b.next ? `<br>Prochaine réunion : ${dateFr(b.next, { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}${b.prob ? `<br>Le marché parie : ${b.prob.parts.slice(0, 3).map(q => `${esc(q[0])} ${fx(q[1], 0)} %`).join(' · ')}` : ''}`, 'Clic sur « Détail » : la page Banques centrales'))}"><td><span class="flag">${esc(b.c)}</span>${esc(b.short || b.n)}</td><td>${esc(b.rate)}</td><td style="font-family:Inter"><span class="${b.last.t==='h'?'dn':b.last.t==='c'?'up':''}">${esc(b.last.x)}</span></td><td>${b.next ? dateFr(b.next) : '—'}</td><td style="font-family:Inter">${b.prob ? `<b style="color:${b.prob.parts[0][2]}">${b.prob.parts[0][1]} %</b> ${esc(b.prob.parts[0][0])}` : '<span style="color:var(--dim)">—</span>'}</td></tr>`).join('') + '</tbody>';
 }
 
 // ---------- Vue d'ensemble : « L'essentiel du jour » (les infos importantes, tous sujets) ----------
@@ -2930,7 +2986,8 @@ function drawSessions(){
   const S = MSESS.map(([n, tz, a, b]) => { const off = tzOff(tz), s = ((a - off + oh) % 24 + 24) % 24, e = ((b - off + oh) % 24 + 24) % 24;
     const open = !wkend && (s < e ? nowH >= s && nowH < e : nowH >= s || nowH < e); let wait = ((s - nowH) % 24 + 24) % 24; return { n, s, e, open, wait } });
   const seg = (a, b) => `<i style="left:${a / 24 * 100}%;width:${(b - a) / 24 * 100}%"></i>`;
-  $('vsBars').innerHTML = S.map(x => `<div class="vsr${x.open ? ' on' : ''}"><span>${x.n}</span><div class="vst">${x.s < x.e ? seg(x.s, x.e) : seg(x.s, 24) + seg(0, x.e)}</div></div>`).join('') +
+  const hh = v => String(Math.floor(v)).padStart(2, '0') + ':' + String(Math.round(v % 1 * 60)).padStart(2, '0');
+  $('vsBars').innerHTML = S.map(x => `<div class="vsr${x.open ? ' on' : ''}" data-h="${esc(H(x.n, `Ouverture ${hh(x.s)} → fermeture ${hh(x.e)} (ton heure).<br>${x.open ? '<b class=hu>Ouvert en ce moment</b>' : `Fermé · ouvre dans ${untilTxt(x.wait * 36e5)}`}`, x.n === 'Londres' ? 'La session la plus active du forex' : x.n === 'New York' ? 'Le chevauchement avec Londres est le moment le plus agité' : ''))}"><span>${x.n}</span><div class="vst">${x.s < x.e ? seg(x.s, x.e) : seg(x.s, 24) + seg(0, x.e)}</div></div>`).join('') +
     `<div class="vsr vsax"><span></span><div class="vst">${[0, 6, 12, 18, 24].map(h => `<em style="left:${h / 24 * 100}%">${String(h).padStart(2, '0')}h</em>`).join('')}<b class="vsnow" style="left:${nowH / 24 * 100}%"></b></div></div>`;
   $('vsBars').querySelectorAll('.vst').forEach((t, i) => { if(i < S.length) t.insertAdjacentHTML('beforeend', `<b class="vsnow" style="left:${nowH / 24 * 100}%"></b>`) });
   const op = S.filter(x => x.open), nx = S.filter(x => !x.open).sort((a, b) => a.wait - b.wait)[0];
@@ -2949,13 +3006,14 @@ async function drawVHero(){
   $('vhTxt').textContent = [top ? `Aujourd'hui, ${CURNAME[top.c]} est la devise la plus forte et ${CURNAME[bot.c]} la plus faible.` : '',
     mv ? `Plus gros mouvement : ${mv.name} ${sg(mv.ch)}.` : '', R ? `Humeur des marchés : ${riskLbl(R.now).toLowerCase()} (${Math.round(R.now)}/100).` : '',
     nx ? `Prochaine annonce importante dans ${untilTxt(new Date(nx.t) - Date.now())}.` : ''].filter(Boolean).join(' ');
-  const card = (href, lab, big, sub) => `<a class="vk" href="${href}"><span class="vkl">${lab}</span><b>${big}</b><small>${sub}</small></a>`;
+  const card = (href, lab, big, sub, h) => `<a class="vk" href="${href}" data-h="${esc(h || '')}"><span class="vkl">${lab}</span><b>${big}</b><small>${sub}</small><span class="vkgo">→</span></a>`;
   $('vKpi').innerHTML = [
-    card('#heat', 'Plus forte vs plus faible', top ? `<span class="up">${top.c}</span> <i>vs</i> <span class="dn">${bot.c}</span>` : '–', top ? `Force ${top.s} contre ${bot.s} aujourd'hui (sur 100)` : ''),
-    card('#news', 'Plus gros mouvement', mv ? `${esc(mv.name)} <span class="${mv.ch >= 0 ? 'up' : 'dn'}">${sg(mv.ch)}</span>` : '–', mv ? `${fx(mv.price, mv.dp ?? 2)} ${esc(mv.cur || '')} · ${esc(mv.cat)}` : ''),
-    card('#pos', 'Humeur des marchés', R ? `<span style="color:${GCOL[GR.findIndex(([a, b]) => R.now >= a && R.now < b + (b === 100 ? 1 : 0))] || 'var(--ink)'}">${Math.round(R.now)}</span> <i>${esc(riskLbl(R.now))}</i>` : '–', '0 = peur · 100 = confiance'),
-    card('#macro', 'Prochaine annonce importante', nx ? `<span style="color:var(--acc)">${untilTxt(new Date(nx.t) - Date.now())}</span> <i>${esc(nx.cur || '')}</i>` : '–', nx ? esc(nx.nameFr || nx.name) + ' · ' + new Date(nx.t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Rien de prévu cette semaine')
+    card('#heat', 'Plus forte vs plus faible', top ? `<span class="up">${top.c}</span> <i>vs</i> <span class="dn">${bot.c}</span>` : '–', top ? `Force ${top.s} contre ${bot.s} aujourd'hui (sur 100)` : '', st ? H('Force des devises aujourd\'hui', st.map(x => `${x.c} <b>${x.s}</b>`).join(' · ') + '<br>Calculé sur la variation depuis la clôture d\'hier, face aux 7 autres grandes devises.', 'Clic : page Force des devises') : ''),
+    card('#news', 'Plus gros mouvement', mv ? `${esc(mv.name)} <span class="${mv.ch >= 0 ? 'up' : 'dn'}">${sg(mv.ch)}</span>` : '–', mv ? `${fx(mv.price, mv.dp ?? 2)} ${esc(mv.cur || '')} · ${esc(mv.cat)}` : '', H('Les plus gros mouvements du jour', MK().filter(i => Number.isFinite(i.ch)).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 5).map(i => `${esc(i.name)} <b class=${i.ch >= 0 ? 'hu' : 'hd'}>${sg(i.ch)}</b>`).join('<br>'), 'Tous marchés confondus')),
+    card('#pos', 'Humeur des marchés', R ? `<span data-cu="${Math.round(R.now)}" style="color:${GCOL[GR.findIndex(([a, b]) => R.now >= a && R.now < b + (b === 100 ? 1 : 0))] || 'var(--ink)'}">${Math.round(R.now)}</span> <i>${esc(riskLbl(R.now))}</i>` : '–', '0 = peur · 100 = confiance', R ? H(`Humeur des marchés : ${Math.round(R.now)}/100`, 'Mélange de plusieurs thermomètres : actions, volatilité (VIX), or, obligations, crédit, devises refuges. Plus c\'est haut, plus les investisseurs prennent des risques.', 'Clic : le détail') : ''),
+    card('#macro', 'Prochaine annonce importante', nx ? `<span style="color:var(--acc)">${untilTxt(new Date(nx.t) - Date.now())}</span> <i>${esc(nx.cur || '')}</i>` : '–', nx ? esc(nx.nameFr || nx.name) + ' · ' + new Date(nx.t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Rien de prévu cette semaine', H('Prochaines annonces importantes ★★★', EVENTS.filter(e => e.t && +new Date(e.t) > Date.now() && e.imp >= 3 && /^(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|CNY)$/.test(e.cur || '')).sort((a, b) => new Date(a.t) - new Date(b.t)).slice(0, 5).map(e => `<b>${esc(e.cur)}</b> ${esc(e.nameFr || e.name)} <i class=hm>${new Date(e.t).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</i>`).join('<br>'), 'Clic : le calendrier'))
   ].join('');
+  countUp($('vKpi'));
 }
 setInterval(() => { if(built.vue && location.hash === '#vue') drawVHero() }, 60000);
 
@@ -2970,7 +3028,7 @@ function drawVYields(){
     return { cur, n, v: R.at(-1)[1], d: R.length > 1 ? R.at(-1)[1] - R.at(-2)[1] : null, per: 'sur 1 mois', m: R.at(-1)[0] };
   });
   const us = L[0].v, bp = v => (v >= 0 ? '+' : '') + fx(v * 100, 0) + ' pb';
-  $('vY').innerHTML = `<div class="ytiles">${L.map(x => `<div class="yt"><span>${esc(x.n)} <small>${x.cur}</small></span><b>${x.v == null ? '–' : fx(x.v, 2) + ' %'}</b>${x.d != null ? `<small class="${x.d >= 0 ? 'up' : 'dn'}">${bp(x.d)} ${x.per}</small>` : ''}</div>`).join('')}</div>
+  $('vY').innerHTML = `<div class="ytiles">${L.map(x => `<div class="yt" data-h="${esc(x.v == null ? '' : H(`${x.n} · taux à 10 ans`, `L'État emprunte à <b>${fx(x.v, 2)} %</b> sur 10 ans.${x.d != null ? `<br>${x.d >= 0 ? 'En hausse' : 'En baisse'} de ${fx(Math.abs(x.d * 100), 0)} points de base ${x.per}.` : ''}${x.cur !== 'USD' && us != null ? `<br>Écart avec les États-Unis : ${bp(x.v - us)}.` : ''}`, x.live ? 'En direct' : 'Moyenne mensuelle OCDE'))}"><span>${esc(x.n)} <small>${x.cur}</small></span><b>${x.v == null ? '–' : fx(x.v, 2) + ' %'}</b>${x.d != null ? `<small class="${x.d >= 0 ? 'up' : 'dn'}">${bp(x.d)} ${x.per}</small>` : ''}</div>`).join('')}</div>
     ${us != null ? `<div class="ysub">Écart avec les États-Unis <button type="button" class="info" data-tip="La différence de taux à 10 ans entre un pays et les États-Unis. Quand l'écart se réduit en faveur d'un pays, sa monnaie a tendance à monter face au dollar. pb = point de base (100 pb = 1 %)." aria-label="Explication">?</button></div>
     <div class="yspr">${L.slice(1).filter(x => x.v != null).map(x => { const s = x.v - us; return `<div><span>${x.cur} / USD</span><b class="${s >= 0 ? 'up' : 'dn'}">${bp(s)}</b></div>` }).join('')}</div>` : ''}
     <div class="ysub">Taux des banques centrales</div>
@@ -3316,19 +3374,19 @@ function drawHealth(){
     onToggle: (s, vis) => { vis ? HOFF.delete(s.id) : HOFF.add(s.id); store.set('hOff', [...HOFF]) } });
   // classement du moment
   const rank = HC.map(([c, n, cur]) => ({ c, n, cur, v: V[c].rows.at(-1)?.[1] })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
-  $('hRank').innerHTML = rank.map((x, i) => { const L = hLabel(x.v); return `<button type="button" class="hrk ${L[0]}${x.c===HSEL?' on':''}" data-c="${x.c}"><span>${i + 1}</span><em>${esc(x.n)} <small>${x.cur}</small></em><b>${x.v}</b></button>` }).join('');
+  $('hRank').innerHTML = rank.map((x, i) => { const L = hLabel(x.v); return `<button type="button" class="hrk ${L[0]}${x.c===HSEL?' on':''}" data-c="${x.c}" data-h="${esc(H(`${x.n} : ${x.v}/100`, `Économie ${L[1]}.`, 'Clic : voir tous ses chiffres en dessous'))}"><span>${i + 1}</span><em>${esc(x.n)} <small>${x.cur}</small></em><b>${x.v}</b></button>` }).join('');
   // 2) tous les chiffres du pays choisi
   const [c, n, cur, target] = HC.find(x => x[0] === HSEL), S = V[c].S, score = V[c].rows.at(-1)?.[1];
   const items = HI.map(ind => ({ ind, S: S[ind[0]], v: S[ind[0]] ? hVerdict(ind[0], S[ind[0]].rows, target, c) : null })).filter(x => x.S);
   const L = score != null ? hLabel(score) : ['o', ''];
-  $('hSum').innerHTML = `<div class="hsum ${L[0]}"><div class="hsc"><b>${score ?? '–'}</b><small>/100</small></div><div><b>${esc(n)} : économie ${L[1]}</b><div class="htags">${items.filter(x => x.v && x.v.t).map(x => `<span class="${['r','o','g'][x.v.s + 1]}">${esc(HSHORT[x.ind[0]])} : ${esc(x.v.t.toLowerCase())}</span>`).join('')}</div></div></div>`;
+  $('hSum').innerHTML = `<div class="hsum ${L[0]}"><div class="hsc"><b ${score != null ? `data-cu="${score}"` : ''}>${score ?? '–'}</b><small>/100</small></div><div><b>${esc(n)} : économie ${L[1]}</b><div class="htags">${items.filter(x => x.v && x.v.t).map(x => `<span class="${['r','o','g'][x.v.s + 1]}">${esc(HSHORT[x.ind[0]])} : ${esc(x.v.t.toLowerCase())}</span>`).join('')}</div></div></div>`;
   const pct = ['gdp','cpi','unemp','retail','prod','wage','short','long','ca'];
   lwChart($('hLw2'), { monthly: true, from,
     series: items.map((x, i) => { const k = x.ind[0], isP = pct.includes(k);
       return { id: k, name: HSHORT[k], tip: x.ind[4], color: HCOL[i % HCOL.length], rows: x.S.rows, unit: isP ? ' %' : '', scale: isP ? 'right' : 'ov_' + k, hidden: HIOFF.has(k), fmt: v => fx(v, 1),
         lines: k === 'cpi' ? [{ v: target, t: 'objectif inflation', c: 'rgba(233,185,73,.55)' }] : [] } }),
     onToggle: (s, vis) => { vis ? HIOFF.delete(s.id) : HIOFF.add(s.id); store.set('hiOff', [...HIOFF]) } });
-  $('hAt').textContent = `OCDE · ${ago(DB.health.updated)}`;
+  $('hAt').textContent = `OCDE · ${ago(DB.health.updated)}`; countUp($('hSum'));
 }
 const HSHORT = { gdp:'Croissance', cpi:'Inflation', unemp:'Chômage', retail:'Ventes', prod:'Production', cons:'Moral ménages', bus:'Moral entreprises', cli:'Indicateur avancé', wage:'Salaires', short:'Taux 3 mois', long:'Taux 10 ans', ca:'Compte courant' };
 $('hSel').addEventListener('change', e => { HSEL = e.target.value; store.set('hSel', HSEL); drawHealth() });
@@ -3643,19 +3701,27 @@ function sentRows(){
 const SLAB = { up: ['Confluence haussière', 'up'], dn: ['Confluence baissière', 'dn'], opp: ['Pas de confluence', 'opp'], weak: ['Signal faible', 'weak'], nocot: ['COT indisponible', 'weak'] };
 const sTag = d => d > 0 ? '<span class="stg up">Haussier</span>' : d < 0 ? '<span class="stg dn">Baissier</span>' : '<span class="stg">Neutre</span>';
 const sName = p => p === 'XAUUSD' ? 'Or (XAU/USD)' : p.slice(0, 3) + '/' + p.slice(3);
+const dirW = d => d > 0 ? '<i class=hu>haussier</i>' : d < 0 ? '<i class=hd>baissier</i>' : 'neutre';
+function sentH(x){
+  const maj = x.r.long >= x.r.short ? `${x.r.long} % des particuliers achètent` : `${x.r.short} % des particuliers vendent`;
+  const l1 = `${maj}. ${x.rs ? `Comme ils se trompent souvent, on lit l'inverse → ${dirW(x.rs)}${x.rStrong ? ' (fort)' : ''}.` : 'Pas de majorité nette → neutre.'}`;
+  const l2 = x.sc == null ? 'Pas de COT pour cette paire.' : `Gros spéculateurs : ${fx(x.cb.pctLong, 0)} % d'acheteurs sur ${x.b === 'XAU' ? "l'or" : x.b}, ${fx(x.cq.pctLong, 0)} % sur ${x.q} → ${dirW(x.cs)}${x.cStrong ? ' (fort)' : ''}.`;
+  const v = { up: 'Les deux vont vers le haut : confluence haussière.', dn: 'Les deux vont vers le bas : confluence baissière.', opp: 'Ils se contredisent : pas de confluence.', weak: "Un des deux est neutre : signal faible.", nocot: '' }[x.conf];
+  return H(sName(x.p), `${l1}<br>${l2}<br><b class=hv>${v}</b>`, 'Clic : ouvrir dans TradingView');
+}
 function drawSenti(){
   if(!$('sT')) return;
   $('sAt').textContent = DB.sentiment ? `Particuliers : Myfxbook, ${ago(DB.sentiment.updated)} · COT : rapport du ${DB.cot ? dateFr(DB.cot.report, { day: 'numeric', month: 'long' }) : '–'}` : '';
   $('sF').innerHTML = [['all', 'Toutes les paires'], ['conf', 'Confluences seulement']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === SF ? 'on' : ''}">${l}</button>`).join('');
   if(!DB.sentiment){ $('sTop').innerHTML = ''; $('sT').innerHTML = '<tbody><tr><td style="font-family:Inter;color:var(--dim);padding:16px">Les données arrivent au prochain passage du robot (toutes les 30 minutes).</td></tr></tbody>'; return }
   const R = sentRows(), hits = R.filter(x => x.conf === 'up' || x.conf === 'dn').sort((a, b) => b.force - a.force || Math.abs(b.sc) - Math.abs(a.sc));
-  $('sTop').innerHTML = hits.length ? hits.map(x => `<button type="button" class="scf ${x.conf}" data-s="${x.p}"><span>${sName(x.p)}</span><b>${x.conf === 'up' ? '▲ Haussière' : '▼ Baissière'}</b><small>${x.force === 2 ? 'Forte' : x.force === 1 ? 'Moyenne' : 'Légère'} · ${x.r.long} % des particuliers acheteurs · COT ${x.sc > 0 ? '+' : ''}${fx(x.sc, 0)}</small></button>`).join('')
+  $('sTop').innerHTML = hits.length ? hits.map(x => `<button type="button" class="scf ${x.conf}" data-s="${x.p}" data-h="${esc(sentH(x))}"><span>${sName(x.p)}</span><b>${x.conf === 'up' ? '▲ Haussière' : '▼ Baissière'}</b><small>${x.force === 2 ? 'Forte' : x.force === 1 ? 'Moyenne' : 'Légère'} · ${x.r.long} % des particuliers acheteurs · COT ${x.sc > 0 ? '+' : ''}${fx(x.sc, 0)}</small></button>`).join('')
     : '<div class="snone">Aucune confluence en ce moment : les particuliers et les gros spéculateurs ne vont dans le même sens sur aucune paire.</div>';
   const L = SF === 'conf' ? hits : R;
   $('sT').innerHTML = `<thead><tr><th>Paire</th><th>Particuliers</th><th>Lecture <small>(à l'inverse)</small></th><th>Gros spéculateurs (COT)</th><th>Lecture</th><th>Confluence</th></tr></thead><tbody>` + L.map(x => {
     const cotTxt = x.sc == null ? '<span style="color:var(--dim)">–</span>' : `<span class="scot"><span>${x.b === 'XAU' ? 'Or' : x.b} ${fx(x.cb.pctLong, 0)} %</span><span>${x.q} ${fx(x.cq.pctLong, 0)} %</span></span><small class="sdim">d'acheteurs · écart ${x.sc > 0 ? '+' : ''}${fx(x.sc, 0)}</small>`;
     const [lab, cls] = SLAB[x.conf];
-    return `<tr data-s="${x.p}"><td><b class="spn">${sName(x.p)}</b></td>
+    return `<tr data-s="${x.p}" data-h="${esc(sentH(x))}"><td><b class="spn">${sName(x.p)}</b></td>
       <td><div class="sbar"><i class="s" style="width:${x.r.short}%"></i><i class="l" style="width:${x.r.long}%"></i></div><small class="sdim">${x.r.short} % vendeurs · <b>${x.r.long} % acheteurs</b></small></td>
       <td>${sTag(x.rs)}${x.rs && x.rStrong ? '<small class="sdim">fort</small>' : ''}</td><td>${cotTxt}</td><td>${x.cs == null ? '–' : sTag(x.cs)}${x.cs && x.cStrong ? '<small class="sdim">fort</small>' : ''}</td>
       <td><span class="scl ${cls}">${x.conf === 'up' ? '✓ ' : x.conf === 'dn' ? '✓ ' : ''}${lab}</span></td></tr>`;
@@ -3674,7 +3740,7 @@ function openTV(s){
 
 // ---------- bulles d'explication ----------
 const TIP = document.createElement('div'); TIP.className = 'tipbox'; TIP.hidden = true; document.body.append(TIP);
-function showTip(b){ TIP.textContent = b.dataset.tip; TIP.hidden = false; const r = b.getBoundingClientRect(); const w = Math.min(320, innerWidth - 20); TIP.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left - 20)) + 'px'; TIP.style.top = (r.bottom + 8) + 'px' }
+function showTip(b){ TIP.textContent = b.dataset.tip; TIP.hidden = false; TIP.classList.remove('pop'); void TIP.offsetWidth; TIP.classList.add('pop'); const r = b.getBoundingClientRect(); const w = Math.min(320, innerWidth - 20); TIP.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left - 20)) + 'px'; TIP.style.top = (r.bottom + 8) + 'px' }
 document.addEventListener('mouseover', e => { const b = e.target.closest?.('.info'); if(b) showTip(b) });
 document.addEventListener('mouseout', e => { if(e.target.closest?.('.info')) TIP.hidden = true });
 document.addEventListener('click', e => { const b = e.target.closest?.('.info'); if(b){ e.stopPropagation(); TIP.hidden ? showTip(b) : (TIP.hidden = true) } else TIP.hidden = true }, true);
