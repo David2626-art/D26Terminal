@@ -112,6 +112,38 @@ function parseEvent(html) {
 const FX_CUR = ['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD','CNY'];
 const FX_CC = { US:'US', EMU:'EZ', EU:'EZ', DE:'DE', FR:'FR', IT:'IT', ES:'ES', UK:'UK', GB:'UK', JP:'JP', CH:'CH', CA:'CA', AU:'AU', NZ:'NZ', CN:'CN' };
 const FX_IMP = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+
+const FXTR = [
+  [/^CFTC (.+?) NC Net Positions$/i, 'Positions spéculatives nettes CFTC : $1'],
+  [/^(\d+)-Month Bill Auction$/i, 'Adjudication bons du Trésor à $1 mois'], [/^(\d+)-Week Bill Auction$/i, 'Adjudication bons du Trésor à $1 semaines'],
+  [/^(\d+)-(?:Year|y) (?:Note|Bond|Bund|Gilt|BTP|Bonos|OAT)? ?Auction$/i, 'Adjudication obligations à $1 ans'],
+  [/^EIA Crude Oil Stocks Change$/i, 'Stocks de pétrole brut (EIA)'], [/^EIA Gasoline Stocks Change$/i, "Stocks d'essence (EIA)"], [/^EIA Distillate Stocks Change$/i, 'Stocks de distillats (EIA)'], [/^EIA Heating Oil Stocks Change$/i, 'Stocks de fioul (EIA)'], [/^EIA Natural Gas Storage Change$/i, 'Stocks de gaz naturel (EIA)'],
+  [/^Baker Hughes US Oil Rig Count$/i, 'Forages pétroliers US (Baker Hughes)'],
+  [/Core Harmonized Index of Consumer Prices/i, 'IPCH de base'], [/Harmonized Index of Consumer Prices/i, 'IPCH (inflation harmonisée)'],
+  [/Core Consumer Price Index/i, 'IPC de base'], [/Consumer Price Index/i, 'IPC (inflation)'], [/Core Personal Consumption Expenditures/i, 'PCE de base'], [/Personal Consumption Expenditures/i, 'PCE'],
+  [/Producer Price Index/i, 'Prix à la production'], [/Gross Domestic Product Annualized/i, 'PIB annualisé'], [/Gross Domestic Product/i, 'PIB'],
+  [/Nonfarm Payrolls/i, 'Emplois non agricoles (NFP)'], [/ADP Employment Change/i, 'Emplois privés ADP'], [/Unemployment Rate/i, 'Taux de chômage'], [/Initial Jobless Claims/i, 'Inscriptions au chômage'], [/Continuing Jobless Claims/i, 'Inscriptions continues au chômage'],
+  [/Average Hourly Earnings/i, 'Salaire horaire moyen'], [/Average Weekly Hours/i, 'Heures travaillées par semaine'], [/(Labor Force )?Participation Rate/i, 'Taux de participation'], [/Net Change in Employment/i, "Variation de l'emploi"], [/Employment Change/i, "Variation de l'emploi"], [/Labor Cash Earnings/i, 'Salaires'], [/Challenger Job Cuts/i, 'Licenciements annoncés (Challenger)'], [/JOLTS Job Openings/i, "Offres d'emploi JOLTS"],
+  [/Retail Sales/i, 'Ventes au détail'], [/Industrial Production/i, 'Production industrielle'], [/Trade Balance/i, 'Balance commerciale'], [/Current Account/i, 'Balance courante'], [/Capacity Utilization/i, 'Utilisation des capacités'],
+  [/Wholesale Inventories/i, 'Stocks des grossistes'], [/Retail Inventories/i, 'Stocks des détaillants'], [/Business Inventories/i, 'Stocks des entreprises'],
+  [/Durable Goods Orders/i, 'Commandes de biens durables'], [/Factory Orders/i, 'Commandes industrielles'], [/Construction Spending/i, 'Dépenses de construction'], [/Construction Output/i, 'Production dans la construction'],
+  [/Housing Starts/i, 'Mises en chantier'], [/Building Permits/i, 'Permis de construire'], [/Existing Home Sales/i, 'Ventes de logements anciens'], [/New Home Sales/i, 'Ventes de logements neufs'], [/Pending Home Sales/i, 'Promesses de ventes de logements'], [/Housing Price Index/i, 'Prix des logements (FHFA)'],
+  [/Michigan Consumer Sentiment Index/i, 'Moral des ménages du Michigan'], [/Michigan Consumer Expectations Index/i, 'Attentes des ménages du Michigan'], [/UoM (\d+)-year Consumer Inflation Expectation/i, "Anticipations d'inflation à $1 an(s) (Michigan)"],
+  [/Consumer Confidence/i, 'Confiance des consommateurs'], [/Industrial Confidence/i, "Confiance dans l'industrie"], [/Business Confidence/i, 'Confiance des entreprises'], [/Economic Sentiment Indicator/i, 'Sentiment économique'], [/Services Sentiment/i, 'Confiance dans les services'],
+  [/Manufacturing PMI/i, 'PMI manufacturier'], [/Services PMI/i, 'PMI des services'], [/Composite PMI/i, 'PMI composite'], [/Non-Manufacturing PMI/i, 'PMI non manufacturier'],
+  [/Leading Economic Index/i, 'Indicateur avancé'], [/Coincident Index/i, 'Indicateur coïncident'], [/Monetary Base/i, 'Base monétaire'], [/Money Supply/i, 'Masse monétaire'], [/Foreign Currency Reserves/i, 'Réserves de change'],
+  [/Total Vehicle Sales/i, 'Ventes de véhicules'], [/Redbook Index/i, 'Indice Redbook (ventes)'], [/Foreign Bond Investment/i, 'Investissements étrangers en obligations'], [/Foreign Investment in Japan Stocks/i, 'Investissements étrangers en actions japonaises'],
+  [/GDT Price Index/i, 'Prix des enchères laitières (GDT)'], [/RBA Commodity Index SDR/i, 'Indice des matières premières RBA'], [/ANZ Commodity Price/i, 'Prix des matières premières ANZ'], [/EU leaders summit/i, 'Sommet des dirigeants de l\'UE'],
+  [/Interest Rate Decision/i, 'Décision de taux'], [/Monetary Policy Statement/i, 'Communiqué de politique monétaire'], [/Meeting Minutes|Minutes/i, 'Compte rendu'], [/Press Conference/i, 'Conférence de presse'], [/^(.+?)['’]s Speech$/i, 'Discours : $1'], [/^(.+?) Speech$/i, 'Discours : $1'], [/^(.+?) Speaks$/i, 'Discours : $1'],
+  [/Imports/i, 'Importations'], [/Exports/i, 'Exportations'],
+  [/^Unemployment$/i, 'Chômage'], [/U6 Underemployment Rate/i, 'Taux de sous-emploi U6'], [/ILO Unemployment/i, 'Chômage (BIT)'], [/Prices Paid/i, ': prix payés'], [/New Orders Index/i, ': nouvelles commandes'], [/Employment Index/i, ': emploi'],
+  [/Budget Balance/i, 'Solde budgétaire'], [/(\d+)-(?:Month|y) (?:Letras|Obligaciones|BTF|BOT) Auction/i, 'Adjudication à $1 mois/ans'], [/API Weekly Crude Oil Stock/i, 'Stocks de pétrole brut (API)'], [/MBA Mortgage Applications/i, 'Demandes de prêts immobiliers (MBA)'],
+  [/MPC Vote Rate Cut/i, 'vote : baisse de taux'], [/MPC Vote Rate Hike/i, 'vote : hausse de taux'], [/MPC Vote Rate Unchanged/i, 'vote : taux inchangés'], [/Monetary Policy Report/i, 'Rapport de politique monétaire'], [/Monetary Policy Summary/i, 'Résumé de politique monétaire'], [/Summary of Opinions/i, 'Résumé des opinions'],
+  [/Unit Labor Costs/i, 'Coûts unitaires du travail'], [/Nonfarm Productivity/i, 'Productivité'], [/Consumer Credit Change/i, 'Crédit à la consommation'], [/^Real /i, ''], [/Sentix Investor Confidence/i, 'Confiance des investisseurs Sentix'], [/Eurogroup Meeting/i, "Réunion de l'Eurogroupe"], [/ECB['’]s /i, 'BCE : '], [/Fed['’]s /i, 'Fed : '], [/BoE['’]s /i, 'BoE : '], [/BoJ['’]s /i, 'BoJ : '],
+  [/\(MoM\)/g, '(sur 1 mois)'], [/\(YoY\)/g, '(sur 1 an)'], [/\(QoQ\)/g, '(sur 1 trimestre)'], [/\bs\.a\b/gi, 'cvs'],
+];
+const fxName = n => { let t = n; for (const [re, v] of FXTR) t = t.replace(re, v); t = t.replace(/\s{2,}/g, ' ').trim(); return t === n ? frName(n) : t };
+
 async function fxstreet(from, to){
   const q = ['LOW', 'MEDIUM', 'HIGH'].map(v => 'volatilities=' + v).join('&');
   const url = `https://calendar-api.fxstreet.com/en/api/v1/eventDates/${from.toISOString().slice(0, 19)}Z/${to.toISOString().slice(0, 19)}Z?${q}`;
@@ -125,15 +157,16 @@ async function fxstreet(from, to){
     const cc = FX_CC[f.countryCode] || ({ USD:'US', EUR:'EZ', GBP:'UK', JPY:'JP', CHF:'CH', CAD:'CA', AUD:'AU', NZD:'NZ', CNY:'CN' })[f.currencyCode];
     const [, country] = COUNTRY[cc] || ['', f.countryCode];
     let name = String(f.name || '').trim();
-    const nameFr0 = frName(name);
+    const nameFr0 = fxName(name);
     const EZN = { FI:'Finlande', AT:'Autriche', IE:'Irlande', PT:'Portugal', GR:'Grèce', NL:'Pays-Bas', BE:'Belgique', SK:'Slovaquie', SI:'Slovénie', LT:'Lituanie', LV:'Lettonie', EE:'Estonie', CY:'Chypre', MT:'Malte', LU:'Luxembourg', HR:'Croatie' };
     const nameFr = ['DE', 'FR', 'IT', 'ES'].includes(cc) ? `${country} : ${nameFr0}` : f.currencyCode === 'EUR' && EZN[f.countryCode] ? `${EZN[f.countryCode]} : ${nameFr0}` : nameFr0;
     const u = f.unit === '%' ? '%' : (f.unit || '').toUpperCase() === 'B' ? 'B' : (f.unit || '').toUpperCase() === 'M' ? 'M' : (f.unit || '').toUpperCase() === 'K' ? 'K' : '';
     const pre = /^[$€£¥]$/.test(f.unit || '') ? f.unit : '';
+    const uu = pre ? 'B' : u; // montants en devise : FXStreet les donne en milliards
     const has = f.actual != null || f.consensus != null || f.previous != null;
     out.push({ id: 'fx:' + f.id, cc, cur: f.currencyCode, country, name, nameFr, kind: f.isSpeech ? 'cb' : kindOf(name), imp, cons: f.consensus != null,
       t: new Date(t).toISOString(), day: new Date(t).toISOString().slice(0, 10), timeTxt: f.isAllDay ? 'Toute la journée' : '', period: '', tentative: !!f.isTentative,
-      rows: has ? [{ label: name, u, pre, prev: f.revised ?? f.previous ?? null, fc: f.consensus ?? null, lo: null, hi: null, actual: f.actual ?? null, up: upOf(name), better: f.isBetterThanExpected }] : [],
+      rows: has ? [{ label: name, u: uu, pre, prev: f.revised ?? f.previous ?? null, fc: f.consensus ?? null, lo: null, hi: null, actual: f.actual ?? null, up: upOf(name), better: f.isBetterThanExpected }] : [],
       fetched: new Date().toISOString(), src: 'https://www.fxstreet.com/economic-calendar', fx: true });
   }
   return out;
