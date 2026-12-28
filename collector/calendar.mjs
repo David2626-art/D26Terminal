@@ -126,7 +126,8 @@ async function fxstreet(from, to){
     const [, country] = COUNTRY[cc] || ['', f.countryCode];
     let name = String(f.name || '').trim();
     const nameFr0 = frName(name);
-    const nameFr = ['DE', 'FR', 'IT', 'ES'].includes(cc) ? `${country} : ${nameFr0}` : nameFr0;
+    const EZN = { FI:'Finlande', AT:'Autriche', IE:'Irlande', PT:'Portugal', GR:'Grèce', NL:'Pays-Bas', BE:'Belgique', SK:'Slovaquie', SI:'Slovénie', LT:'Lituanie', LV:'Lettonie', EE:'Estonie', CY:'Chypre', MT:'Malte', LU:'Luxembourg', HR:'Croatie' };
+    const nameFr = ['DE', 'FR', 'IT', 'ES'].includes(cc) ? `${country} : ${nameFr0}` : f.currencyCode === 'EUR' && EZN[f.countryCode] ? `${EZN[f.countryCode]} : ${nameFr0}` : nameFr0;
     const u = f.unit === '%' ? '%' : (f.unit || '').toUpperCase() === 'B' ? 'B' : (f.unit || '').toUpperCase() === 'M' ? 'M' : (f.unit || '').toUpperCase() === 'K' ? 'K' : '';
     const pre = /^[$€£¥]$/.test(f.unit || '') ? f.unit : '';
     const has = f.actual != null || f.consensus != null || f.previous != null;
