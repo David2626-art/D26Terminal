@@ -863,6 +863,9 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .mlbn{position:absolute;top:36%;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:54px;font-size:26px;cursor:pointer;border-radius:10px}.mlbn.p{left:8px}.mlbn.n{right:8px}
 .mltxt{max-width:none}
 .mlhr{border:0;border-top:1px dashed var(--line2);margin:20px 0}
+.calscroll{max-height:calc(100vh - 250px);overflow:auto}
+.calscroll .cal2 thead th{position:sticky;top:0;z-index:3;background:var(--panel2);box-shadow:0 1px 0 var(--line)}
+.clo{color:var(--dn);font-weight:600}.chi{color:var(--up);font-weight:600}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -1661,13 +1664,13 @@ function drawCal(){
     const res = !r ? (d < now ? '<small>publié</small>' : '') : a != null ? `<b class="${s>0?'gd':s<0?'bd':''}">${fmtN(a, r.u)}</b>` : d < now ? '<span class="w8">…</span>' : '';
     const dot = e.imp >= 3 ? 'var(--dn)' : e.imp === 2 ? 'var(--warn)' : 'var(--dim)', stars = '★'.repeat(e.imp || 1);
     h += `<tr class="r" data-id="${esc(e.id)}"><td>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}</td><td><span class="flag">${esc(e.cur||e.cc||'')}</span></td><td class="n"><span class="cstar" style="color:${dot}">${stars}</span>${esc(e.name)}</td>
-      <td>${res}</td><td>${r ? fmtN(r.fc, r.u) : ''}</td><td class="hm cmin">${r && r.lo != null ? fmtN(r.lo, r.u) : ''}</td><td class="hm cmin">${r && r.hi != null ? fmtN(r.hi, r.u) : ''}</td><td class="hm">${r ? fmtN(r.prev, r.u) : ''}</td></tr>`;
+      <td>${res}</td><td>${r ? fmtN(r.fc, r.u) : ''}</td><td class="hm cmin">${r && r.lo != null ? `<span class="clo">▼ ${fmtN(r.lo, r.u)}</span>` : ''}</td><td class="hm cmin">${r && r.hi != null ? `<span class="chi">▲ ${fmtN(r.hi, r.u)}</span>` : ''}</td><td class="hm">${r ? fmtN(r.prev, r.u) : ''}</td></tr>`;
     if(calOpen === e.id){
       const rows = e.rows.map(x => { const ax = x.actual ?? actuals[x.k]; return `<div>${esc(x.lab)} : <b style="color:var(--ink)">${ax != null ? fmtN(ax, x.u) : '—'}</b> · prévision ${fmtN(x.fc, x.u)}${x.lo != null && x.hi != null ? ` (entre ${fmtN(x.lo, x.u)} et ${fmtN(x.hi, x.u)})` : ''} · précédent ${fmtN(x.prev, x.u)}</div>` }).join('');
       h += `<tr class="x"><td colspan="8">${e.what ? `<div style="color:var(--ink)">${esc(e.what)}</div>` : ''}${e.why ? `<div>${esc(e.why)}</div>` : ''}${rows ? `<div style="margin-top:8px;font-size:12.5px">${rows}</div>` : ''}<div style="margin-top:6px"><small>${esc(e.org)}${e.src ? ` · <a href="${esc(e.src)}" target="_blank" rel="noopener" style="color:var(--dim)">source</a>` : ''}</small></div></td></tr>`;
     }
   });
-  $('evList').innerHTML = h ? `<div class="scroll"><table class="cal2"><thead><tr><th>Heure</th><th>Devise</th><th>Événement</th><th>Résultat</th><th>Prévision</th><th class="hm">Min</th><th class="hm">Max</th><th class="hm">Précédent</th></tr></thead><tbody>${h}</tbody></table></div><div style="padding:10px 14px;font-size:12px;color:var(--dim)"><span style="color:var(--dn)">★★★</span> fort impact · <span style="color:var(--warn)">★★</span> moyen · ★ faible · Min / Max = la prévision la plus basse et la plus haute des économistes · résultat en <span class="up">vert</span> s'il est meilleur que prévu pour la devise, en <span class="dn">rouge</span> s'il est moins bon</div>` : '<div class="load" style="padding:16px">Rien pour ce filtre.</div>';
+  $('evList').innerHTML = h ? `<div class="scroll calscroll"><table class="cal2"><thead><tr><th>Heure</th><th>Devise</th><th>Événement</th><th>Résultat</th><th>Prévision</th><th class="hm">Min</th><th class="hm">Max</th><th class="hm">Précédent</th></tr></thead><tbody>${h}</tbody></table></div><div style="padding:10px 14px;font-size:12px;color:var(--dim)"><span style="color:var(--dn)">★★★</span> fort impact · <span style="color:var(--warn)">★★</span> moyen · ★ faible · Min / Max = la prévision la plus basse et la plus haute des économistes · résultat en <span class="up">vert</span> s'il est meilleur que prévu pour la devise, en <span class="dn">rouge</span> s'il est moins bon</div>` : '<div class="load" style="padding:16px">Rien pour ce filtre.</div>';
 }
 
 
