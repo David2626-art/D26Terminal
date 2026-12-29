@@ -916,6 +916,29 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .hag{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.hag:first-child{border:0}.hag .mono{font:500 12px "JetBrains Mono",monospace;color:var(--dim);white-space:nowrap}.hagn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hag i{font-style:normal;font-size:11px;letter-spacing:1px}
 .hnw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.35;transition:color .2s}.hnw:first-child{border:0}.hnw:hover{color:var(--acc)}.hnw i{flex:none;width:7px;height:7px;border-radius:50%;margin-top:6px}
 .home .gold{color:var(--acc)}.home .dim{color:var(--dim)}
+
+#p-vue .vhero,#p-vue #vKpi{display:none!important}
+#p-vue .gold{color:var(--acc)}#p-vue .dim{color:var(--dim)}
+.vph2{margin:0 0 8px;justify-content:flex-end}.vph2>div:first-child{display:none}
+.vcomp{background:linear-gradient(135deg,rgba(var(--accRGB),.25),rgba(var(--accRGB),.08))!important;border-color:rgba(var(--accRGB),.6)!important;color:var(--acc)!important;font-weight:700!important}
+.vcomp-p{position:fixed;right:24px;top:80px;z-index:700;width:min(760px,calc(100vw - 48px));max-height:calc(100vh - 110px);overflow:auto;background:rgba(var(--bgRGB),.97);backdrop-filter:blur(14px);border:1px solid rgba(var(--accRGB),.4);border-radius:18px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:tipPop .22s cubic-bezier(.2,.9,.3,1.2)}
+.vch{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}.vch b{display:block;font-size:17px;margin-bottom:3px}.vch span{font-size:12.5px;color:var(--dim)}
+.vcx{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer;flex:none}
+.vcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.vci{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;column-gap:10px;row-gap:2px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,transform .15s,background .2s}
+.vci:hover{transform:translateY(-2px);border-color:rgba(var(--accRGB),.5)}.vci i{grid-row:1/4;font-style:normal;font-size:20px;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:rgba(var(--wRGB),.05)}
+.vci b{font-size:13.5px}.vci span{font-size:11.5px;color:var(--dim);line-height:1.35}.vci em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--acc);margin-top:4px}
+.vci.on{border-color:rgba(34,211,143,.5);background:rgba(34,211,143,.06)}.vci.on em{color:var(--up)}
+.vcf{margin-top:14px;text-align:right}.vcr{background:none;border:1px dashed var(--line2);color:var(--dim);border-radius:8px;padding:7px 12px;font:12px Inter;cursor:pointer}.vcr:hover{color:var(--acc);border-color:var(--acc)}
+.hch3{flex-wrap:wrap;gap:8px}.hcsel{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.vgrid .card>.vin.hchart{display:flex;flex-direction:column;overflow:hidden;padding:0 16px 12px}
+.vgrid .card>.vin#hMood,.vgrid .card>.vin#hKpi,.vgrid .card>.vin#hCur,.vgrid .card>.vin#hAg,.vgrid .card>.vin#hNews,.vgrid .card>.vin#hHeat,.vgrid .card>.vin#hSenti{padding:4px 16px 14px}
+.vgrid .card>.vin .hstrip{padding:4px 12px 12px;height:100%}.vgrid .hst{background:var(--bg2)}
+.vsnowb{font-size:11px;color:var(--up);font-weight:600;letter-spacing:0;text-transform:none}
+.vgrid #vsBars{padding:4px 14px 14px}
+.hheat{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+.hht{border:0;border-radius:10px;padding:9px 10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .15s,filter .2s}.hht:hover{transform:scale(1.04);filter:brightness(1.15)}.hht span{font-size:11.5px;font-weight:600}.hht b{font:700 14px "JetBrains Mono",monospace}
+.hsn{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-size:13px}.hsn:first-child{border:0}.hsn b{font:700 13px "JetBrains Mono",monospace}.hsn span{font-weight:700}.hsn small{color:var(--dim)}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -971,25 +994,24 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .cbt td,.cbt th{padding:7px 10px}
 </style>
 <section class="page" id="p-vue">
-  <div class="home">
-    <div class="hrow1">
-      <div class="card hchart"><div class="hctop"><div><div class="t" id="hcName">S&amp;P 500</div><div class="hcp" id="hcPrice"></div></div><div class="hcsel"><span class="seg" id="hcTabs"></span><span class="seg" id="hcPer"></span></div></div><div id="hcSvg" class="hcsvg"></div></div>
-      <div class="hside"><div class="card hmood" id="hMood"></div><div class="card hkpis" id="hKpi"></div></div>
-    </div>
-    <div class="hstrip" id="hStrip"></div>
-    <div class="hrow3">
-      <div class="card"><div class="t">Devises aujourd'hui</div><div id="hCur"></div></div>
-      <div class="card"><div class="t">Agenda <a href="#macro" class="hmore">tout voir →</a></div><div id="hAg"></div></div>
-      <div class="card"><div class="t">À retenir <a href="#news" class="hmore">tout voir →</a></div><div id="hNews"></div></div>
-    </div>
-  </div>
-  <div id="vOld" hidden>
-  <div class="ph vph" style="margin-bottom:0"><div></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
+  <div id="vOld">
+  <div class="ph vph2"><div></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn vcomp" id="vComp">＋ Composer mon interface</button><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
   <div class="vhero"><div class="vhl"><div class="vlive"><i></i>En direct · résumé du marché · <span id="vhT"></span></div><h2 id="vhTitle">Résumé du marché</h2><p id="vhTxt"></p></div>
-    <div class="vses"><div class="vsh"><b>Sessions de marché</b><span id="vsNow"></span></div><div id="vsBars"></div></div></div>
+</div>
   <div class="vkpi" id="vKpi"></div>
   <div class="vaddpop" id="vAddPop" hidden></div>
+  <div class="vcomp-p" id="vCompP" hidden></div>
   <div class="vgrid" id="vGrid">
+    <div class="card" data-id="chart"><h3 class="hch3"><span class="t" id="hcName">S&amp;P 500</span><span class="hcsel"><span class="seg" id="hcTabs"></span><span class="seg" id="hcPer"></span></span></h3><div class="vin hchart"><div class="hcp" id="hcPrice"></div><div id="hcSvg" class="hcsvg"></div></div></div>
+    <div class="card" data-id="mood"><h3><span class="t">Humeur des marchés</span></h3><div class="vin" id="hMood"></div></div>
+    <div class="card" data-id="kpi"><h3><span class="t">Chiffres clés</span></h3><div class="vin" id="hKpi"></div></div>
+    <div class="card" data-id="strip"><h3><span class="t">Marchés</span></h3><div class="vin"><div class="hstrip" id="hStrip"></div></div></div>
+    <div class="card" data-id="cur"><h3><span class="t">Devises aujourd'hui</span></h3><div class="vin" id="hCur"></div></div>
+    <div class="card" data-id="agenda"><h3><span class="t">Agenda</span><a href="#macro">tout voir</a></h3><div class="vin" id="hAg"></div></div>
+    <div class="card" data-id="rnews"><h3><span class="t">À retenir</span><a href="#news">tout voir</a></h3><div class="vin" id="hNews"></div></div>
+    <div class="card" data-id="sessions"><h3><span class="t">Sessions de marché</span><span id="vsNow" class="vsnowb"></span></h3><div class="vin"><div id="vsBars"></div></div></div>
+    <div class="card" data-id="heat"><h3><span class="t">Carte des marchés</span></h3><div class="vin" id="hHeat"></div></div>
+    <div class="card" data-id="senti"><h3><span class="t">Confluences forex</span><a href="#senti">détail</a></h3><div class="vin" id="hSenti"></div></div>
     <div class="card" data-id="today"><h3><span class="t">L'essentiel du jour <button type="button" class="info" data-tip="Les infos les plus importantes des dernières 24 h, tous sujets : économie, géopolitique, banques centrales, entreprises, marchés. Une info est jugée importante quand plusieurs médias sérieux en parlent en même temps, quand elle vient de Bloomberg, d'une banque centrale ou d'un grand média, et quand elle est récente. Les articles sur le même sujet sont regroupés. Clique pour lire." aria-label="Explication">?</button></span><span id="todayAt"></span></h3><div class="vin" id="vToday"><span class="load" style="padding:12px;display:block">Chargement…</span></div></div>
     <div class="card" data-id="news"><h3><span class="t">En direct <button type="button" class="info" data-tip="Le fil de l'actualité minute par minute. « Actus » : les dernières nouvelles. « Chiffres » : les statistiques économiques qui viennent de sortir, en vert si meilleures que prévu. « Variations » : les actifs qui bougent le plus aujourd'hui." aria-label="Explication">?</button></span><span class="seg" id="sqTabs"></span></h3><div class="sq vin" id="sqList"><span class="load" style="padding:12px">Chargement…</span></div></div>
     <div class="card" data-id="risk"><h3><span class="t">Humeur des marchés <button type="button" class="info" data-tip="Un indice de 0 à 100 calculé à partir des actions, de la peur (VIX), du cuivre face à l'or et de l'AUD/JPY. Bas = les investisseurs ont peur et se protègent. Haut = ils prennent des risques et achètent. La courbe montre son évolution sur 6 mois." aria-label="Explication">?</button></span><span id="riskAt"></span></h3><div class="body risk"><div class="gauge" id="riskGauge"><span class="load">Calcul…</span></div><div><svg id="riskHist" class="ml" style="height:170px" viewBox="0 0 600 170" ></svg><div class="legend2" style="margin-top:4px"><span>0 = peur · 50 = neutre · 100 = appétit pour le risque</span></div></div></div></div>
@@ -2717,7 +2739,7 @@ const BUILD = {
   eco: drawEco,
   banques: drawBanks,
   sources: drawSources,
-  vue: drawHome, heat: drawHeat, pos: drawPos, calc(){ fillCalc(); calc() }
+  vue: () => { drawVue(); drawHome() }, heat: drawHeat, pos: drawPos, calc(){ fillCalc(); calc() }
 };
 
 // ================= D26 : modules inspirés de Trade Sider =================
@@ -3220,7 +3242,7 @@ async function drawHomeSide(){
   if(!$('hMood')) return;
   const R = RISK || await riskIndex().catch(() => null);
   if(R){ const v = Math.round(R.now), lab = riskLbl(R.now), c = v >= 55 ? 'up' : v <= 45 ? 'dn' : 'gold';
-    $('hMood').innerHTML = `<div class="t">Humeur des marchés</div><div class="hmv"><b class="${c}" data-cu="${v}">${v}</b><span class="${c}">${esc(lab)}</span></div><div class="hmb"><b style="left:${v}%"></b></div><div class="hml"><span>Peur</span><span>Neutre</span><span>Confiance</span></div>`;
+    $('hMood').innerHTML = `<div class="hmv"><b class="${c}" data-cu="${v}">${v}</b><span class="${c}">${esc(lab)}</span></div><div class="hmb"><b style="left:${v}%"></b></div><div class="hml"><span>Peur</span><span>Neutre</span><span>Confiance</span></div>`;
     countUp($('hMood')) }
   const st = dayStrength(), nx = EVENTS.filter(e => e.t && +new Date(e.t) > Date.now() && e.imp >= 3 && /^(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|CNY)$/.test(e.cur || '')).sort((a, b) => new Date(a.t) - new Date(b.t))[0];
   const now = new Date(), here = Intl.DateTimeFormat().resolvedOptions().timeZone, oh = tzOff(here), nowH = (now.getUTCHours() + now.getUTCMinutes() / 60 + oh + 24) % 24, wd = now.getUTCDay(), uh = now.getUTCHours(), wk = wd === 6 || (wd === 0 && uh < 22) || (wd === 5 && uh >= 22);
@@ -3240,7 +3262,20 @@ function drawHomeLists(){
   const N = essentials(5);
   $('hNews').innerHTML = N.length ? N.map(e => `<a class="hnw" href="${esc(/^https?:/.test(e.lead.link) ? e.lead.link : '#')}" target="_blank" rel="noopener"><i style="background:${e.ty[2]}"></i><span>${esc(e.lead.title)}</span></a>`).join('') : '<span class="dim">Rien de marquant pour l\'instant.</span>';
 }
-function drawHome(){ drawHomeChart(); drawHomeStrip(); drawHomeSide(); drawHomeLists() }
+const HHEAT = [['^GSPC','S&P 500'],['^IXIC','Nasdaq'],['^FCHI','CAC 40'],['^GDAXI','DAX'],['^N225','Nikkei'],['^HSI','Hang Seng'],['EURUSD=X','EUR/USD'],['GBPUSD=X','GBP/USD'],['USDJPY=X','USD/JPY'],['DX-Y.NYB','Dollar'],['GC=F','Or'],['CL=F','Pétrole'],['^TNX','Taux US 10 ans'],['^VIX','VIX'],['BTC-USD','Bitcoin'],['ETH-USD','Ethereum']];
+function drawHomeHeat(){
+  if(!$('hHeat')) return;
+  $('hHeat').innerHTML = `<div class="hheat">${HHEAT.map(([s, n]) => { const m = MK().find(i => i.s === s), c = m?.ch; if(c == null) return ''; const a = Math.min(1, Math.abs(c) / 1.5);
+    return `<button type="button" class="hht" data-tv="${esc(s)}" style="background:${c >= 0 ? `rgba(34,211,143,${.1 + a * .55})` : `rgba(255,90,106,${.1 + a * .55})`}"><span>${n}</span><b>${c >= 0 ? '+' : ''}${fx(c, 2)} %</b></button>` }).join('')}</div>`;
+}
+function drawHomeSenti(){
+  if(!$('hSenti')) return;
+  if(!DB.sentiment){ $('hSenti').innerHTML = '<span class="dim">Chargement…</span>'; return }
+  const H = sentRows().filter(x => x.conf === 'up' || x.conf === 'dn').sort((a, b) => b.force - a.force);
+  $('hSenti').innerHTML = H.length ? H.map(x => `<div class="hsn" data-s="${x.p}"><b>${sName(x.p)}</b><span class="${x.conf === 'up' ? 'up' : 'dn'}">${x.conf === 'up' ? '▲ Haussière' : '▼ Baissière'}</span><small>${x.force === 2 ? 'forte' : x.force === 1 ? 'moyenne' : 'légère'}</small></div>`).join('') : '<span class="dim">Aucune confluence en ce moment.</span>';
+}
+function drawHome(){ drawHomeChart(); drawHomeStrip(); drawHomeSide(); drawHomeLists(); try{ drawSessions() }catch(e){} drawHomeHeat(); try{ drawHomeSenti() }catch(e){} }
+document.addEventListener('click', e => { const t = e.target.closest('#hHeat [data-tv]'); if(t) openTV(t.dataset.tv); const r = e.target.closest('#hSenti [data-s]'); if(r) openTV(r.dataset.s === 'XAUUSD' ? 'GC=F' : r.dataset.s + '=X') });
 $('hcTabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b){ HS = b.dataset.s; store.set('homeSym', HS); drawHomeChart(); drawHomeStrip() } });
 $('hcPer').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ HP = b.dataset.k; store.set('homePer', HP); drawHomeChart() } });
 $('hStrip').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b){ HS = b.dataset.s; store.set('homeSym', HS); drawHomeChart(); drawHomeStrip() } });
@@ -3248,20 +3283,24 @@ addEventListener('resize', () => { if(built.vue && location.hash === '#vue') dra
 setInterval(() => { if(built.vue && location.hash === '#vue'){ drawHomeSide(); drawHomeLists() } }, 60000);
 
 // ---------- Vue d'ensemble : disposition libre avec GridStack (glisser, agrandir, retirer, annuler) ----------
-const VNAMES = { today:"L'essentiel du jour", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales', yields:'Taux à 10 ans' };
-const VDEF = [{id:'today',x:0,y:0,w:4,h:2},{id:'risk',x:4,y:0,w:5,h:2},{id:'bias',x:9,y:0,w:3,h:3},{id:'news',x:0,y:2,w:4,h:4},{id:'ml',x:4,y:2,w:5,h:3},{id:'cot',x:9,y:3,w:3,h:4},{id:'cb',x:4,y:5,w:5,h:2},{id:'yields',x:0,y:6,w:4,h:4}];
-let VHID = store.get('vhidden3', []);
+const VNAMES = { chart:'Grand graphique', mood:'Humeur des marchés', kpi:'Chiffres clés', strip:'Ligne des marchés', cur:'Devises aujourd\'hui', agenda:'Agenda', rnews:'À retenir', sessions:'Sessions de marché', heat:'Carte des marchés', senti:'Confluences forex', today:"L'essentiel du jour (détaillé)", news:'En direct', risk:'Humeur détaillée (jauge + historique)', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales', yields:'Taux à 10 ans' };
+const VDESC = { chart:'S&P 500, CAC 40, EUR/USD, or, dollar ou bitcoin en grand, sur 1 mois à 5 ans', mood:'Une note de 0 à 100 sur une barre de couleur', kpi:'Devise la plus forte et la plus faible, prochaine annonce, sessions ouvertes', strip:'6 marchés avec leur mini-courbe sur 30 jours', cur:'Les 8 devises du jour en barres vertes et rouges', agenda:'Les prochaines annonces importantes', rnews:'Les 5 infos du jour, en une ligne chacune', sessions:'Sydney, Tokyo, Londres, New York : ouvert ou fermé', heat:'Tous les marchés en couleur : vert ça monte, rouge ça baisse', senti:'Les paires où particuliers et gros spéculateurs vont dans le même sens', today:'Les infos du jour avec leur source et leur type', news:'Le fil d\'actus, les chiffres publiés et les variations', risk:'La jauge et son historique sur plusieurs mois', bias:'Une note par devise d\'après l\'économie et le COT', ml:'Le graphique où tu mets les courbes que tu veux', cot:'Ce que font les gros spéculateurs chaque semaine', cb:'Les taux et prochaines réunions des banques centrales', yields:'Les taux à 10 ans des grands pays et leurs écarts' };
+const VICO = { chart:'📈', mood:'🌡️', kpi:'🎯', strip:'📊', cur:'💱', agenda:'🗓️', rnews:'📰', sessions:'🕒', heat:'🟩', senti:'🤝', today:'🗞️', news:'⚡', risk:'🧭', bias:'⚖️', ml:'📉', cot:'🏦', cb:'🏛️', yields:'💵' };
+const VDEF = [{id:'chart',x:0,y:0,w:8,h:8},{id:'mood',x:8,y:0,w:4,h:3},{id:'kpi',x:8,y:3,w:4,h:5},{id:'strip',x:0,y:8,w:12,h:3},{id:'cur',x:0,y:11,w:4,h:5},{id:'agenda',x:4,y:11,w:4,h:5},{id:'rnews',x:8,y:11,w:4,h:5},{id:'sessions',x:0,y:15,w:6,h:3},{id:'heat',x:6,y:15,w:6,h:5},{id:'senti',x:0,y:18,w:4,h:4},{id:'today',x:0,y:22,w:4,h:5},{id:'news',x:4,y:22,w:4,h:7},{id:'risk',x:8,y:22,w:4,h:4},{id:'bias',x:0,y:27,w:4,h:6},{id:'ml',x:4,y:29,w:8,h:6},{id:'cot',x:8,y:26,w:4,h:7},{id:'cb',x:0,y:33,w:6,h:4},{id:'yields',x:6,y:35,w:6,h:7}];
+const VDEFHID = ['sessions','heat','senti','today','news','risk','bias','ml','cot','cb','yields'];
+let VHID = store.get('vhidden4', null) || VDEFHID.slice();
 const VHIST = []; let GS = null; const VEL = {};
+const vPark = el => { let P = $('vPark'); if(!P){ P = document.createElement('div'); P.id = 'vPark'; P.hidden = true; document.body.append(P) } if(el) P.append(el) };
 const vNow = () => GS ? GS.save(false).map(n => ({ id:n.id, x:n.x, y:n.y, w:n.w, h:n.h })) : [];
 const vSnap = () => ({ L: vNow(), H: VHID.slice() });
 const vSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-function vSave(){ store.set('vlayout3', vNow()); store.set('vhidden3', VHID); vButtons() }
+function vSave(){ store.set('vlayout4', vNow()); store.set('vhidden4', VHID); vButtons() }
 function vButtons(){
-  const n = VHID.length; $('vAdd').hidden = !n; $('vAdd').textContent = `+ Remettre un bloc (${n})`;
+  $('vAdd').hidden = true; if($('vCompP') && !$('vCompP').hidden) drawComp();
   const norm = a => JSON.stringify(a.slice().sort((p, q) => p.id < q.id ? -1 : 1));
-  $('vReset').hidden = !n && norm(vNow()) === norm(VDEF);
+  $('vReset').hidden = true;
 }
-function vRedraw(){ clearTimeout(vRedraw.t); vRedraw.t = setTimeout(() => { if(built.vue){ drawML(); drawRisk() } }, 120) }
+function vRedraw(){ clearTimeout(vRedraw.t); vRedraw.t = setTimeout(() => { if(built.vue){ drawML(); drawRisk(); drawHomeChart() } }, 120) }
 function vToast(msg, noUndo){
   let T = $('vToast'); if(!T){ T = document.createElement('div'); T.id = 'vToast'; document.body.append(T) }
   T.innerHTML = `<span>${esc(msg)}</span>${!noUndo && VHIST.length ? '<button type="button" id="vUndo">Annuler</button>' : ''}`;
@@ -3271,7 +3310,7 @@ function vToast(msg, noUndo){
 function vApply(L, H){
   GS.batchUpdate();
   // retire les blocs cachés, remet les autres
-  Object.entries(VEL).forEach(([id, el]) => { const inGrid = !!el.gridstackNode && el.parentElement === $('vGrid'); if(H.includes(id) && inGrid) GS.removeWidget(el, true) });
+  Object.entries(VEL).forEach(([id, el]) => { const inGrid = !!el.gridstackNode && el.parentElement === $('vGrid'); if(H.includes(id) && inGrid){ GS.removeWidget(el, false); vPark(el) } });
   L.forEach(n => { const el = VEL[n.id]; if(!el) return; if(!(el.gridstackNode && el.parentElement === $('vGrid'))){ $('vGrid').append(el); GS.makeWidget(el, { id:n.id, x:n.x, y:n.y, w:n.w, h:n.h }) } else GS.update(el, { x:n.x, y:n.y, w:n.w, h:n.h }) });
   GS.batchUpdate(false);
   VHID = H.slice(); vSave(); vRedraw();
@@ -3291,11 +3330,11 @@ function initGrid(){
     VEL[id] = item;
   });
   G.classList.add('grid-stack');
-  let saved = store.get('vlayout3', null); if(!Array.isArray(saved) || !saved.length) saved = VDEF;
+  let saved = store.get('vlayout4', null); if(!Array.isArray(saved) || !saved.length) saved = VDEF;
   const L = [...saved.filter(n => VEL[n.id] && !VHID.includes(n.id)), ...VDEF.filter(d => !saved.some(n => n.id === d.id) && !VHID.includes(d.id))];
   L.forEach(n => { const el = VEL[n.id]; ['x','y','w','h'].forEach(k => el.setAttribute('gs-' + k, n[k])) });
-  VHID.forEach(id => VEL[id]?.remove());
-  GS = GridStack.init({ column: 12, cellHeight: 140, margin: 6, animate: true, float: false, handle: '.card>h3', draggable: { cancel: 'button,a,input,select,.seg,.info' },
+  VHID.forEach(id => vPark(VEL[id]));
+  GS = GridStack.init({ column: 12, cellHeight: 70, margin: 6, animate: true, float: false, handle: '.card>h3', draggable: { cancel: 'button,a,input,select,.seg,.info,.hcsel' },
     resizable: { handles: 'se' }, columnOpts: { breakpoints: [{ w: 1000, c: 1 }] }, alwaysShowResizeHandle: false }, G);
   let before = null, kind = '';
   GS.on('dragstart', () => { before = vSnap(); kind = 'move' });
@@ -3305,21 +3344,42 @@ function initGrid(){
   G.addEventListener('click', e => {
     const x = e.target.closest('.vx'); if(!x) return;
     const item = x.closest('.grid-stack-item'), id = item.dataset.vid, b = vSnap();
-    GS.removeWidget(item, true); VHID = [...new Set([...VHID, id])]; vPush(b, `« ${VNAMES[id]} » retiré`); vRedraw();
+    GS.removeWidget(item, false); vPark(item); VHID = [...new Set([...VHID, id])]; vPush(b, `« ${VNAMES[id]} » retiré`); vRedraw();
   });
   vSave();
   return true;
 }
 addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && location.hash === '#vue' && !e.target.matches('input,textarea,select') && VHIST.length){ e.preventDefault(); vUndo() } });
-$('vReset').addEventListener('click', () => { const b = vSnap(); vApply(VDEF, []); vPush(b, 'Disposition d\'origine remise') });
+$('vReset').addEventListener('click', () => { const b = vSnap(); vApply(VDEF.filter(d => !VDEFHID.includes(d.id)), VDEFHID.slice()); vPush(b, 'Disposition d\'origine remise') });
 $('vAdd').addEventListener('click', e => { e.stopPropagation(); const P = $('vAddPop'); P.innerHTML = VHID.map(id => `<button type="button" data-id="${id}">+ ${esc(VNAMES[id])}</button>`).join(''); const r = $('vAdd').getBoundingClientRect(); P.style.top = (r.bottom + 6) + 'px'; P.style.right = (innerWidth - r.right) + 'px'; P.hidden = !P.hidden });
 $('vAddPop').addEventListener('click', e => { const bt = e.target.closest('[data-id]'); if(!bt) return; const id = bt.dataset.id, b = vSnap(); $('vAddPop').hidden = true;
   const d = VDEF.find(x => x.id === id); $('vGrid').append(VEL[id]); GS.makeWidget(VEL[id], { id, w: d.w, h: d.h, autoPosition: true }); VHID = VHID.filter(x => x !== id); vPush(b, `« ${VNAMES[id]} » remis`); vRedraw() });
 document.addEventListener('click', e => { if(!e.target.closest?.('#vAddPop,#vAdd')) $('vAddPop').hidden = true });
+
+// ---------- « Composer mon interface » : catalogue de tous les blocs ----------
+function vToggle(id){
+  const b = vSnap();
+  if(VHID.includes(id)){ const d = VDEF.find(x => x.id === id); $('vGrid').append(VEL[id]); GS.makeWidget(VEL[id], { id, w: d.w, h: d.h, autoPosition: true }); VHID = VHID.filter(x => x !== id); vPush(b, `« ${VNAMES[id]} » ajouté`); setTimeout(() => VEL[id].scrollIntoView({ behavior: 'smooth', block: 'center' }), 150) }
+  else { GS.removeWidget(VEL[id], false); vPark(VEL[id]); VHID = [...new Set([...VHID, id])]; vPush(b, `« ${VNAMES[id]} » retiré`) }
+  vRedraw(); drawHome(); drawComp();
+}
+function drawComp(){
+  const P = $('vCompP'); if(!P) return;
+  P.innerHTML = `<div class="vch"><div><b>Compose ton interface</b><span>Clique sur un bloc pour l'ajouter ou le retirer. Ensuite, attrape-le par son titre pour le déplacer et tire son coin pour l'agrandir.</span></div><button type="button" class="vcx" aria-label="Fermer">×</button></div>
+    <div class="vcg">${Object.keys(VNAMES).map(id => { const on = !VHID.includes(id); return `<button type="button" class="vci${on ? ' on' : ''}" data-tg="${id}"><i>${VICO[id]}</i><b>${esc(VNAMES[id])}</b><span>${esc(VDESC[id])}</span><em>${on ? '✓ Affiché' : '+ Ajouter'}</em></button>` }).join('')}</div>
+    <div class="vcf"><button type="button" class="vcr">↺ Revenir à la disposition de départ</button></div>`;
+}
+$('vComp').addEventListener('click', e => { e.stopPropagation(); const P = $('vCompP'); P.hidden = !P.hidden; if(!P.hidden) drawComp() });
+document.addEventListener('click', e => {
+  const P = $('vCompP'); if(!P || P.hidden) return;
+  const t = e.target.closest('[data-tg]'); if(t){ vToggle(t.dataset.tg); return }
+  if(e.target.closest('.vcr')){ const b = vSnap(); vApply(VDEF.filter(d => !VDEFHID.includes(d.id)), VDEFHID.slice()); vPush(b, 'Disposition de départ remise'); drawHome(); drawComp(); return }
+  if(e.target.closest('.vcx') || !e.target.closest('#vCompP,#vComp')) P.hidden = true;
+});
 function applyLayout(){ if(!initGrid()) setTimeout(applyLayout, 300) }
 applyLayout();
 
-function drawVue(){ applyLayout(); drawVHero(); drawVYields(); drawToday(); drawSquawk(); drawVBias(); drawVCot(); drawVCb(); drawML(); drawRisk() }
+function drawVue(){ applyLayout(); [drawVHero, drawVYields, drawToday, drawSquawk, drawVBias, drawVCot, drawVCb, drawML, drawRisk].forEach(f => { try{ f() }catch(e){ console.warn(e) } }) }
 
 // ---------- COT ----------
 function drawCot(){
