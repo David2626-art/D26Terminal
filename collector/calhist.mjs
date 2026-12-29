@@ -2,7 +2,7 @@
 import { readJSON, writeJSON, sleep } from './util.mjs';
 import { fxstreet } from './calendar.mjs';
 
-const MONTHS = 13;
+const MONTHS = 20;
 export async function calhist(log) {
   const prev = await readJSON('calhist.json', { months: {}, events: [] });
   const now = new Date(), months = prev.months || {};

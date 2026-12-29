@@ -105,8 +105,8 @@ export async function macro(log) {
   for (const [code, name, geos] of EU) {
     const ind = {};
     const add = async (k, label, u, ds, params) => { try { ind[k] = { label, u, rows: (await eurostat(ds, params, geos)).rows } } catch (e) { errs.push(`${code} ${k}`) } await sleep(200) };
-    await add('cpi', 'Inflation (IPCH), sur un an', '%', 'prc_hicp_manr', { coicop: 'CP00', unit: 'RCH_A' });
-    await add('core', 'Inflation hors énergie et alimentation, sur un an', '%', 'prc_hicp_manr', { coicop: 'TOT_X_NRG_FOOD', unit: 'RCH_A' });
+    await add('cpi', 'Inflation (IPCH), sur un an', '%', 'prc_hicp_minr', { coicop18: 'TOTAL', unit: 'RCH_A' });
+    await add('core', 'Inflation hors énergie et alimentation, sur un an', '%', 'prc_hicp_minr', { coicop18: 'TOT_X_NRG_FOOD', unit: 'RCH_A' });
     await add('unemp', 'Taux de chômage', '%', 'une_rt_m', { s_adj: 'SA', age: 'TOTAL', sex: 'T', unit: 'PC_ACT' });
     await add('gdp', 'Croissance du PIB, sur un trimestre', '%', 'namq_10_gdp', { unit: 'CLV_PCH_PRE', s_adj: 'SCA', na_item: 'B1GQ' });
     if (Object.keys(ind).length) C[code] = { name, src: 'Eurostat', ind: { ...(C[code]?.ind || {}), ...ind } };

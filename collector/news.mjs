@@ -37,8 +37,8 @@ export const FEEDS = [
   ['Résultats (Google Actualités)', 'https://news.google.com/rss/search?q=r%C3%A9sultats+chiffre+d%27affaires+b%C3%A9n%C3%A9fice+when:2d&hl=fr&gl=FR&ceid=FR:fr', 'resultats', 'fr'],
   ['Earnings (Google News)', 'https://news.google.com/rss/search?q=earnings+quarterly+results+when:2d&hl=en-US&gl=US&ceid=US:en', 'resultats', 'en'],
   ['MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories', 'marches', 'en'],
-  ['Yahoo Finance', 'https://finance.yahoo.com/news/rssindex', 'marches', 'en'],
-  ['FXStreet', 'https://www.fxstreet.com/rss/news', 'forex', 'en'],
+  ['Yahoo Finance', 'https://finance.yahoo.com/news/rssindex|https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,EURUSD%3DX,GC%3DF,CL%3DF&region=US&lang=en-US|https://finance.yahoo.com/rss/topstories', 'marches', 'en'],
+  ['FXStreet', 'https://www.fxstreet.com/rss/news|https://www.fxstreet.com/rss|https://www.fxstreet.com/rss/analysis', 'forex', 'en'],
   ['Investing Forex', 'https://www.investing.com/rss/news_1.rss', 'forex', 'en'],
   ['Investing Économie', 'https://www.investing.com/rss/news_14.rss', 'eco', 'en'],
   ['Investing Matières premières', 'https://www.investing.com/rss/news_11.rss', 'matieres', 'en'],
@@ -65,7 +65,9 @@ export async function news(log) {
   let added = 0; const errs = []; const perFeed = {};
   for (const [src, url, cat, lang] of FEEDS) {
     try {
-      const items = parseFeed(await get(url, { timeout: 15000 }));
+      let items = null, last = null;
+      for (const u of url.split('|')) { try { items = parseFeed(await get(u, { timeout: 15000, headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', Accept: 'application/rss+xml, application/xml, text/xml, */*' } })); if (items.length) break } catch (e) { last = e } }
+      if (!items?.length) throw last || new Error('flux vide');
       perFeed[src] = items.length;
       for (const it of items.slice(0, 40)) {
         const id = hash(cleanLink(it.link)); const nt = norm(it.title);
@@ -81,7 +83,7 @@ export async function news(log) {
   items.forEach(i => { if (i.cat === 'authers' || /news\.google\./.test(i.link || '')) i.title = i.title.replace(/\s+-\s+[^-]+$/, '') });
   const todo = items.filter(i => i.lang === 'en' && !i.fr).slice(0, 400);
   if (todo.length) { const tr = await translate(todo); todo.forEach(i => { const f = tr.get(i.id); if (f) i.fr = f.slice(0, 260); }); log(`traduction : ${tr.size}/${todo.length} titres`); }
-  await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
+  await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u.split('|')[0]).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
   log(`actualités : +${added} nouvelles, ${items.length} en stock, flux en erreur : ${errs.join(', ') || 'aucun'}`);
   if (errs.length > FEEDS.length / 2) throw new Error(`${errs.length} flux en erreur`);
   return { count: items.length, note: `+${added} nouvelles${errs.length ? ` · ${errs.length} flux en erreur` : ''}` };
