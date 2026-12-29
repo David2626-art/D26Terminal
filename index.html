@@ -1101,6 +1101,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .fdpair{margin-top:12px;padding:13px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.fdpair.gup{border-color:rgba(34,211,143,.35);background:rgba(34,211,143,.05)}.fdpair.gdn{border-color:rgba(255,90,106,.35);background:rgba(255,90,106,.05)}
 .fdpair b{font-size:15px;color:var(--ink)}.fdpair em{font:600 11px Inter;font-style:normal;letter-spacing:.05em;border:1px solid;border-radius:5px;padding:2px 8px}.fdpair small{font-size:12px;color:var(--dim)}.fdpair button{background:none;border:0;color:var(--acc);font:600 12.5px Inter;cursor:pointer}.fdpair button:hover{text-decoration:underline}
 .fdb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}@media(max-width:1200px){.fdb{grid-template-columns:1fr}}
+.fdleg{display:flex;gap:16px;font-size:11px;color:var(--dim);margin-top:6px}.fdleg i{display:inline-block;width:9px;height:9px;border-radius:2px;opacity:.5;margin-right:5px;vertical-align:-1px}
 .fdempty{padding:34px 10px;text-align:center;color:var(--mute);font-size:13px;line-height:1.8}
 .fdhow{margin-top:12px;font-size:12px;color:var(--dim);line-height:1.6}.fdhow b{color:var(--mute)}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
@@ -3093,6 +3094,45 @@ const HEXP = {
 const hCol = b => b === 'b' ? 'var(--up)' : b === 's' ? 'var(--dn)' : 'var(--acc)';
 const hCode = c => `<span class="fdcode" style="border-color:${FDCOL[c] || 'var(--acc)'}">${c}</span>`;
 const hCnt = r => { const v = HK.map(([k]) => r.parts[k]?.s).filter(x => x != null); return [v.filter(x => x > 0).length, v.filter(x => x === 0).length, v.filter(x => x < 0).length] };
+
+// ---------- évolution de la note : recalculée jour par jour à partir de l'archive du calendrier (12 mois) ----------
+let CALH = null, CALHP = null, HHIST = null;
+function loadCalh(){ if(!CALHP) CALHP = fetch(RAW + 'calhist.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+  if(!j?.events?.length) return null; const G = {}; j.events.forEach(e => { const x = { t: Date.parse(e[0]), n: e[2], a: e[3], fc: e[4], pv: e[5], up: e[6] || 1 }; (G[e[1]] = G[e[1]] || []).push(x) }); Object.values(G).forEach(a => a.sort((p, q) => p.t - q.t)); CALH = G; HHIST = null; return G }).catch(() => null); return CALHP }
+const HRE = {
+  cb: /Interest Rate Decision|Main Refinancing Operations Rate/i, cbNo: /PBoC|Projections/i,
+  inf: /(Consumer Price Index|\bCPI\b|HICP|Harmonized Index of Consumer Prices)[^(]*\(YoY\)/i, infNo: /Core|\bex\b|Tokyo|Trimmed|Median|Common|Mean|Baden|Bavaria|Brandenburg|Hesse|Rhine|Saxony|PPI|Services|Goods/i,
+  pmiC: /Composite PMI/i, pmi: /Services PMI|ISM Services|Manufacturing PMI|ISM Manufacturing|Business NZ PMI|Jibun Bank/i, gdp: /Gross Domestic Product|\bGDP\b[^/]*\(QoQ\)/i, gdpNo: /Ratio|Deficit|Estimate|Annualized|Deflator|Price|Capital|Consumption/i,
+  un: /Unemployment Rate/i, unNo: /\(MoM\)|\(QoQ\)|Change|Claimant|\(3M\)/i
+};
+function heatAt(cur, cc, target, T){
+  const A = CALH[cc] || []; let hi = A.length; { let lo = 0; while(lo < hi){ const m = (lo + hi) >> 1; if(A[m].t <= T) lo = m + 1; else hi = m } }
+  const E = A.slice(0, hi), last = (re, no, days = 400) => { for(let i = E.length - 1; i >= 0; i--){ const e = E[i]; if(T - e.t > days * 864e5) break; if(re.test(e.n) && !(no && no.test(e.n)) && e.a != null) return e } return null };
+  const P = [];
+  let ch = null; for(let i = E.length - 1; i >= 0; i--){ const e = E[i]; if(T - e.t > 270 * 864e5) break; if(HRE.cb.test(e.n) && !HRE.cbNo.test(e.n) && e.a != null && e.pv != null && e.a !== e.pv){ ch = e; break } }
+  if(E.some(e => HRE.cb.test(e.n) && !HRE.cbNo.test(e.n))) P.push(ch ? Math.sign(ch.a - ch.pv) : 0);
+  const mk = cc === 'EZ' ? 'EA' : cc, M = DB.macro?.countries?.[mk]?.ind, avail = d => Date.parse(d + '-01') + 45 * 864e5 <= T;
+  const mc = M?.cpi?.rows?.filter(x => Number.isFinite(x[1]) && avail(x[0]));
+  const iv = mc?.length ? mc.at(-1)[1] : last(HRE.inf, HRE.infNo)?.a;
+  if(iv != null) P.push(iv > target + .5 ? 1 : iv < target - .5 ? -1 : 0);
+  const pm = last(HRE.pmiC, null, 75) || last(HRE.pmi, null, 75), gd = last(HRE.gdp, HRE.gdpNo, 200);
+  if(pm) P.push(pm.a > 51 ? 1 : pm.a < 49 ? -1 : 0); else if(gd) P.push(gd.a > .3 ? 1 : gd.a < 0 ? -1 : 0);
+  const mu = M?.unemp?.rows?.filter(x => Number.isFinite(x[1]) && avail(x[0]));
+  let ud = null; if(mu?.length > 1) ud = mu.at(-1)[1] - mu.at(-2)[1]; else { const u = last(HRE.un, HRE.unNo, 200); if(u && u.pv != null) ud = u.a - u.pv }
+  if(ud != null) P.push(ud < -.05 ? 1 : ud > .05 ? -1 : 0);
+  const sv = []; for(let i = E.length - 1; i >= 0; i--){ const e = E[i]; if(T - e.t > 45 * 864e5) break; if(e.fc == null) continue; const sc = Math.max(Math.abs(e.fc) * .05, .1); sv.push(Math.max(-1, Math.min(1, (e.a - e.fc) * e.up / sc))) }
+  if(sv.length){ const m = sv.reduce((a, b) => a + b, 0) / sv.length; P.push(m > .15 ? 1 : m < -.15 ? -1 : 0) }
+  const ci = (DB.cot?.items || []).find(x => x.code === COTC[cur]);
+  if(ci?.hist){ const h = ci.hist.filter(x => Date.parse(x[0]) + 3 * 864e5 <= T).slice(-52); if(h.length >= 8){ const v = h.map(x => x[1]), mn = Math.min(...v), mx = Math.max(...v), rg = mx > mn ? (v.at(-1) - mn) / (mx - mn) * 100 : 50; P.push(rg > 70 ? 1 : rg < 30 ? -1 : 0) } }
+  return P.length ? Math.round(P.reduce((a, x) => a + (x > 0 ? 1 : x < 0 ? 0 : .5), 0) / P.length * 100) : null;
+}
+function heatHistory(){
+  if(HHIST || !CALH) return HHIST;
+  const t0 = Math.min(...Object.values(CALH).map(a => a[0]?.t || Infinity)) + 60 * 864e5, day = 864e5, today = new Date(new Date().toISOString().slice(0, 10)).getTime();
+  const out = {}; HCUR.forEach(([cur]) => out[cur] = []);
+  for(let T = today - Math.floor((today - t0) / day / 2) * 2 * day; T < today; T += 2 * day){ const d = new Date(T).toISOString().slice(0, 10); HCUR.forEach(([cur, cc, , tg]) => { const v = heatAt(cur, cc, tg, T + day - 1); if(v != null) out[cur].push([d, v]) }) }
+  return HHIST = out;
+}
 function heatSnap(){
   const H = store.get('heatHist', {}), d = new Date().toISOString().slice(0, 10);
   H[d] = Object.fromEntries(HEAT.map(r => [r.cur, r.s100]));
@@ -3127,11 +3167,24 @@ function drawHeat(){
   $('hPair').className = 'fdpair' + (bp && Math.abs(bp.d) >= 10 ? (bp.d > 0 ? ' gup' : ' gdn') : '');
   const pubs = (DB.calendar?.events || []).filter(e => e.cc === r.cc && e.t && new Date(e.t) < Date.now() && !/CFTC|Adjudication|Auction/i.test(e.name + ' ' + (e.nameFr || '')) && e.rows?.some(x => x.actual != null)).sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 6);
   $('hPubs').innerHTML = pubs.map(e => { const x = e.rows.find(x => x.actual != null), d = x.fc != null ? (x.actual - x.fc) * x.up : null; return `<div class="pub"><span>${esc(e.nameFr || e.name)}<br><small>${dateFr(e.t)}</small></span><b><span class="${d == null ? '' : d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${fmtN(x.actual, x.u)}</span><br><small>prév. ${fmtN(x.fc, x.u)}</small></b></div>` }).join('') || '<span class="load">Pas encore de chiffre collecté.</span>';
-  const pts = Object.keys(H).sort().map(d => [d, H[d][r.cur]]).filter(x => x[1] != null);
-  $('hHistS').textContent = pts.length > 1 ? `depuis le ${dateFr(pts[0][0])}` : '';
-  if(pts.length < 2){ $('hHist').innerHTML = `<div class="fdempty">La courbe se remplit jour après jour à partir d'aujourd'hui.<br>Note du jour : <b style="color:${c}">${r.s100}/100</b></div>`; }
-  else { const W = 520, Hh = 130, X = i => i / (pts.length - 1) * W, Y = v => 6 + (1 - v / 100) * (Hh - 12), path = pts.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ');
-    $('hHist').innerHTML = `<svg viewBox="0 0 ${W} ${Hh + 16}" style="width:100%;display:block"><line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" style="stroke:rgba(var(--wRGB),.18)" stroke-dasharray="4 4"/><text x="4" y="${Y(50) - 5}" font-size="10" style="fill:var(--dim)">50 = neutre</text><path d="${path} L${W} ${Y(0)} L0 ${Y(0)}Z" style="fill:${c};opacity:.08"/><path d="${path}" fill="none" style="stroke:${c}" stroke-width="2"/><text x="0" y="${Hh + 14}" font-size="10" style="fill:var(--dim)">${dateFr(pts[0][0])}</text><text x="${W}" y="${Hh + 14}" font-size="10" text-anchor="end" style="fill:var(--dim)">${dateFr(pts.at(-1)[0])}</text></svg>` }
+  drawHeatHist(r, c, H);
+}
+function drawHeatHist(r, c, H){
+  const HH = heatHistory();
+  if(!HH){ $('hHist').innerHTML = '<div class="fdempty">Chargement de l\'historique…</div>'; loadCalh().then(g => { if(g) drawHeatHist(r, c, H); else { const pts = Object.keys(H).sort().map(d => [d, H[d][r.cur]]).filter(x => x[1] != null); heatChart(r, c, pts) } }); return }
+  const pts = (HH[r.cur] || []).slice(); pts.push([new Date().toISOString().slice(0, 10), r.s100]);
+  heatChart(r, c, pts);
+}
+function heatChart(r, c, pts){
+  $('hHistS').textContent = pts.length > 1 ? `depuis ${dateFr(pts[0][0], { month: 'long', year: 'numeric' })}` : '';
+  if(pts.length < 2){ $('hHist').innerHTML = `<div class="fdempty">Pas encore d'historique.<br>Note du jour : <b style="color:${c}">${r.s100}/100</b></div>`; return }
+  const W = Math.max(320, ($('hHist').clientWidth || 560) - 4), Hh = 230, PL = 26, X = i => PL + i / (pts.length - 1) * (W - PL), Y = v => 6 + (1 - v / 100) * (Hh - 12);
+  const path = pts.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ');
+  let g = [0, 40, 50, 60, 100].map(v => `<line x1="${PL}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:rgba(var(--wRGB),${v === 50 ? .22 : .06})"${v === 50 ? ' stroke-dasharray="4 4"' : ''}/><text x="${PL - 5}" y="${Y(v) + 3}" font-size="9.5" text-anchor="end" style="fill:var(--dim)">${v}</text>`).join('');
+  g += `<rect x="${PL}" y="${Y(100)}" width="${W - PL}" height="${Y(60) - Y(100)}" style="fill:var(--up);opacity:.04"/><rect x="${PL}" y="${Y(40)}" width="${W - PL}" height="${Y(0) - Y(40)}" style="fill:var(--dn);opacity:.04"/>`;
+  let pm = ''; pts.forEach((q, i) => { const m = q[0].slice(0, 7); if(m !== pm && i){ g += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(100)}" y2="${Y(0)}" style="stroke:rgba(var(--wRGB),.04)"/><text x="${X(i) + 3}" y="${Hh + 13}" font-size="9.5" style="fill:var(--dim)">${dateFr(q[0], { month: 'short' }).replace('.', '')}</text>` } pm = m });
+  g += `<path d="${path}" fill="none" style="stroke:${c}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${X(pts.length - 1)}" cy="${Y(r.s100)}" r="3.5" style="fill:${c}"/>`;
+  $('hHist').innerHTML = `<svg viewBox="0 0 ${W} ${Hh + 18}" style="width:100%;display:block">${g}</svg><div class="fdleg"><span><i style="background:var(--up)"></i>zone haussière (60 et plus)</span><span><i style="background:var(--dn)"></i>zone baissière (40 et moins)</span></div>`;
 }
 $('hList').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if(c){ heatSel = c.dataset.c; drawHeat() } });
 $('hPair').addEventListener('click', e => { const b = e.target.closest('[data-pro]'); if(!b) return; PROS = b.dataset.pro; store.set('proPair', PROS); location.hash = 'pro'; if(built.pro) try{ drawPro() }catch(x){} });
