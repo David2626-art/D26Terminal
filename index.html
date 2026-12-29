@@ -919,7 +919,8 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 
 #p-vue .vhero,#p-vue #vKpi{display:none!important}
 #p-vue .gold{color:var(--acc)}#p-vue .dim{color:var(--dim)}
-.vph2{position:fixed;right:26px;bottom:24px;z-index:60;margin:0;justify-content:flex-end}.vph2 .vcomp{background:var(--acc)!important;color:#111!important;border-color:var(--acc)!important;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.55);padding:11px 18px;border-radius:999px}.vph2>div:first-child{display:none}
+.vph2{position:fixed;right:26px;bottom:24px;z-index:60;margin:0;justify-content:flex-end}.vph2 .vsavebt{background:var(--panel2)!important;border-color:rgba(var(--accRGB),.5)!important;color:var(--txt)!important;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.55)}.vph2 .vsavebt.ok{border-color:var(--up)!important;color:var(--up)!important}.vcf{display:flex!important;gap:10px;flex-wrap:wrap;justify-content:flex-end}.vcm{background:rgba(var(--accRGB),.12);border:1px solid rgba(var(--accRGB),.5);color:var(--acc);border-radius:8px;padding:7px 12px;font:600 12px Inter;cursor:pointer}
+.vph2 .vcomp{background:var(--acc)!important;color:#111!important;border-color:var(--acc)!important;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.55);padding:11px 18px;border-radius:999px}.vph2>div:first-child{display:none}
 .vcomp{background:linear-gradient(135deg,rgba(var(--accRGB),.25),rgba(var(--accRGB),.08))!important;border-color:rgba(var(--accRGB),.6)!important;color:var(--acc)!important;font-weight:700!important}
 .vcomp-p{position:fixed;right:24px;top:80px;z-index:700;width:min(760px,calc(100vw - 48px));max-height:calc(100vh - 110px);overflow:auto;background:rgba(var(--bgRGB),.97);backdrop-filter:blur(14px);border:1px solid rgba(var(--accRGB),.4);border-radius:18px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:tipPop .22s cubic-bezier(.2,.9,.3,1.2)}
 .vch{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}.vch b{display:block;font-size:17px;margin-bottom:3px}.vch span{font-size:12.5px;color:var(--dim)}
@@ -1000,7 +1001,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 </style>
 <section class="page" id="p-vue">
   <div id="vOld">
-  <div class="ph vph2"><div></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn vcomp" id="vComp">＋ Composer mon interface</button><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
+  <div class="ph vph2"><div></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn vsavebt" id="vSaveBt">💾 Enregistrer</button><button type="button" class="vbtn vcomp" id="vComp">＋ Composer mon interface</button><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
   <div class="vhero"><div class="vhl"><div class="vlive"><i></i>En direct · résumé du marché · <span id="vhT"></span></div><h2 id="vhTitle">Résumé du marché</h2><p id="vhTxt"></p></div>
 </div>
   <div class="vkpi" id="vKpi"></div>
@@ -3372,15 +3373,17 @@ function drawComp(){
   const P = $('vCompP'); if(!P) return;
   P.innerHTML = `<div class="vch"><div><b>Compose ton interface</b><span>Clique sur un bloc pour l'ajouter ou le retirer. Ensuite, attrape-le par son titre pour le déplacer et tire son coin pour l'agrandir.</span></div><button type="button" class="vcx" aria-label="Fermer">×</button></div>
     <div class="vcg">${Object.keys(VNAMES).map(id => { const on = !VHID.includes(id); return `<button type="button" class="vci${on ? ' on' : ''}" data-tg="${id}"><i>${VICO[id]}</i><b>${esc(VNAMES[id])}</b><span>${esc(VDESC[id])}</span><em>${on ? '✓ Affiché' : '+ Ajouter'}</em></button>` }).join('')}</div>
-    <div class="vcf"><button type="button" class="vcr">↺ Revenir à la disposition de départ</button></div>`;
+    <div class="vcf">${store.get('vmine', null) ? '<button type="button" class="vcm">↩ Revenir à ma disposition enregistrée</button>' : ''}<button type="button" class="vcr">↺ Revenir à la disposition de départ</button></div>`;
 }
 $('vComp').addEventListener('click', e => { e.stopPropagation(); const P = $('vCompP'); P.hidden = !P.hidden; if(!P.hidden) drawComp() });
 document.addEventListener('click', e => {
   const P = $('vCompP'); if(!P || P.hidden) return;
   const t = e.target.closest('[data-tg]'); if(t){ vToggle(t.dataset.tg); return }
+  if(e.target.closest('.vcm')){ const m = store.get('vmine', null); if(m){ const b = vSnap(); vApply(m.L.filter(n => VEL[n.id]), m.H); vPush(b, 'Ta disposition enregistrée est remise'); drawHome(); drawComp() } return }
   if(e.target.closest('.vcr')){ const b = vSnap(); vApply(VDEF.filter(d => !VDEFHID.includes(d.id)), VDEFHID.slice()); vPush(b, 'Disposition de départ remise'); drawHome(); drawComp(); return }
   if(e.target.closest('.vcx') || !e.target.closest('#vCompP,#vComp')) P.hidden = true;
 });
+$('vSaveBt').addEventListener('click', () => { store.set('vmine', vSnap()); vSave(); vToast('✓ Ta disposition est enregistrée', true); const b = $('vSaveBt'); b.textContent = '✓ Enregistré'; b.classList.add('ok'); clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = '💾 Enregistrer'; b.classList.remove('ok') }, 2200) });
 function applyLayout(){ if(!initGrid()) setTimeout(applyLayout, 300) }
 applyLayout();
 
