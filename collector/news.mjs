@@ -38,7 +38,7 @@ export const FEEDS = [
   ['Earnings (Google News)', 'https://news.google.com/rss/search?q=earnings+quarterly+results+when:2d&hl=en-US&gl=US&ceid=US:en', 'resultats', 'en'],
   ['MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories', 'marches', 'en'],
   ['Yahoo Finance', 'https://finance.yahoo.com/news/rssindex|https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,EURUSD%3DX,GC%3DF,CL%3DF&region=US&lang=en-US|https://finance.yahoo.com/rss/topstories', 'marches', 'en'],
-  ['FXStreet', 'https://www.fxstreet.com/rss/news|https://www.fxstreet.com/rss|https://www.fxstreet.com/rss/analysis', 'forex', 'en'],
+  ['ForexLive', 'https://investinglive.com/feed/news|https://www.forexlive.com/feed/news|https://investinglive.com/feed', 'forex', 'en'],
   ['Investing Forex', 'https://www.investing.com/rss/news_1.rss', 'forex', 'en'],
   ['Investing Économie', 'https://www.investing.com/rss/news_14.rss', 'eco', 'en'],
   ['Investing Matières premières', 'https://www.investing.com/rss/news_11.rss', 'matieres', 'en'],

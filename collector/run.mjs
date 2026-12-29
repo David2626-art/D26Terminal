@@ -16,11 +16,11 @@ import { calhist } from './calhist.mjs';
 // every : minutes entre deux collectes ; publication : rythme de publication de la donnée à la source
 export const JOBS = [
   { id: 'news', label: 'Actualités économiques, marchés et géopolitique', cat: 'Actualités', every: 15, fn: news, official: false,
-    sources: 'Le Monde, France 24, BFM, CNBC, MarketWatch, Yahoo Finance, FXStreet, Investing, BBC, Al Jazeera, Fed, BCE, BoE (flux RSS)', publication: 'En continu' },
+    sources: 'Le Monde, France 24, BFM, CNBC, MarketWatch, Yahoo Finance, ForexLive, Investing, BBC, Al Jazeera, Fed, BCE, BoE (flux RSS)', publication: 'En continu' },
   { id: 'quotes', label: 'Indices, matières premières, devises, taux US', cat: 'Marchés', every: 15, fn: quotes, official: false,
     sources: 'Yahoo Finance (cotations différées d\'environ 15 min)', publication: 'En continu pendant les séances' },
   { id: 'calendar', label: 'Calendrier économique mondial (prévisions, fourchettes, résultats)', cat: 'Calendrier', every: 30, fn: calendar, official: false,
-    sources: 'Econoday (consensus des économistes) — résultats publiés par les instituts officiels', publication: 'À chaque publication' },
+    sources: 'FXStreet (annonces, prévisions, résultats) + Econoday (prévision la plus basse et la plus haute des économistes)', publication: 'À chaque publication' },
   { id: 'kalshi', label: 'Probabilités du marché pour la Fed', cat: 'Banques centrales', every: 60, fn: kalshi, official: false,
     sources: 'Kalshi (marché régulé par la CFTC)', publication: 'En continu' },
   { id: 'polymarket', label: 'Probabilités du marché BCE, BoE, BoJ, BoC', cat: 'Banques centrales', every: 120, fn: polymarket, official: false,
