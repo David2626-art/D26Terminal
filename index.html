@@ -4061,7 +4061,7 @@ $('proNT').addEventListener('click', e => { const b = e.target.closest('[data-k]
 
 function openTV(s){
   let t = TVMAP[s];
-  if(!t && /^[A-Z]{6}=X$/.test(s)) t = 'FX:' + s.slice(0, 6);
+  if(!t && /^[A-Z]{6}=X$/.test(s)) t = 'OANDA:' + s.slice(0, 6);
   if(!t && /^(CB|BINANCE):/.test(s)) t = 'BINANCE:' + s.split(':')[1].replace(/USDT?$/, '') + 'USDT';
   if(!t) t = s.replace(/\.PA$/, '').replace(/-/g, '.');
   window.open('https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(t), '_blank', 'noopener');
