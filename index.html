@@ -865,6 +865,7 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .mltxt{max-width:none}
 .mlhr{border:0;border-top:1px dashed var(--line2);margin:20px 0}
 .calscroll{max-height:calc(100vh - 250px);overflow:auto}
+.cal2 tr.cnow td{padding:0!important;border:0!important;height:0;position:relative}.cal2 tr.cnow td span{display:block;margin:2px 0;padding:5px 12px;font:700 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);background:linear-gradient(90deg,rgba(var(--accRGB),.18),transparent 70%);border-top:2px solid var(--acc)}
 .calscroll .cal2 thead th{position:sticky;top:0;z-index:3;background:var(--panel2);box-shadow:0 1px 0 var(--line)}
 .clo{color:var(--dn);font-weight:600}.chi{color:var(--up);font-weight:600}
 .ccur{display:inline-block;font:700 10.5px "JetBrains Mono",monospace;padding:3px 7px;border-radius:6px;color:#000;background:#94a3b8}
@@ -1314,6 +1315,7 @@ function route(){
   document.querySelectorAll('.nav').forEach(a => a.classList.toggle('on', a.dataset.p === p));
   $('main').scrollTop = 0;
   if(!built[p]){ built[p] = true; BUILD[p]() }
+  if(p === 'macro'){ calAuto = true; if(built.macro) setTimeout(drawCal) }
 }
 addEventListener('hashchange', route);
 addEventListener('keydown', e => {
@@ -1777,7 +1779,7 @@ function scenBlock(e){
 let calWeek = 'now', calImp = 0, CALST = store.get('calStars', [3, 2]), CALSRC = store.get('calSrc', 'inv'), CALINV = 'week';
 const INVC = { USD:[5], EUR:[72,22,17,10,26], GBP:[4], JPY:[35], CHF:[12], CAD:[6], AUD:[25], NZD:[43], CNY:[37] };
 function weekOf(t){ const d = new Date(t), w = (d.getUTCDay() + 6) % 7; const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - w)); return m.getTime() }
-let calOpen = null;
+let calOpen = null, calAuto = true;
 function drawCal(){
   const now = Date.now(), wNow = weekOf(now);
   $('calW').innerHTML = [['past','Passées'],['now','Cette semaine'],['next','Semaine prochaine']].map(([k,l])=>`<button data-w="${k}" class="${k===calWeek?'on':''}">${l}</button>`).join('');
@@ -1789,10 +1791,11 @@ function drawCal(){
   $('calF').innerHTML = curs.map(c=>`<button data-c="${esc(c)}" class="${c===calCur?'on':''}">${c==='all'?'Toutes devises':esc(c)}</button>`).join('');
   $('calSrc').textContent = DB.calendar ? `${DB.calendar.source || 'Econoday'} · ${ago(DB.calendar.updated)}` : '';
   let L = list.filter(e => calCur === 'all' || e.cur === calCur); if(calWeek === 'past') L = L.slice().reverse();
-  let day0 = '', h = '';
+  let day0 = '', h = '', nx = calWeek === 'now' ? L.find(e => new Date(e.t) >= now - 5 * 6e4) : null;
   L.forEach(e => {
     const d = new Date(e.t), day = d.toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Paris'});
     if(day !== day0){ h += `<tr class="d"><td colspan="8">${day.charAt(0).toUpperCase()+day.slice(1)}</td></tr>`; day0 = day }
+    if(e === nx){ h += `<tr class="cnow" id="calNow"><td colspan="8"><span>Maintenant · ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})} · prochaine annonce ↓</span></td></tr>` }
     const r = e.rows[0], a = r ? (r.actual ?? actuals[r.k]) : null, s = r && a != null && r.fc != null ? (a - r.fc) * r.up : null;
     const res = !r ? (d < now ? '<small>publié</small>' : '') : a != null ? `<b class="cres ${s>0?'gd':s<0?'bd':''}">${fmtN(a, r.u)}</b>` : d < now ? '<span class="w8">…</span>' : '';
     const dot = e.imp >= 3 ? 'var(--dn)' : e.imp === 2 ? 'var(--warn)' : 'var(--dim)', stars = '★'.repeat(e.imp || 1);
@@ -1803,12 +1806,15 @@ function drawCal(){
       h += `<tr class="x"><td colspan="8">${e.what ? `<div style="color:var(--ink)">${esc(e.what)}</div>` : ''}${e.why ? `<div>${esc(e.why)}</div>` : ''}${rows ? `<div style="margin-top:8px;font-size:12.5px">${rows}</div>` : ''}<div style="margin-top:6px"><small>${esc(e.org)}${e.src ? ` · <a href="${esc(e.src)}" target="_blank" rel="noopener" style="color:var(--dim)">source</a>` : ''}</small></div></td></tr>`;
     }
   });
+  const keep = document.querySelector('#evList .calscroll')?.scrollTop;
   $('evList').innerHTML = h ? `<div class="scroll calscroll"><table class="cal2"><thead><tr><th>Heure</th><th>Devise</th><th>Événement</th><th>Résultat</th><th>Prévision</th><th class="hm">Min</th><th class="hm">Max</th><th class="hm">Précédent</th></tr></thead><tbody>${h}</tbody></table></div><div style="padding:10px 14px;font-size:12px;color:var(--dim)"><span style="color:var(--dn)">★★★</span> fort impact · <span style="color:var(--warn)">★★</span> moyen · ★ faible · Min / Max = la prévision la plus basse et la plus haute des économistes · résultat en <span class="up">vert</span> s'il est meilleur que prévu pour la devise, en <span class="dn">rouge</span> s'il est moins bon</div>` : '<div class="load" style="padding:16px">Rien pour ce filtre.</div>';
+  const sc = document.querySelector('#evList .calscroll');
+  if(sc){ const m = $('calNow'); if(calAuto){ if(m){ const d = m.previousElementSibling?.classList.contains('d') ? m.previousElementSibling : m; sc.scrollTop = Math.max(0, d.offsetTop - sc.querySelector('thead').offsetHeight - 6) } else sc.scrollTop = 0; calAuto = false } else if(keep != null) sc.scrollTop = keep }
 }
 
 
 $('evList').addEventListener('click', e => { const r = e.target.closest('tr.r'); if(r){ calOpen = calOpen === r.dataset.id ? null : r.dataset.id; drawCal() } });
-$('calW').addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if(b){ calWeek = b.dataset.w; drawCal() } });
+$('calW').addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if(b){ calWeek = b.dataset.w; calAuto = true; drawCal() } });
 $('calI').addEventListener('change', e => { const c = e.target.closest('input[data-i]'); if(!c) return; const k = +c.dataset.i; CALST = c.checked ? [...new Set([...CALST, k])] : CALST.filter(x => x !== k); store.set('calStars', CALST); drawCal() });
 function calTable(L){
   const now = Date.now(); let day0 = '', h = '';
@@ -1827,7 +1833,7 @@ function calTable(L){
   });
   return h ? `<div class="scroll"><table class="ctab"><thead><tr><th>Heure</th><th>Devise</th><th>Événement</th><th>Imp.</th><th>Résultat</th><th>Prévision</th><th>Précédent</th><th>Surprise</th><th>Min</th><th>Max</th></tr></thead><tbody>${h}</tbody></table></div><div class="legend2" style="margin-top:10px"><span>Heures de Paris · Surprise = résultat − prévision, en vert quand c'est bon pour la devise · « ! » = hors de la moitié de la fourchette des économistes · Passe en vue « Fiches » pour les explications et scénarios</span></div>` : '';
 }
-$('calF').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ calCur = b.dataset.c; drawCal() } });
+$('calF').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ calCur = b.dataset.c; calAuto = true; drawCal() } });
 setInterval(() => { if(built.macro && location.hash === '#macro') drawCal() }, 60000);
 
 function nextEvents(n){
