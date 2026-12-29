@@ -638,6 +638,7 @@ tr.click{cursor:pointer}
 .crtv{font:700 13px "JetBrains Mono",monospace;text-align:right}.crtcol.p .crtv{color:var(--up)}.crtcol.n .crtv{color:var(--dn)}
 .crgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:1100px){.crgrid{grid-template-columns:1fr}}
+.crlab{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
 .crorb{position:sticky;top:0}
 #crOrbit{width:100%;height:auto;display:block;padding:6px}
 .cro{cursor:pointer;animation:crIn .55s cubic-bezier(.2,1.2,.4,1) both}
@@ -1076,7 +1077,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
     <div class="crquick" id="crQuick"></div>
   </div>
   <div class="crgrid">
-    <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Seuls les liens au-dessus de 30 sont affichés : en dessous, c'est trop faible pour être utile. Plus la période est courte, plus c'est réactif, mais moins c'est fiable (2 semaines = seulement 10 séances). Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="0 0 600 600"></svg></div>
+    <div class="card crorb"><h3><span class="t">En un coup d'œil <button type="button" class="info" data-tip="Au centre : l'actif choisi. À droite en vert : ce qui bouge avec lui. À gauche en rouge : ce qui va à l'inverse. Plus une bulle est grosse et proche du centre, plus le lien est fort (de 0 à 100). Seuls les liens au-dessus de 30 sont affichés : en dessous, c'est trop faible pour être utile. Plus la période est courte, plus c'est réactif, mais moins c'est fiable (2 semaines = seulement 10 séances). Clique sur une bulle pour la mettre au centre." aria-label="Explication">?</button></span><span class="seg" id="crPer"></span></h3><svg id="crOrbit" viewBox="-40 0 680 600"></svg></div>
     <div class="crlist"><div class="crbar2"><span class="seg" id="crF"></span><span id="crCount"></span></div><div class="seg crmk" id="crMk"></div><div class="crcards" id="crCards"></div></div>
   </div>
 </section>
@@ -4026,16 +4027,23 @@ function crOrbit(C){
   let g = `<defs><radialGradient id="crGlow"><stop offset="0" stop-color="${SKIN.a}" stop-opacity=".35"/><stop offset="1" stop-color="${SKIN.a}" stop-opacity="0"/></radialGradient></defs>`;
   [110, 190, 270].forEach((r, i) => g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(var(--wRGB),.06)" stroke-dasharray="${i === 2 ? '3 6' : '0'}"/>`);
   g += `<text x="${cx + 280}" y="40" text-anchor="end" fill="var(--up)" font-size="13" font-weight="700">Bougent avec ↗</text><text x="${cx - 280}" y="40" fill="var(--dn)" font-size="13" font-weight="700">↘ Bougent à l'inverse</text>`;
-  const place = (L, side) => L.map((r, i) => {
-    const a = (-70 + (L.length === 1 ? 70 : i * 140 / (L.length - 1))) * Math.PI / 180, rad = 112 + (1 - Math.abs(r.v)) * 140 + (i % 2) * 22;
-    const x = cx + side * Math.cos(a) * rad, y = cy + Math.sin(a) * rad, sz = 9 + Math.abs(r.v) * 22, col = r.v > 0 ? 'var(--up)' : 'var(--dn)';
+  const P = [];
+  [[pos, 1], [neg, -1]].forEach(([L, side]) => L.forEach((r, i) => {
+    const a = (-70 + (L.length === 1 ? 70 : i * 140 / (L.length - 1))) * Math.PI / 180, sz = 9 + Math.abs(r.v) * 22;
+    let rad = 112 + (1 - Math.abs(r.v)) * 140 + (i % 2) * 22, x, y, k = 0;
+    const lw = Math.min(r.name.length, 18) * 6.6, box = (X, Y, S, sd, w) => sd > 0 ? [X + S + 4, Y - 9, X + S + 8 + w, Y + 7] : [X - S - 8 - w, Y - 9, X - S - 4, Y + 7];
+    const hitC = (b, q) => { const nx = Math.max(b[0], Math.min(q.x, b[2])), ny = Math.max(b[1], Math.min(q.y, b[3])); return Math.hypot(nx - q.x, ny - q.y) < q.sz + 3 };
+    const hitB = (p1, p2) => p1[0] < p2[2] && p2[0] < p1[2] && p1[1] < p2[3] && p2[1] < p1[3];
+    do { x = cx + side * Math.cos(a) * rad; y = cy + Math.sin(a) * rad; rad += 7; k++ } while(k < 40 && (P.some(q => Math.hypot(q.x - x, q.y - y) < q.sz + sz + 6 || hitC(box(x, y, sz, side, lw), q) || hitC(q.b, { x, y, sz }) || hitB(q.b, box(x, y, sz, side, lw))) || Math.hypot(x - cx, y - cy) < 54 + sz + 10));
+    P.push({ r, side, i, x, y, sz, b: box(x, y, sz, side, lw) });
+  }));
+  const lab = q => q.r.name.length > 18 ? q.r.name.slice(0, 17) + '…' : q.r.name;
+  g += P.map(({ r, side, i, x, y, sz }) => { const col = r.v > 0 ? 'var(--up)' : 'var(--dn)';
     return `<g class="cro" data-s="${esc(r.s)}" style="--x:${(cx - x).toFixed(0)}px;--y:${(cy - y).toFixed(0)}px;animation-delay:${i * 40}ms">
       <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity="${(.15 + Math.abs(r.v) * .5).toFixed(2)}" stroke-width="${(1 + Math.abs(r.v) * 3).toFixed(1)}"/>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz.toFixed(1)}" fill="${col}" fill-opacity="${(.18 + Math.abs(r.v) * .5).toFixed(2)}" stroke="${col}" stroke-width="1.5"/>
       <text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${fx(Math.abs(r.v) * 100, 0)}</text>
-      <text x="${(x + side * (sz + 6)).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${side > 0 ? 'start' : 'end'}" fill="var(--ink)" font-size="12">${esc(r.name.length > 16 ? r.name.slice(0, 15) + '…' : r.name)}</text></g>`;
-  }).join('');
-  g += place(pos, 1) + place(neg, -1);
+      <text class="crlab" x="${(x + side * (sz + 6)).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${side > 0 ? 'start' : 'end'}" fill="var(--ink)" font-size="12">${esc(lab({ r }))}</text></g>` }).join('');
   g += `<circle cx="${cx}" cy="${cy}" r="90" fill="url(#crGlow)"/><circle cx="${cx}" cy="${cy}" r="54" fill="var(--panel2)" stroke="${SKIN.a}" stroke-width="2"/>
     <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--ink)" font-size="${C.name.length > 12 ? 12 : 15}" font-weight="800">${esc(C.name)}</text>
     <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${CRCOL[C.cat]}" font-size="11">${esc(C.cat)}</text>`;
