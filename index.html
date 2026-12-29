@@ -892,6 +892,30 @@ tbody tr:hover td{background:rgba(var(--accRGB),.06)}tbody tr:hover td:first-chi
 .pc.up{background:rgba(34,211,143,.08);border-color:rgba(34,211,143,.35)}.pc.up b{color:var(--up)}.pc.dn{background:rgba(255,90,106,.08);border-color:rgba(255,90,106,.35)}.pc.dn b{color:var(--dn)}.pc.hot{border-color:rgba(var(--accRGB),.5)}.pc.hot b{color:var(--acc)}
 .pcnote{font-size:11px;color:var(--dim);margin-top:8px}
 #p-vue .vhl,#vReset{display:none!important}#p-vue .vhero{grid-template-columns:1fr;margin-top:4px}#p-vue .vph:not(:has(#vAdd:not([hidden]))){display:none}
+
+.home{display:flex;flex-direction:column;gap:14px}
+.home .card{padding:18px}.home .t{font:700 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hmore{font:600 11.5px Inter;letter-spacing:0;text-transform:none;color:var(--acc);text-decoration:none;white-space:nowrap}.hmore:hover{text-decoration:underline}
+.hrow1{display:grid;grid-template-columns:1fr 330px;gap:14px}@media(max-width:1100px){.hrow1{grid-template-columns:1fr}}
+.hctop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.hcsel{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hcp{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:-4px}.hcp b{font:800 32px "JetBrains Mono",monospace;color:var(--ink)}.hcp>span{font:700 15px "JetBrains Mono",monospace}.hcp small{font-size:12.5px;color:var(--dim)}
+.hchart{display:flex;flex-direction:column}.hcsvg{margin-top:12px;flex:1;min-height:250px;position:relative}.hcsvg svg{position:absolute;inset:0}.hcsvg svg{display:block;width:100%;cursor:crosshair}.hcl{stroke-dasharray:3000;animation:hcdraw 1.2s ease-out}@keyframes hcdraw{from{stroke-dashoffset:3000}}.hca{animation:hcfade 1.2s ease-out}@keyframes hcfade{from{opacity:0}}
+.hside{display:flex;flex-direction:column;gap:14px}
+.hmv{display:flex;align-items:baseline;gap:10px}.hmv b{font:800 56px/1 "JetBrains Mono",monospace}.hmv span{font-size:16px;font-weight:700}
+.hmb{position:relative;height:12px;border-radius:7px;background:linear-gradient(90deg,#ff5a6a,#ffb547,#e9e29b,#7fe0a2,#22d38f);margin:18px 0 6px}.hmb b{position:absolute;top:-6px;width:5px;height:24px;border-radius:3px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.8);transform:translateX(-50%);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.hml{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.hkpis{display:flex;flex-direction:column;gap:12px}
+.hk{display:flex;flex-direction:column;gap:3px}.hk>span{font-size:12px;color:var(--dim)}.hk b{display:flex;align-items:center;gap:10px}.hk b i{font:700 16px "JetBrains Mono",monospace;font-style:normal}.hk .ccur{font-size:13px;padding:3px 9px}.hk small{font-size:12px;color:var(--ink);display:flex;gap:6px;align-items:center}
+.hses{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--line)}.hses span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 9px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}.hses i{width:6px;height:6px;border-radius:50%;background:#555}.hses .on{border-color:rgba(34,211,143,.45);color:var(--up)}.hses .on i{background:var(--up);box-shadow:0 0 6px var(--up)}.hses small{color:var(--dim);font-size:10.5px}
+.hstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}@media(max-width:1100px){.hstrip{grid-template-columns:repeat(3,1fr)}}
+.hst{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px 0;text-align:left;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden;transition:border-color .2s,transform .2s}.hst:hover{transform:translateY(-2px);border-color:rgba(var(--accRGB),.45)}.hst.on{border-color:rgba(var(--accRGB),.8)}
+.hst span{font-size:12px;color:var(--dim)}.hst b{font:700 17px "JetBrains Mono",monospace}.hst i{font:600 12px "JetBrains Mono",monospace;font-style:normal}.hst svg{width:calc(100% + 28px);margin:6px -14px 0;height:34px;display:block}
+.hrow3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:1100px){.hrow3{grid-template-columns:1fr}}
+.hcr{display:grid;grid-template-columns:44px 1fr 74px;align-items:center;gap:10px;padding:6px 0}.hcr b{font:600 12.5px "JetBrains Mono",monospace;text-align:right}
+.hcb{position:relative;height:8px;background:rgba(var(--wRGB),.05);border-radius:5px}.hcb:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(var(--wRGB),.2)}.hcb i{position:absolute;top:0;bottom:0;border-radius:5px;animation:barIn .8s cubic-bezier(.2,.7,.2,1) backwards}.hcb i.p{left:50%;background:var(--up)}.hcb i.n{right:50%;background:var(--dn)}
+.hag{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.hag:first-child{border:0}.hag .mono{font:500 12px "JetBrains Mono",monospace;color:var(--dim);white-space:nowrap}.hagn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hag i{font-style:normal;font-size:11px;letter-spacing:1px}
+.hnw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.35;transition:color .2s}.hnw:first-child{border:0}.hnw:hover{color:var(--acc)}.hnw i{flex:none;width:7px;height:7px;border-radius:50%;margin-top:6px}
+.home .gold{color:var(--acc)}.home .dim{color:var(--dim)}
 .vgrid{margin:0 -6px}
 .vgrid .grid-stack-item-content{overflow:hidden!important}
 .vgrid .grid-stack-item-content>.card{height:100%;backdrop-filter:none;background:var(--panel2)}
@@ -947,6 +971,19 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
 .cbt td,.cbt th{padding:7px 10px}
 </style>
 <section class="page" id="p-vue">
+  <div class="home">
+    <div class="hrow1">
+      <div class="card hchart"><div class="hctop"><div><div class="t" id="hcName">S&amp;P 500</div><div class="hcp" id="hcPrice"></div></div><div class="hcsel"><span class="seg" id="hcTabs"></span><span class="seg" id="hcPer"></span></div></div><div id="hcSvg" class="hcsvg"></div></div>
+      <div class="hside"><div class="card hmood" id="hMood"></div><div class="card hkpis" id="hKpi"></div></div>
+    </div>
+    <div class="hstrip" id="hStrip"></div>
+    <div class="hrow3">
+      <div class="card"><div class="t">Devises aujourd'hui</div><div id="hCur"></div></div>
+      <div class="card"><div class="t">Agenda <a href="#macro" class="hmore">tout voir →</a></div><div id="hAg"></div></div>
+      <div class="card"><div class="t">À retenir <a href="#news" class="hmore">tout voir →</a></div><div id="hNews"></div></div>
+    </div>
+  </div>
+  <div id="vOld" hidden>
   <div class="ph vph" style="margin-bottom:0"><div></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="vbtn" id="vAdd" hidden></button><button type="button" class="vbtn" id="vReset" hidden>↺ Disposition d'origine</button></div></div>
   <div class="vhero"><div class="vhl"><div class="vlive"><i></i>En direct · résumé du marché · <span id="vhT"></span></div><h2 id="vhTitle">Résumé du marché</h2><p id="vhTxt"></p></div>
     <div class="vses"><div class="vsh"><b>Sessions de marché</b><span id="vsNow"></span></div><div id="vsBars"></div></div></div>
@@ -962,6 +999,7 @@ body.vdragging,body.vdragging *{cursor:grabbing!important;user-select:none!impor
     <div class="card" data-id="yields"><h3><span class="t">Taux à 10 ans <button type="button" class="info" data-tip="Le taux auquel chaque État emprunte sur 10 ans, sa variation, l'écart avec les États-Unis et les taux des banques centrales. Des taux qui montent attirent les capitaux et soutiennent souvent la monnaie." aria-label="Explication">?</button></span></h3><div class="body" id="vY"></div></div>
     <div class="card" data-id="cb"><h3><span class="t">Banques centrales</span><a href="#banques">Détail</a></h3><div class="scroll"><table class="cbt" id="vCb"></table></div></div>
   </div>
+</div>
 </section>
 
 <!-- ============ GRAPHIQUES ============ -->
@@ -2371,7 +2409,7 @@ function applyData(){
   if(built.calc) fillCalc();
   if(built.correl && !CRRES.length) drawCorrel();
   if(built.charts) drawCharts();
-  if(built.graphs) drawGraphs(); if(built.pro) drawPro(); if(built.vue){ drawVHero(); drawVYields() }
+  if(built.graphs) drawGraphs(); if(built.pro) drawPro(); if(built.vue){ drawVHero(); drawVYields(); drawHome() }
   if(built.fiche){ drawSectors(); drawFiche() }
 }
 
@@ -2679,7 +2717,7 @@ const BUILD = {
   eco: drawEco,
   banques: drawBanks,
   sources: drawSources,
-  vue: drawVue, heat: drawHeat, pos: drawPos, calc(){ fillCalc(); calc() }
+  vue: drawHome, heat: drawHeat, pos: drawPos, calc(){ fillCalc(); calc() }
 };
 
 // ================= D26 : modules inspirés de Trade Sider =================
@@ -3131,6 +3169,83 @@ function drawVYields(){
     <div class="ycb">${BANKS.filter(b => b.c && b.rate).map(b => `<div><span>${esc(b.c)}</span><b>${esc(String(b.rate).replace(/\s/g, ''))}</b></div>`).join('')}</div>
     <div class="ynote">États-Unis en direct · autres pays : moyenne du dernier mois (OCDE${L[1].m ? ', ' + new Date(L[1].m).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : ''})</div>`;
 }
+
+// ---------- Vue d'ensemble (version « graphique d'abord ») ----------
+const HSYM = [['^GSPC','S&P 500'],['^FCHI','CAC 40'],['EURUSD=X','EUR/USD'],['GC=F','Or'],['DX-Y.NYB','Dollar'],['BTC-USD','Bitcoin']];
+const HPERS = [['1m','1 mois',23],['3m','3 mois',66],['1a','1 an',253],['5a','5 ans',1265]];
+let HS = store.get('homeSym', '^GSPC'), HP = store.get('homePer', '3m');
+const hdp = v => Math.abs(v) < 20 ? 4 : Math.abs(v) < 1000 ? 2 : 0;
+async function homeSeries(sym){
+  const R = (await hist(sym)).map(r => [r[0], r[4]]).filter(r => Number.isFinite(r[1]));
+  const m = MK().find(i => i.s === sym), today = new Date().toISOString().slice(0, 10);
+  if(m && Number.isFinite(m.price) && R.length && R.at(-1)[0] < today) R.push([today, m.price]);
+  return { R, m };
+}
+async function drawHomeChart(){
+  const box = $('hcSvg'); if(!box) return;
+  $('hcTabs').innerHTML = HSYM.map(([s, n]) => `<button type="button" data-s="${s}" class="${s === HS ? 'on' : ''}">${n}</button>`).join('');
+  $('hcPer').innerHTML = HPERS.map(([k, l]) => `<button type="button" data-k="${k}" class="${k === HP ? 'on' : ''}">${l}</button>`).join('');
+  const { R: all, m } = await homeSeries(HS), n = HPERS.find(p => p[0] === HP)[2], R = all.slice(-n - 1);
+  if(R.length < 3){ box.innerHTML = ''; $('hcPrice').innerHTML = '<span class="dim">Chargement…</span>'; return }
+  const first = R[0][1], last = R.at(-1)[1], ch = (last / first - 1) * 100, col = ch >= 0 ? 'var(--up)' : 'var(--dn)';
+  const name = HSYM.find(x => x[0] === HS)[1], perL = HPERS.find(p => p[0] === HP)[1];
+  const head = (v, d, base) => `<b>${fx(v, hdp(v))}</b><span class="${v >= base ? 'up' : 'dn'}">${v >= base ? '+' : ''}${fx((v / base - 1) * 100, 2)} %</span><small>${d}</small>`;
+  const dayTxt = m && Number.isFinite(m.ch) ? ` · aujourd'hui <span class="${m.ch >= 0 ? 'up' : 'dn'}">${m.ch >= 0 ? '+' : ''}${fx(m.ch, 2)} %</span>` : '';
+  const restore = () => $('hcPrice').innerHTML = head(last, `sur ${perL}${dayTxt}`, first);
+  restore();
+  const W = box.clientWidth || 800, H = Math.max(250, box.clientHeight || 250), P = 6, mn = Math.min(...R.map(r => r[1])), mx = Math.max(...R.map(r => r[1]));
+  const X = i => P + i / (R.length - 1) * (W - 2 * P), Y = v => P + (1 - (v - mn) / (mx - mn || 1)) * (H - 2 * P - 18);
+  const pts = R.map((r, i) => `${X(i).toFixed(1)},${Y(r[1]).toFixed(1)}`).join(' ');
+  const ticks = [0, .25, .5, .75, 1].map(f => Math.round(f * (R.length - 1)));
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><linearGradient id="hcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ch >= 0 ? '#22d38f' : '#ff5a6a'}" stop-opacity=".32"/><stop offset="1" stop-color="${ch >= 0 ? '#22d38f' : '#ff5a6a'}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${P}" x2="${W - P}" y1="${Y(first)}" y2="${Y(first)}" stroke="rgba(var(--wRGB),.15)" stroke-dasharray="3 5"/>
+    <polygon class="hca" points="${P},${H - 18} ${pts} ${W - P},${H - 18}" fill="url(#hcg)"/><polyline class="hcl" points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+    ${ticks.map(i => `<text x="${Math.min(W - 40, Math.max(P, X(i) - 20))}" y="${H - 3}" fill="var(--dim)" font-size="10.5">${new Date(R[i][0] + 'T12:00:00Z').toLocaleDateString('fr-FR', HP === '5a' || HP === '1a' ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' })}</text>`).join('')}
+    <g class="hch" style="display:none"><line y1="0" y2="${H - 18}" stroke="rgba(var(--accRGB),.7)" stroke-dasharray="3 3"/><circle r="4.5" fill="${col}" stroke="#000" stroke-width="2"/></g></svg>`;
+  const svg = box.querySelector('svg'), g = svg.querySelector('.hch');
+  svg.onpointermove = e => { const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(R.length - 1, Math.round((e.clientX - r.left - P) / (W - 2 * P) * (R.length - 1))));
+    g.style.display = ''; g.querySelector('line').setAttribute('x1', X(i)); g.querySelector('line').setAttribute('x2', X(i)); g.querySelector('circle').setAttribute('cx', X(i)); g.querySelector('circle').setAttribute('cy', Y(R[i][1]));
+    $('hcPrice').innerHTML = head(R[i][1], new Date(R[i][0] + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }), first) };
+  svg.onpointerleave = () => { g.style.display = 'none'; restore() };
+  $('hcName').textContent = name;
+}
+async function drawHomeStrip(){
+  if(!$('hStrip')) return;
+  const L = await Promise.all(HSYM.map(async ([s, n]) => { const { R, m } = await homeSeries(s); return { s, n, R: R.slice(-30), m } }));
+  $('hStrip').innerHTML = L.map(x => { const v = x.m?.price ?? x.R.at(-1)?.[1], c = x.m?.ch, up = (c ?? 0) >= 0, a = x.R.map(r => r[1]);
+    const mn = Math.min(...a), mx = Math.max(...a), pts = a.map((y, i) => `${(i / (a.length - 1) * 100).toFixed(1)},${(30 - (y - mn) / (mx - mn || 1) * 28).toFixed(1)}`).join(' ');
+    return `<button type="button" class="hst${x.s === HS ? ' on' : ''}" data-s="${x.s}"><span>${x.n}</span><b>${v != null ? fx(v, hdp(v)) : '–'}</b><i class="${up ? 'up' : 'dn'}">${c != null ? (up ? '+' : '') + fx(c, 2) + ' %' : ''}</i>${a.length > 2 ? `<svg viewBox="0 0 100 32" preserveAspectRatio="none"><polygon points="0,32 ${pts} 100,32" fill="${up ? '#22d38f' : '#ff5a6a'}" opacity=".13"/><polyline points="${pts}" fill="none" stroke="${up ? '#22d38f' : '#ff5a6a'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` : ''}</button>` }).join('');
+}
+async function drawHomeSide(){
+  if(!$('hMood')) return;
+  const R = RISK || await riskIndex().catch(() => null);
+  if(R){ const v = Math.round(R.now), lab = riskLbl(R.now), c = v >= 55 ? 'up' : v <= 45 ? 'dn' : 'gold';
+    $('hMood').innerHTML = `<div class="t">Humeur des marchés</div><div class="hmv"><b class="${c}" data-cu="${v}">${v}</b><span class="${c}">${esc(lab)}</span></div><div class="hmb"><b style="left:${v}%"></b></div><div class="hml"><span>Peur</span><span>Neutre</span><span>Confiance</span></div>`;
+    countUp($('hMood')) }
+  const st = dayStrength(), nx = EVENTS.filter(e => e.t && +new Date(e.t) > Date.now() && e.imp >= 3 && /^(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|CNY)$/.test(e.cur || '')).sort((a, b) => new Date(a.t) - new Date(b.t))[0];
+  const now = new Date(), here = Intl.DateTimeFormat().resolvedOptions().timeZone, oh = tzOff(here), nowH = (now.getUTCHours() + now.getUTCMinutes() / 60 + oh + 24) % 24, wd = now.getUTCDay(), uh = now.getUTCHours(), wk = wd === 6 || (wd === 0 && uh < 22) || (wd === 5 && uh >= 22);
+  const S = MSESS.map(([n, tz, a, b]) => { const off = tzOff(tz), s = ((a - off + oh) % 24 + 24) % 24, e = ((b - off + oh) % 24 + 24) % 24; const open = !wk && (s < e ? nowH >= s && nowH < e : nowH >= s || nowH < e); return { n, open, wait: ((s - nowH) % 24 + 24) % 24 } });
+  $('hKpi').innerHTML = (st ? `<div class="hk"><span>Devise la plus forte</span><b><em class="ccur c-${st[0].c}">${st[0].c}</em><i class="up">${st[0].r >= 0 ? '+' : ''}${fx(st[0].r, 2)} %</i></b></div><div class="hk"><span>Devise la plus faible</span><b><em class="ccur c-${st.at(-1).c}">${st.at(-1).c}</em><i class="dn">${fx(st.at(-1).r, 2)} %</i></b></div>` : '')
+    + (nx ? `<div class="hk"><span>Prochaine annonce ★★★</span><b><i class="gold">${untilTxt(new Date(nx.t) - Date.now())}</i></b><small><em class="ccur c-${esc(nx.cur)}">${esc(nx.cur)}</em> ${esc(nx.nameFr || nx.name)}</small></div>` : '')
+    + `<div class="hses">${S.map(x => `<span class="${x.open ? 'on' : ''}"><i></i>${x.n}${x.open ? '' : ` <small>${wk ? '' : untilTxt(x.wait * 36e5)}</small>`}</span>`).join('')}</div>`;
+}
+function drawHomeLists(){
+  if(!$('hCur')) return;
+  const st = dayStrength();
+  if(st){ const mx = Math.max(...st.map(x => Math.abs(x.r)), .05);
+    $('hCur').innerHTML = st.map(x => `<div class="hcr"><em class="ccur c-${x.c}">${x.c}</em><span class="hcb"><i class="${x.r >= 0 ? 'p' : 'n'}" style="width:${Math.abs(x.r) / mx * 50}%"></i></span><b class="${x.r >= 0 ? 'up' : 'dn'}">${x.r >= 0 ? '+' : ''}${fx(x.r, 2)} %</b></div>`).join('') }
+  const E = EVENTS.filter(e => e.t && +new Date(e.t) > Date.now() - 30 * 6e4 && e.imp >= 2 && /^(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|CNY)$/.test(e.cur || '')).sort((a, b) => new Date(a.t) - new Date(b.t)).slice(0, 6);
+  const today = new Date().toDateString();
+  $('hAg').innerHTML = E.length ? E.map(e => { const d = new Date(e.t); return `<div class="hag"><span class="mono">${d.toDateString() === today ? '' : d.toLocaleDateString('fr-FR', { weekday: 'short' }) + ' '}${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span><em class="ccur c-${esc(e.cur)}">${esc(e.cur)}</em><span class="hagn">${esc(e.nameFr || e.name)}</span><i style="color:${e.imp >= 3 ? 'var(--dn)' : 'var(--warn)'}">${'★'.repeat(e.imp)}</i></div>` }).join('') : '<span class="dim">Rien d\'important à venir.</span>';
+  const N = essentials(5);
+  $('hNews').innerHTML = N.length ? N.map(e => `<a class="hnw" href="${esc(/^https?:/.test(e.lead.link) ? e.lead.link : '#')}" target="_blank" rel="noopener"><i style="background:${e.ty[2]}"></i><span>${esc(e.lead.title)}</span></a>`).join('') : '<span class="dim">Rien de marquant pour l\'instant.</span>';
+}
+function drawHome(){ drawHomeChart(); drawHomeStrip(); drawHomeSide(); drawHomeLists() }
+$('hcTabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b){ HS = b.dataset.s; store.set('homeSym', HS); drawHomeChart(); drawHomeStrip() } });
+$('hcPer').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ HP = b.dataset.k; store.set('homePer', HP); drawHomeChart() } });
+$('hStrip').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(b){ HS = b.dataset.s; store.set('homeSym', HS); drawHomeChart(); drawHomeStrip() } });
+addEventListener('resize', () => { if(built.vue && location.hash === '#vue') drawHomeChart() });
+setInterval(() => { if(built.vue && location.hash === '#vue'){ drawHomeSide(); drawHomeLists() } }, 60000);
 
 // ---------- Vue d'ensemble : disposition libre avec GridStack (glisser, agrandir, retirer, annuler) ----------
 const VNAMES = { today:"L'essentiel du jour", news:'En direct', risk:'Humeur des marchés', bias:'Biais par devise', ml:'Graphique comparé', cot:'Positionnement COT', cb:'Banques centrales', yields:'Taux à 10 ans' };
