@@ -1102,7 +1102,62 @@
    "id": "recap-2026-12",
    "period": "2026-12",
    "kind": "month"
+  },
+  {
+   "id": "recap-2026-11",
+   "period": "2026-11",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-10",
+   "period": "2026-10",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-09",
+   "period": "2026-09",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-08",
+   "period": "2026-08",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-07",
+   "period": "2026-07",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-06",
+   "period": "2026-06",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-05",
+   "period": "2026-05",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-04",
+   "period": "2026-04",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-03",
+   "period": "2026-03",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-02",
+   "period": "2026-02",
+   "kind": "month"
+  },
+  {
+   "id": "recap-2026-01",
+   "period": "2026-01",
+   "kind": "month"
   }
  ],
- "updated": "2026-12-29T02:32:50.752Z"
+ "updated": "2026-12-29T02:36:05.012Z"
 }
