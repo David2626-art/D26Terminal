@@ -62,6 +62,7 @@ export async function news(log) {
   const prev = await readJSON('news.json', { items: [] });
   const byId = new Map(prev.items.map(i => [i.id, i]));
   const titles = new Set(prev.items.map(i => norm(i.title)));
+  const known = new Set([...(prev.known || []), ...prev.items.map(i => i.id)]);
   let added = 0; const errs = []; const perFeed = {};
   for (const [src, url, cat, lang] of FEEDS) {
     try {
@@ -71,7 +72,7 @@ export async function news(log) {
       perFeed[src] = items.length;
       for (const it of items.slice(0, 40)) {
         const id = hash(cleanLink(it.link)); const nt = norm(it.title);
-        if (byId.has(id) || titles.has(nt)) continue;
+        if (byId.has(id) || known.has(id) || titles.has(nt)) continue;
         byId.set(id, { id, title: it.title.slice(0, 220), link: it.link, src, cat, lang, t: it.t || new Date().toISOString(), seen: new Date().toISOString(),
           hot: HOT.test(it.title), tags: TAGS.filter(([, re]) => re.test(it.title)).map(([k]) => k) });
         titles.add(nt); added++;
@@ -83,8 +84,10 @@ export async function news(log) {
   items.forEach(i => { if (i.cat === 'authers' || /news\.google\./.test(i.link || '')) i.title = i.title.replace(/\s+-\s+[^-]+$/, '') });
   const todo = items.filter(i => i.lang === 'en' && !i.fr).slice(0, 400);
   if (todo.length) { const tr = await translate(todo); todo.forEach(i => { const f = tr.get(i.id); if (f) i.fr = f.slice(0, 260); }); log(`traduction : ${tr.size}/${todo.length} titres`); }
+  const kept = new Set(items.map(i => i.id)); added = [...byId.keys()].filter(id => !known.has(id) && kept.has(id)).length;
+  const knownOut = [...new Set([...items.map(i => i.id), ...known])].slice(0, 4000);
   items.forEach(it => { it.tags = TAGS.filter(([, re]) => re.test(it.title)).map(([k]) => k) });
-  await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u.split('|')[0]).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
+  await writeJSON('news.json', { updated: new Date().toISOString(), items, known: knownOut, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u.split('|')[0]).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
   log(`actualités : +${added} nouvelles, ${items.length} en stock, flux en erreur : ${errs.join(', ') || 'aucun'}`);
   if (errs.length > FEEDS.length / 2) throw new Error(`${errs.length} flux en erreur`);
   return { count: items.length, note: `+${added} nouvelles${errs.length ? ` · ${errs.length} flux en erreur` : ''}` };
