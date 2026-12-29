@@ -144,7 +144,7 @@ const FXTR = [
 ];
 const fxName = n => { let t = n; for (const [re, v] of FXTR) t = t.replace(re, v); t = t.replace(/\s{2,}/g, ' ').trim(); return t === n ? frName(n) : t };
 
-async function fxstreet(from, to){
+export async function fxstreet(from, to){
   const q = ['LOW', 'MEDIUM', 'HIGH'].map(v => 'volatilities=' + v).join('&');
   const url = `https://calendar-api.fxstreet.com/en/api/v1/eventDates/${from.toISOString().slice(0, 19)}Z/${to.toISOString().slice(0, 19)}Z?${q}`;
   const j = await get(url, { type: 'json', timeout: 30000, headers: { Origin: 'https://www.fxstreet.com', Referer: 'https://www.fxstreet.com/' } });
