@@ -4289,8 +4289,8 @@ $('sF').addEventListener('click', e => { const b = e.target.closest('[data-k]');
 const PROP = ['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','USDCAD','NZDUSD','EURJPY','GBPJPY','EURGBP','EURCHF','AUDJPY','XAUUSD'];
 let PROS = store.get('proPair', 'EURUSD'), PRONEWS = 'all';
 const proName = p => p === 'XAUUSD' ? 'Or (XAU/USD)' : p.slice(0, 3) + '/' + p.slice(3);
-const PROKW = { USD: /\b(dollar|Fed|FOMC|Powell|Treasur|Trump|Wall Street|US|U\.S\.|États-Unis|américain)/i, EUR: /\b(euro|BCE|ECB|Lagarde|zone euro|eurozone)/i, GBP: /\b(sterling|livre|pound|BoE|Bank of England|Bailey|Royaume-Uni|UK)\b/i,
-  JPY: /\b(yen|BoJ|Bank of Japan|Ueda|Japon|Japan)/i, CHF: /\b(franc suisse|Swiss|SNB|BNS|Suisse)/i, CAD: /\b(Canada|canadien|loonie|BoC|Bank of Canada)/i, AUD: /\b(Australi|aussie|RBA)/i, NZD: /\b(Zealand|Zélande|kiwi|RBNZ)/i, XAU: /\b(or|gold|métaux précieux|bullion)\b/i };
+const PROKW = { USD: /\b(dollars?|Fed|FOMC|Powell|Treasur(y|ies)|bons du Trésor|Wall Street|taux américains?|inflation américaine|économie américaine|emploi américain|chômage américain|NFP|DXY)\b/i, EUR: /\b(euros?|BCE|ECB|Lagarde|zone euro|eurozone|EUR\/USD)\b/i, GBP: /\b(sterling|livre sterling|pound|BoE|Bank of England|Bailey|économie britannique|GBP\/USD)\b/i,
+  JPY: /\b(yen|BoJ|Bank of Japan|banque du Japon|Ueda|USD\/JPY)\b/i, CHF: /\b(franc suisse|Swiss franc|SNB|BNS|USD\/CHF)\b/i, CAD: /\b(dollar canadien|loonie|BoC|Bank of Canada|banque du Canada|USD\/CAD)\b/i, AUD: /\b(dollar australien|aussie|RBA|AUD\/USD)\b/i, NZD: /\b(dollar néo-zélandais|kiwi|RBNZ|NZD\/USD)\b/i, XAU: /(\bl'or\b|\bde l'or\b|\bgold\b|métaux précieux|\bbullion\b|\bXAU|\bonce d'or)/i };
 // cours journaliers d'une paire (reconstruits à partir des paires contre le dollar si besoin)
 async function proHist(p){
   if(p === 'XAUUSD') return (await hist('GC=F')).map(r => ({ d: r[0], o: r[1], h: r[2], l: r[3], c: r[4] }));
@@ -4367,7 +4367,7 @@ function drawProNews(){
   if(!$('proNews')) return;
   const b = PROS.slice(0, 3), q = PROS.slice(3);
   $('proNT').innerHTML = [['all', 'Toutes'], [b, b === 'XAU' ? 'Or' : b], [q, q]].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === PRONEWS ? 'on' : ''}">${l}</button>`).join('');
-  const hit = (n, c) => (n.tags || []).includes(c === 'XAU' ? 'OR' : c) || PROKW[c]?.test(n.title);
+  const hit = (n, c) => !!PROKW[c]?.test(n.title);
   const L = (DB.news?.items || []).filter(n => PRONEWS === 'all' ? hit(n, b) || hit(n, q) : hit(n, PRONEWS)).sort((x, y) => new Date(y.t) - new Date(x.t)).slice(0, 40);
   $('proNews').innerHTML = L.length ? L.map(n => `<a class="pni" href="${esc(n.link)}" target="_blank" rel="noopener"><span class="pns">${[b, q].filter(c => hit(n, c)).map(c => `<em class="ccur c-${c}">${c === 'XAU' ? 'OR' : c}</em>`).join('')}${esc(n.src || '')}<time>${ago(n.t)}</time></span><b>${esc(n.title)}</b></a>`).join('') : '<span class="load">Pas d\'actualité récente sur cette paire.</span>';
 }

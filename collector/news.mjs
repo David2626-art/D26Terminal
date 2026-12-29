@@ -53,8 +53,8 @@ export const FEEDS = [
 ];
 
 const HOT = /\b(fed|fomc|powell|warsh|bce|ecb|lagarde|boe|boj|ueda|taux|rates?|inflation|cpi|pce|nfp|payrolls?|emploi|jobs|r[ée]cession|gdp|pib|tarif|tariffs?|droits de douane|guerre|war|sanctions?|opep|opec|p[ée]trole|oil|gold|or\b|krach|crash|faillite|default|d[ée]faut)\b/i;
-const TAGS = [['USD', /\b(fed|fomc|dollar|treasur|wall street|us economy|états-unis|américain)/i], ['EUR', /\b(bce|ecb|euro|zone euro|eurozone|lagarde)/i], ['GBP', /\b(boe|bank of england|sterling|livre sterling|uk economy|royaume-uni)/i],
-  ['JPY', /\b(boj|bank of japan|yen|japon|japan)/i], ['OR', /\b(gold|or\b|métaux précieux)/i], ['PÉTROLE', /\b(oil|pétrole|opec|opep|brent|wti)/i], ['CRYPTO', /\b(bitcoin|crypto|ethereum)/i]];
+const TAGS = [['USD', /\b(fed|fomc|dollars?|treasur(y|ies)|wall street|us economy|taux américains?|économie américaine|inflation américaine)\b/i], ['EUR', /\b(bce|ecb|euros?|zone euro|eurozone|lagarde)\b/i], ['GBP', /\b(boe|bank of england|sterling|livre sterling|uk economy|royaume-uni)/i],
+  ['JPY', /\b(boj|bank of japan|yen|japon|japan)/i], ['OR', /(\bgold\b|\bl'or\b|\bde l'or\b|métaux précieux|\bbullion\b)/i], ['PÉTROLE', /\b(oil|pétrole|opec|opep|brent|wti)/i], ['CRYPTO', /\b(bitcoin|crypto|ethereum)/i]];
 const norm = s => s.toLowerCase().replace(/[^a-z0-9à-ÿ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
 const cleanLink = l => l.replace(/[?#].*$/, '');
 
@@ -83,6 +83,7 @@ export async function news(log) {
   items.forEach(i => { if (i.cat === 'authers' || /news\.google\./.test(i.link || '')) i.title = i.title.replace(/\s+-\s+[^-]+$/, '') });
   const todo = items.filter(i => i.lang === 'en' && !i.fr).slice(0, 400);
   if (todo.length) { const tr = await translate(todo); todo.forEach(i => { const f = tr.get(i.id); if (f) i.fr = f.slice(0, 260); }); log(`traduction : ${tr.size}/${todo.length} titres`); }
+  items.forEach(it => { it.tags = TAGS.filter(([, re]) => re.test(it.title)).map(([k]) => k) });
   await writeJSON('news.json', { updated: new Date().toISOString(), items, feeds: FEEDS.map(([n, u, c, l]) => ({ n, host: new URL(u.split('|')[0]).host, c, l, ok: !errs.includes(n), count: perFeed[n] || 0 })) });
   log(`actualités : +${added} nouvelles, ${items.length} en stock, flux en erreur : ${errs.join(', ') || 'aucun'}`);
   if (errs.length > FEEDS.length / 2) throw new Error(`${errs.length} flux en erreur`);
